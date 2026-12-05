@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { recolorImage, RECOLOR_GLSL } from "./recolor.mjs";
+import { recolorLayers, RECOLOR_GLSL } from "./recolor.mjs";
 import { hexToLinear } from "./color.mjs";
 
 const CHROME = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((p) => p && fs.existsSync(p));
@@ -20,35 +20,39 @@ for (let i = 0; i < N; i++) {
   rgba[i * 4] = Math.min(255, Math.round(v * (0.8 + 0.4 * rnd()))); rgba[i * 4 + 1] = Math.min(255, Math.round(v * (0.8 + 0.4 * rnd()))); rgba[i * 4 + 2] = Math.min(255, Math.round(v * (0.8 + 0.4 * rnd()))); rgba[i * 4 + 3] = 255;
   mask[i] = (i / W) % 4 < 1 ? Math.round(rnd() * 255) : 255;
 }
-const CASES = [["#d1cbc1", "#2f3d4c"], ["#2f3d4c", "#edeae0"], ["#edeae0", "#2f2f30"], ["#95978a", "#ed7b6c"], ["#2f2f30", "#d1cbc1"]];
-const cases = CASES.map(([base, target]) => ({ base: hexToLinear(base), target: hexToLinear(target), name: `${base} -> ${target}`, want: [...recolorImage(rgba, mask, { base, target })] }));
+const masks = new Uint8Array(N * 4);
+for (let i = 0; i < N; i++) { masks[i * 4] = mask[i]; masks[i * 4 + 2] = i % W > W / 2 ? 255 - mask[i] : 0; }
+const P = (base, target) => ({ base: hexToLinear(base), target: hexToLinear(target) });
+const CASES = [
+  ["#d1cbc1 -> #2f3d4c", [P("#d1cbc1", "#2f3d4c")]], ["#2f3d4c -> #edeae0", [P("#2f3d4c", "#edeae0")]], ["#edeae0 -> #2f2f30", [P("#edeae0", "#2f2f30")]],
+  ["#95978a -> #ed7b6c", [P("#95978a", "#ed7b6c")]], ["#2f2f30 -> #d1cbc1", [P("#2f2f30", "#d1cbc1")]],
+  ["two surfaces at once", [P("#d1cbc1", "#2f3d4c"), null, P("#edeae0", "#95978a")]],
+  ["before/after slider at 40%", [P("#d1cbc1", "#2f3d4c")], 0.4],
+];
+const cases = CASES.map(([name, layers, split = 0]) => {
+  const want = recolorLayers(rgba, masks, layers);
+  // left of the slider the original shows through
+  for (let i = 0; i < N; i++) if (((i % W) + 0.5) / W < split) for (let c = 0; c < 3; c++) want[i * 4 + c] = rgba[i * 4 + c];
+  return { name, layers, split, want: [...want] };
+});
+const rendererSrc = fs.readFileSync(new URL("./recolor-gl.mjs", import.meta.url), "utf8").replace(/^import .*$/m, "").replace(/export function/g, "function").replace("glsl = RECOLOR_GLSL", "glsl");
 
 const html = `<!doctype html><meta charset="utf-8"><body><script>
-const W=${W},H=${H},rgba=new Uint8Array(${JSON.stringify([...rgba])}),mask=new Uint8Array(${JSON.stringify([...mask])}),cases=${JSON.stringify(cases)};
+${rendererSrc}
+const W=${W},H=${H},rgba=new Uint8Array(${JSON.stringify([...rgba])}),masks=new Uint8Array(${JSON.stringify([...masks])}),cases=${JSON.stringify(cases)};
 const out=[];
 try{
-const cv=document.createElement("canvas");cv.width=W;cv.height=H;
-const gl=cv.getContext("webgl",{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false});
-if(!gl) throw new Error("no webgl");
-const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
-const p=gl.createProgram();
-gl.attachShader(p,sh(gl.VERTEX_SHADER,"attribute vec2 a;varying vec2 vUv;void main(){vUv=a*0.5+0.5;gl_Position=vec4(a,0.0,1.0);}"));
-gl.attachShader(p,sh(gl.FRAGMENT_SHADER,${JSON.stringify(RECOLOR_GLSL)}));
-gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gl.useProgram(p);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-const loc=gl.getAttribLocation(p,"a");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-const tex=(unit,fmt,data)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,fmt,W,H,0,fmt,gl.UNSIGNED_BYTE,data);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)};
-tex(0,gl.RGBA,rgba);tex(1,gl.LUMINANCE,mask);
-gl.uniform1i(gl.getUniformLocation(p,"uImage"),0);gl.uniform1i(gl.getUniformLocation(p,"uMask"),1);gl.viewport(0,0,W,H);
-for(const c of cases){
-  gl.uniform3fv(gl.getUniformLocation(p,"uBase"),c.base);gl.uniform3fv(gl.getUniformLocation(p,"uTarget"),c.target);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  const got=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,got);
-  let worst=0,over=0;for(let i=0;i<got.length;i++){const d=Math.abs(got[i]-c.want[i]);if(d>worst)worst=d;if(d>1)over++}
-  out.push({name:c.name,worst,over});
-}
-}catch(e){out.push({error:String(e)})}
+  const r=createRecolorRenderer(document.createElement("canvas"),${JSON.stringify(RECOLOR_GLSL)});
+  for(const k of [r.gl.TEXTURE0,r.gl.TEXTURE1]){r.gl.activeTexture(k);r.gl.texParameteri(r.gl.TEXTURE_2D,r.gl.TEXTURE_MIN_FILTER,r.gl.NEAREST);r.gl.texParameteri(r.gl.TEXTURE_2D,r.gl.TEXTURE_MAG_FILTER,r.gl.NEAREST)}
+  r.setImage(rgba,W,H);r.setMasks(masks,W,H);
+  for(const c of cases){
+    for(let n=0;n<4;n++){const L=c.layers[n];r.setLayer(n,L?L.base:null,L?L.target:null)}
+    r.setSplit(c.split);r.render();
+    const got=r.readPixels();
+    let worst=0,over=0;for(let i=0;i<got.length;i++){const d=Math.abs(got[i]-c.want[i]);if(d>worst)worst=d;if(d>1)over++}
+    out.push({name:c.name,worst,over});
+  }
+}catch(e){out.push({error:String(e&&e.stack||e)})}
 document.body.textContent="PZRESULT"+JSON.stringify(out)+"PZEND";
 </script>`;
 

@@ -120,21 +120,51 @@ vec3 pzRecolor(vec3 px, vec3 base, vec3 target) {
   return mix(o, px, w);
 }`;
 
-// Website: WebGL fragment shader. uImage = the photo (sRGB), uMask = coverage in the red channel.
+// Up to four surfaces at once (walls, accent wall, ceiling, trim), one per channel of the mask
+// image, each with its own current color and new paint. uOn switches a surface on or off. uSplit is
+// the before/after slider: everything left of it (0..1 across the picture) shows the original.
+const LAYERS = [0, 1, 2, 3];
+const UNIFORMS = "uniform vec3 " + LAYERS.map((n) => `uBase${n}, uTarget${n}`).join(", ") + "; uniform vec4 uOn; uniform float uSplit;";
+const COMPOSE = LAYERS.map((n) => `  px = mix(px, pzRecolor(src, uBase${n}, uTarget${n}), m.${"rgba"[n]});`).join("\n");
+
+// Website: WebGL fragment shader. uImage = the photo (sRGB), uMask = one surface per channel.
 export const RECOLOR_GLSL = `precision highp float;
-uniform sampler2D uImage; uniform sampler2D uMask; uniform vec3 uBase; uniform vec3 uTarget; varying vec2 vUv;
+uniform sampler2D uImage; uniform sampler2D uMask; ${UNIFORMS} varying vec2 vUv;
 ${RECOLOR_CORE}
 void main() {
-  vec3 px = pzToLinear(texture2D(uImage, vUv).rgb);
-  float a = texture2D(uMask, vUv).r;
-  gl_FragColor = vec4(pzToSrgb(mix(px, pzRecolor(px, uBase, uTarget), a)), 1.0);
+  vec3 src = pzToLinear(texture2D(uImage, vUv).rgb);
+  vec4 m = texture2D(uMask, vUv) * uOn;
+  vec3 px = src;
+${COMPOSE}
+  if (vUv.x < uSplit) px = src;
+  gl_FragColor = vec4(pzToSrgb(px), 1.0);
 }`;
 
-// Apps: Skia runtime effect (React Native Skia). Same inputs: two child shaders and two colors.
-export const RECOLOR_SKSL = `uniform shader uImage; uniform shader uMask; uniform vec3 uBase; uniform vec3 uTarget;
+// Apps: Skia runtime effect (React Native Skia). Same inputs; uSize is the picture size in pixels.
+export const RECOLOR_SKSL = `uniform shader uImage; uniform shader uMask; ${UNIFORMS} uniform vec2 uSize;
 ${RECOLOR_CORE}
 half4 main(vec2 xy) {
-  vec3 px = pzToLinear(uImage.eval(xy).rgb);
-  float a = uMask.eval(xy).r;
-  return half4(half3(pzToSrgb(mix(px, pzRecolor(px, uBase, uTarget), a))), 1.0);
+  vec3 src = pzToLinear(uImage.eval(xy).rgb);
+  vec4 m = uMask.eval(xy) * uOn;
+  vec3 px = src;
+${COMPOSE}
+  if (xy.x < uSplit * uSize.x) px = src;
+  return half4(half3(pzToSrgb(px)), 1.0);
 }`;
+
+// Reference for the layered shaders. masks: RGBA bytes, one surface per channel.
+// layers: up to four of { base: [r,g,b] linear, target: [r,g,b] linear } or null for "off".
+export function recolorLayers(rgba, masks, layers) {
+  const out = new Uint8ClampedArray(rgba), src = [0, 0, 0], px = [0, 0, 0], o = [0, 0, 0];
+  for (let j = 0; j < rgba.length; j += 4) {
+    for (let c = 0; c < 3; c++) px[c] = src[c] = LUT[rgba[j + c]];
+    for (let n = 0; n < 4; n++) {
+      const L = layers[n], a = L ? masks[j + n] / 255 : 0;
+      if (a <= 0) continue;
+      recolorPixel(src, L.base, L.target, o);
+      for (let c = 0; c < 3; c++) px[c] = mix(px[c], o[c], a);
+    }
+    for (let c = 0; c < 3; c++) out[j + c] = Math.round(255 * toSrgb(clamp01(px[c])));
+  }
+  return out;
+}
