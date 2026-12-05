@@ -26,17 +26,29 @@ export const K = {
   REL_LO: 0.02, REL_HI: 0.1,    // below this a channel of the old wall color is too dark to divide by
   GLARE_S0: 1.3, GLARE_S1: 2.5, // a spot this many times brighter than the lit wall is glare, not paint
   GLARE_M0: 0.9, GLARE_M1: 1.0, // ...and it has to be at the top of the camera's range
+  LIFT: 0.2, LIFT_MIN: 0.6, LIFT_S0: 0.7,    // how much shadows open up when the new paint is lighter (see shadowGamma)
 };
+
+// A lighter wall bounces more light around the room, so the shadows on it are softer than the same
+// shadows were on a dark wall. Going from navy to white with the navy wall's deep shadows kept as
+// they are gives near-black patches no white room has. So when the new paint is lighter, shadows are
+// opened up: shading in the shadows (below LIFT_S0 of fully lit) is raised to this power (1 = unchanged). Fully lit stays
+// exactly the published color, and repainting darker changes nothing.
+export function shadowGamma(base, target) {
+  const ratio = Math.max(1, luminance(target) / Math.max(luminance(base), 1e-4));
+  return Math.max(K.LIFT_MIN, 1 / (1 + K.LIFT * Math.log2(ratio)));
+}
 
 // One pixel. px, base, target: linear-light [r,g,b]. Returns linear-light [r,g,b].
 export function recolorPixel(px, base, target, out = [0, 0, 0]) {
   const sLum = luminance(px) / Math.max(luminance(base), 1e-4);
+  const lift = sLum < K.LIFT_S0 ? Math.pow(Math.max(sLum, 1e-4) / K.LIFT_S0, shadowGamma(base, target) - 1) : 1;
   let k = 0;
   for (let c = 0; c < 3; c++) {
     // light on this spot in this channel; falls back to overall brightness where the old color is
     // too dark in that channel to trust (a navy wall says almost nothing about red light)
     const s = mix(sLum, px[c] / Math.max(base[c], 1e-4), smooth(K.REL_LO, K.REL_HI, base[c]));
-    out[c] = target[c] * s;
+    out[c] = target[c] * s * lift;
     if (out[c] > k) k = out[c];
   }
   // Light brighter than "fully lit" rolls off smoothly toward the top of the range instead of
@@ -60,7 +72,7 @@ const maskAt = (mask, i) => (mask instanceof Float32Array ? mask[i] : mask[i] / 
 // 35th and 75th brightness percentile: the typical, evenly lit part of the wall. Shadows fall below
 // that band, and sun patches and glare above it, so neither drags the result dark or light.
 // rgba: 8-bit sRGB RGBA. mask: Uint8 (0..255) or Float32 (0..1), one value per pixel.
-export function estimateBase(rgba, mask, { lo = 0.35, hi = 0.75 } = {}) {
+export function estimateBase(rgba, mask, { lo = 0.55, hi = 0.92 } = {}) {
   const n = mask.length, hist = new Uint32Array(1024);
   const lumOf = (i) => luminance([LUT[rgba[i * 4]], LUT[rgba[i * 4 + 1]], LUT[rgba[i * 4 + 2]]]);
   const usable = (i) => maskAt(mask, i) > 0.5 && Math.max(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]) < 250;
@@ -112,8 +124,10 @@ vec3 pzToSrgb(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * po
 float pzLum(vec3 c) { return dot(c, vec3(0.2126729, 0.7151522, 0.072175)); }
 vec3 pzRecolor(vec3 px, vec3 base, vec3 target) {
   float sLum = pzLum(px) / max(pzLum(base), 1e-4);
+  float gam = max(${f(K.LIFT_MIN)}, 1.0 / (1.0 + ${f(K.LIFT)} * log2(max(1.0, pzLum(target) / max(pzLum(base), 1e-4)))));
+  float lift = sLum < ${f(K.LIFT_S0)} ? pow(max(sLum, 1e-4) / ${f(K.LIFT_S0)}, gam - 1.0) : 1.0;
   vec3 s = mix(vec3(sLum), px / max(base, vec3(1e-4)), smoothstep(vec3(${f(K.REL_LO)}), vec3(${f(K.REL_HI)}), base));
-  vec3 o = target * s;
+  vec3 o = target * s * lift;
   float k = max(o.r, max(o.g, o.b));
   float t = max(target.r, max(target.g, target.b));
   if (k > t && t < 0.999) { float room = 1.0 - t; o *= (t + room * (1.0 - exp(-(k - t) / room))) / k; }

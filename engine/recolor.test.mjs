@@ -38,10 +38,18 @@ const full = new Uint8Array(N).fill(255);
 // magnifies that rounding, so it gets a few steps; real photos are processed in floating point.
 const worst = (a, b) => { let w = 0; for (let i = 0; i < N * 4; i++) w = Math.max(w, Math.abs(a[i] - b[i])); return w; };
 for (const [from, to] of [[AG, EVERGREEN], [AG, NAVAL], [EVERGREEN, AG], [AG, CORAL], [ALABASTER, TRICORN], [NAVAL, EVERGREEN]]) {
-  const got = recolorImage(scene(from, light), full, { target: to, base: from });
-  const w = worst(got, scene(to, light));
+  const got = recolorImage(scene(from, light), full, { target: to, base: from }), want = scene(to, light);
   const limit = hexToLab(from).L < 35 ? 6 : 1;
+  // Lit wall (the right-hand side of the scene) must match exactly. In shadow, a lighter paint is
+  // allowed to come out brighter than plain multiplication (a light wall fills its own shadows),
+  // never darker; a darker or equal paint must still match exactly.
+  let w = 0, dark = 0; const lighter = hexToLab(to).L > hexToLab(from).L;
+  for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) {
+    const d = got[i * 4 + c] - want[i * 4 + c];
+    if (i % W >= W * 0.45 || !lighter) w = Math.max(w, Math.abs(d)); else dark = Math.max(dark, -d);
+  }
   check(`same wall, same light: ${from} -> ${to}`, w <= limit, `worst difference ${w} of 255 steps (limit ${limit})`);
+  check(`shadows never darker than plain shading: ${from} -> ${to}`, dark <= limit, `${dark} steps darker`);
 }
 
 // 3. Without knowing the current paint: the lit part of the wall is found and lands on the new color.
