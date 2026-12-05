@@ -57,9 +57,10 @@ const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
 const maskAt = (mask, i) => (mask instanceof Float32Array ? mask[i] : mask[i] / 255);
 
 // The wall as photographed where it is fully lit: the average of the masked pixels between the
-// 55th and 90th brightness percentile. That band skips shadows below and glare above.
+// 35th and 75th brightness percentile: the typical, evenly lit part of the wall. Shadows fall below
+// that band, and sun patches and glare above it, so neither drags the result dark or light.
 // rgba: 8-bit sRGB RGBA. mask: Uint8 (0..255) or Float32 (0..1), one value per pixel.
-export function estimateBase(rgba, mask, { lo = 0.55, hi = 0.9 } = {}) {
+export function estimateBase(rgba, mask, { lo = 0.35, hi = 0.75 } = {}) {
   const n = mask.length, hist = new Uint32Array(1024);
   const lumOf = (i) => luminance([LUT[rgba[i * 4]], LUT[rgba[i * 4 + 1]], LUT[rgba[i * 4 + 2]]]);
   const usable = (i) => maskAt(mask, i) > 0.5 && Math.max(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]) < 250;

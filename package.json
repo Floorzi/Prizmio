@@ -5,5 +5,10 @@
   "scripts": {
     "test": "node scripts/paint/color-math.test.mjs && node engine/color.test.mjs && node engine/recolor.test.mjs && node engine/recolor.gl-test.mjs",
     "check:lrv": "node engine/check-lrv.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-node": "^1.31.1",
+    "onnxruntime-web": "^1.31.1",
+    "sharp": "^0.35.6"
   }
 }
