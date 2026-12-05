@@ -1,0 +1,1694 @@
+{
+ "Blue": [
+  {
+   "name": "Hague Blue",
+   "num": "30"
+  },
+  {
+   "name": "Stiffkey Blue",
+   "num": "281"
+  },
+  {
+   "name": "De Nimes",
+   "num": "299"
+  },
+  {
+   "name": "Inchyra Blue",
+   "num": "289"
+  },
+  {
+   "name": "Selvedge",
+   "num": "306"
+  },
+  {
+   "name": "Oval Room Blue",
+   "num": "85"
+  },
+  {
+   "name": "Borrowed Light",
+   "num": "235"
+  },
+  {
+   "name": "Sizing",
+   "num": "314"
+  },
+  {
+   "name": "Kakelugn",
+   "num": "317"
+  },
+  {
+   "name": "Lulworth Blue",
+   "num": "89"
+  },
+  {
+   "name": "Light Blue",
+   "num": "22"
+  },
+  {
+   "name": "Kittiwake",
+   "num": "307"
+  },
+  {
+   "name": "Parma Gray",
+   "num": "27"
+  },
+  {
+   "name": "Skylight",
+   "num": "205"
+  },
+  {
+   "name": "Cromarty",
+   "num": "285"
+  },
+  {
+   "name": "Mizzle",
+   "num": "266"
+  },
+  {
+   "name": "Pale Powder",
+   "num": "204"
+  },
+  {
+   "name": "Teresa's Green",
+   "num": "236"
+  },
+  {
+   "name": "Green Blue",
+   "num": "84"
+  },
+  {
+   "name": "Dix Blue",
+   "num": "82"
+  },
+  {
+   "name": "Vardo",
+   "num": "288"
+  },
+  {
+   "name": "Blue Ground",
+   "num": "210"
+  },
+  {
+   "name": "Cook's Blue",
+   "num": "237"
+  },
+  {
+   "name": "Wine Dark",
+   "num": "308"
+  },
+  {
+   "name": "Stone Blue",
+   "num": "86"
+  },
+  {
+   "name": "Cabbage White",
+   "num": "269"
+  },
+  {
+   "name": "Railings",
+   "num": "31"
+  },
+  {
+   "name": "Blue Maize",
+   "num": "CB11"
+  },
+  {
+   "name": "Lobster",
+   "num": "CB7"
+  },
+  {
+   "name": "Pea Flower Tea",
+   "num": "CB12"
+  },
+  {
+   "name": "Sardine",
+   "num": "CB8"
+  },
+  {
+   "name": "Berrington Blue",
+   "num": "14"
+  },
+  {
+   "name": "Powder Blue",
+   "num": "23"
+  },
+  {
+   "name": "Ballroom Blue",
+   "num": "24"
+  },
+  {
+   "name": "Sugar Bag Light",
+   "num": "29"
+  },
+  {
+   "name": "Sloe Blue",
+   "num": "87"
+  },
+  {
+   "name": "Chinese Blue",
+   "num": "90"
+  },
+  {
+   "name": "Ancona Blue",
+   "num": "9805"
+  },
+  {
+   "name": "Belvedere Blue",
+   "num": "215"
+  },
+  {
+   "name": "Pitch Blue",
+   "num": "220"
+  },
+  {
+   "name": "Pavilion Blue",
+   "num": "252"
+  },
+  {
+   "name": "Drawing Room Blue",
+   "num": "253"
+  },
+  {
+   "name": "St Giles Blue",
+   "num": "280"
+  },
+  {
+   "name": "Yonder",
+   "num": "9810"
+  },
+  {
+   "name": "Bay Area Blue",
+   "num": "9815"
+  },
+  {
+   "name": "Dinnerware",
+   "num": "9820"
+  },
+  {
+   "name": "Serge",
+   "num": "9919"
+  },
+  {
+   "name": "Hazy",
+   "num": "CC6"
+  },
+  {
+   "name": "Graupel",
+   "num": "G10"
+  },
+  {
+   "name": "Bothy Blue",
+   "num": "G11"
+  },
+  {
+   "name": "Yard Blue",
+   "num": "G12"
+  },
+  {
+   "name": "Beetle Black",
+   "num": "G16"
+  },
+  {
+   "name": "Barrow Blue",
+   "num": "G8"
+  },
+  {
+   "name": "Coppice Blue",
+   "num": "G9"
+  },
+  {
+   "name": "Titmouse Blue",
+   "num": "W24"
+  },
+  {
+   "name": "Ultra Marine Blue",
+   "num": "W29"
+  }
+ ],
+ "Green": [
+  {
+   "name": "Mizzle",
+   "num": "266"
+  },
+  {
+   "name": "Cromarty",
+   "num": "285"
+  },
+  {
+   "name": "French Gray",
+   "num": "18"
+  },
+  {
+   "name": "Vert de Terre",
+   "num": "234"
+  },
+  {
+   "name": "Eddy",
+   "num": "301"
+  },
+  {
+   "name": "Lichen",
+   "num": "19"
+  },
+  {
+   "name": "Old White",
+   "num": "4"
+  },
+  {
+   "name": "Sap Green",
+   "num": "199"
+  },
+  {
+   "name": "Pigeon",
+   "num": "25"
+  },
+  {
+   "name": "Card Room Green",
+   "num": "79"
+  },
+  {
+   "name": "Bancha",
+   "num": "298"
+  },
+  {
+   "name": "Studio Green",
+   "num": "93"
+  },
+  {
+   "name": "Calke Green",
+   "num": "34"
+  },
+  {
+   "name": "Green Smoke",
+   "num": "47"
+  },
+  {
+   "name": "Reduced Green",
+   "num": "313"
+  },
+  {
+   "name": "Douter",
+   "num": "318"
+  },
+  {
+   "name": "Dibber",
+   "num": "312"
+  },
+  {
+   "name": "Beverly",
+   "num": "310"
+  },
+  {
+   "name": "Treron",
+   "num": "292"
+  },
+  {
+   "name": "Teresa's Green",
+   "num": "236"
+  },
+  {
+   "name": "Arsenic",
+   "num": "214"
+  },
+  {
+   "name": "Whirlybird",
+   "num": "309"
+  },
+  {
+   "name": "Green Ground",
+   "num": "206"
+  },
+  {
+   "name": "Breakfast Room Green",
+   "num": "81"
+  },
+  {
+   "name": "Cooking Apple Green",
+   "num": "32"
+  },
+  {
+   "name": "Yeabridge Green",
+   "num": "287"
+  },
+  {
+   "name": "Ball Green",
+   "num": "75"
+  },
+  {
+   "name": "Raw Tomatillo",
+   "num": "CB6"
+  },
+  {
+   "name": "Hog Plum",
+   "num": "CB1"
+  },
+  {
+   "name": "Stone White",
+   "num": "11"
+  },
+  {
+   "name": "Green Stone",
+   "num": "12"
+  },
+  {
+   "name": "Olive",
+   "num": "13"
+  },
+  {
+   "name": "Pea Green",
+   "num": "33"
+  },
+  {
+   "name": "Chine Green",
+   "num": "35"
+  },
+  {
+   "name": "Folly Green",
+   "num": "76"
+  },
+  {
+   "name": "Suffield Green",
+   "num": "77"
+  },
+  {
+   "name": "Sutcliffe Green",
+   "num": "78"
+  },
+  {
+   "name": "Saxon Green",
+   "num": "80"
+  },
+  {
+   "name": "Chappell Green",
+   "num": "83"
+  },
+  {
+   "name": "Castle Gray",
+   "num": "92"
+  },
+  {
+   "name": "Carriage Green",
+   "num": "94"
+  },
+  {
+   "name": "Mere Green",
+   "num": "219"
+  },
+  {
+   "name": "Minster Green",
+   "num": "224"
+  },
+  {
+   "name": "Monkey Puzzle",
+   "num": "238"
+  },
+  {
+   "name": "Tunsgate Green",
+   "num": "250"
+  },
+  {
+   "name": "Churlish Green",
+   "num": "251"
+  },
+  {
+   "name": "Blanc De Chine",
+   "num": "9814"
+  },
+  {
+   "name": "Danish Lawn",
+   "num": "9817"
+  },
+  {
+   "name": "Dyrehaven",
+   "num": "9819"
+  },
+  {
+   "name": "Palm",
+   "num": "CC4"
+  },
+  {
+   "name": "Grove Green",
+   "num": "G17"
+  },
+  {
+   "name": "Vitty Green",
+   "num": "G3"
+  },
+  {
+   "name": "Pond Green",
+   "num": "G7"
+  },
+  {
+   "name": "Verdigris Green",
+   "num": "W50"
+  },
+  {
+   "name": "Emerald Green",
+   "num": "W53"
+  },
+  {
+   "name": "Duck Green",
+   "num": "W55"
+  }
+ ],
+ "White": [
+  {
+   "name": "All White",
+   "num": "2005"
+  },
+  {
+   "name": "Wimborne White",
+   "num": "239"
+  },
+  {
+   "name": "Pointing",
+   "num": "2003"
+  },
+  {
+   "name": "James White",
+   "num": "2010"
+  },
+  {
+   "name": "School House White",
+   "num": "291"
+  },
+  {
+   "name": "White Tie",
+   "num": "2002"
+  },
+  {
+   "name": "Slipper Satin",
+   "num": "2004"
+  },
+  {
+   "name": "Dimity",
+   "num": "2008"
+  },
+  {
+   "name": "Great White",
+   "num": "2006"
+  },
+  {
+   "name": "Wevet",
+   "num": "273"
+  },
+  {
+   "name": "Cabbage White",
+   "num": "269"
+  },
+  {
+   "name": "Sizing",
+   "num": "314"
+  },
+  {
+   "name": "Lime White",
+   "num": "1"
+  },
+  {
+   "name": "Joa's White",
+   "num": "226"
+  },
+  {
+   "name": "Old White",
+   "num": "4"
+  },
+  {
+   "name": "Tallow",
+   "num": "203"
+  },
+  {
+   "name": "Matchstick",
+   "num": "2013"
+  },
+  {
+   "name": "String",
+   "num": "8"
+  },
+  {
+   "name": "Cord",
+   "num": "16"
+  },
+  {
+   "name": "Bone",
+   "num": "15"
+  },
+  {
+   "name": "Salt",
+   "num": "CC5"
+  },
+  {
+   "name": "Archive",
+   "num": "227"
+  },
+  {
+   "name": "Clunch",
+   "num": "2009"
+  },
+  {
+   "name": "House White",
+   "num": "2012"
+  },
+  {
+   "name": "Snow White",
+   "num": "W1"
+  },
+  {
+   "name": "Skimmed Milk White",
+   "num": "W7"
+  },
+  {
+   "name": "Templa White",
+   "num": "G4"
+  },
+  {
+   "name": "Off-White",
+   "num": "3"
+  },
+  {
+   "name": "Shaded White",
+   "num": "201"
+  },
+  {
+   "name": "Skimming Stone",
+   "num": "241"
+  },
+  {
+   "name": "Shadow White",
+   "num": "282"
+  },
+  {
+   "name": "Strong White",
+   "num": "2001"
+  },
+  {
+   "name": "Blackened",
+   "num": "2011"
+  },
+  {
+   "name": "Au Lait",
+   "num": "CB9"
+  },
+  {
+   "name": "New White",
+   "num": "59"
+  },
+  {
+   "name": "Stirabout",
+   "num": "300"
+  },
+  {
+   "name": "Orange Coloured White",
+   "num": "W5"
+  }
+ ],
+ "Neutral": [
+  {
+   "name": "Jitney",
+   "num": "293"
+  },
+  {
+   "name": "School House White",
+   "num": "291"
+  },
+  {
+   "name": "Skimming Stone",
+   "num": "241"
+  },
+  {
+   "name": "Dimity",
+   "num": "2008"
+  },
+  {
+   "name": "Wimborne White",
+   "num": "239"
+  },
+  {
+   "name": "Strong White",
+   "num": "2001"
+  },
+  {
+   "name": "Pointing",
+   "num": "2003"
+  },
+  {
+   "name": "All White",
+   "num": "2005"
+  },
+  {
+   "name": "Slipper Satin",
+   "num": "2004"
+  },
+  {
+   "name": "Joa's White",
+   "num": "226"
+  },
+  {
+   "name": "Shaded White",
+   "num": "201"
+  },
+  {
+   "name": "Cornforth White",
+   "num": "228"
+  },
+  {
+   "name": "Elephant's Breath",
+   "num": "229"
+  },
+  {
+   "name": "Wevet",
+   "num": "273"
+  },
+  {
+   "name": "Ammonite",
+   "num": "274"
+  },
+  {
+   "name": "White Tie",
+   "num": "2002"
+  },
+  {
+   "name": "Oxford Stone",
+   "num": "264"
+  },
+  {
+   "name": "Stirabout",
+   "num": "300"
+  },
+  {
+   "name": "Sizing",
+   "num": "314"
+  },
+  {
+   "name": "Blackened",
+   "num": "2011"
+  },
+  {
+   "name": "Dimpse",
+   "num": "277"
+  },
+  {
+   "name": "Purbeck Stone",
+   "num": "275"
+  },
+  {
+   "name": "Drop Cloth",
+   "num": "283"
+  },
+  {
+   "name": "Pavilion Gray",
+   "num": "242"
+  },
+  {
+   "name": "Shadow Gray",
+   "num": "9904"
+  },
+  {
+   "name": "Great White",
+   "num": "2006"
+  },
+  {
+   "name": "James White",
+   "num": "2010"
+  },
+  {
+   "name": "Salt",
+   "num": "CC5"
+  },
+  {
+   "name": "Clunch",
+   "num": "2009"
+  },
+  {
+   "name": "Au Lait",
+   "num": "CB9"
+  },
+  {
+   "name": "Skimmed Milk White",
+   "num": "W7"
+  },
+  {
+   "name": "Old White",
+   "num": "4"
+  },
+  {
+   "name": "Shadow White",
+   "num": "282"
+  },
+  {
+   "name": "Off-White",
+   "num": "3"
+  },
+  {
+   "name": "Lime White",
+   "num": "1"
+  },
+  {
+   "name": "String",
+   "num": "8"
+  },
+  {
+   "name": "Scallop",
+   "num": "311"
+  },
+  {
+   "name": "Cord",
+   "num": "16"
+  },
+  {
+   "name": "Matchstick",
+   "num": "2013"
+  },
+  {
+   "name": "New White",
+   "num": "59"
+  },
+  {
+   "name": "Stony Ground",
+   "num": "211"
+  },
+  {
+   "name": "Snow White",
+   "num": "W1"
+  },
+  {
+   "name": "Light Stone",
+   "num": "9"
+  },
+  {
+   "name": "Blanc De Treillage",
+   "num": "G1"
+  },
+  {
+   "name": "Turret White",
+   "num": "G2"
+  },
+  {
+   "name": "House White",
+   "num": "2012"
+  },
+  {
+   "name": "Archive",
+   "num": "227"
+  },
+  {
+   "name": "Farrow's White",
+   "num": "9812"
+  },
+  {
+   "name": "Tailor Tack",
+   "num": "302"
+  },
+  {
+   "name": "Single Cream",
+   "num": "9901"
+  },
+  {
+   "name": "Vichyssoise",
+   "num": "9909"
+  },
+  {
+   "name": "Light Gray",
+   "num": "17"
+  },
+  {
+   "name": "Lamp Room Gray",
+   "num": "88"
+  },
+  {
+   "name": "Blue Gray",
+   "num": "91"
+  },
+  {
+   "name": "Charleston Gray",
+   "num": "243"
+  },
+  {
+   "name": "Buff",
+   "num": "20"
+  },
+  {
+   "name": "Mole's Breath",
+   "num": "276"
+  },
+  {
+   "name": "Worsted",
+   "num": "284"
+  },
+  {
+   "name": "Bone",
+   "num": "15"
+  },
+  {
+   "name": "London Stone",
+   "num": "6"
+  },
+  {
+   "name": "Mouse's Back",
+   "num": "40"
+  },
+  {
+   "name": "Hardwick White",
+   "num": "5"
+  },
+  {
+   "name": "Cream",
+   "num": "44"
+  },
+  {
+   "name": "Double Cream",
+   "num": "9907"
+  },
+  {
+   "name": "Light Sand",
+   "num": "CC2"
+  },
+  {
+   "name": "Templa White",
+   "num": "G4"
+  },
+  {
+   "name": "Orange Coloured White",
+   "num": "W5"
+  },
+  {
+   "name": "Fawn",
+   "num": "10"
+  },
+  {
+   "name": "Wall White",
+   "num": "58"
+  },
+  {
+   "name": "Smoked Trout",
+   "num": "60"
+  },
+  {
+   "name": "Middle Ground",
+   "num": "209"
+  },
+  {
+   "name": "Ancona Blue",
+   "num": "9805"
+  },
+  {
+   "name": "Pink Drab",
+   "num": "207"
+  },
+  {
+   "name": "Savage Ground",
+   "num": "213"
+  },
+  {
+   "name": "Bombazine",
+   "num": "9902"
+  },
+  {
+   "name": "Fake Tan",
+   "num": "9912"
+  },
+  {
+   "name": "Broccoli Brown",
+   "num": "198"
+  },
+  {
+   "name": "Calluna",
+   "num": "270"
+  },
+  {
+   "name": "Dove Tale",
+   "num": "267"
+  },
+  {
+   "name": "Ash Grey",
+   "num": "W9"
+  },
+  {
+   "name": "Planter",
+   "num": "G5"
+  },
+  {
+   "name": "Cat's Paw",
+   "num": "240"
+  },
+  {
+   "name": "Tack Room Door",
+   "num": "G6"
+  },
+  {
+   "name": "Manor House Gray",
+   "num": "265"
+  },
+  {
+   "name": "London Clay",
+   "num": "244"
+  },
+  {
+   "name": "Dauphin",
+   "num": "54"
+  },
+  {
+   "name": "Wainscot",
+   "num": "55"
+  },
+  {
+   "name": "Pantalon",
+   "num": "221"
+  },
+  {
+   "name": "Salon Drab",
+   "num": "290"
+  },
+  {
+   "name": "Chemise",
+   "num": "216"
+  },
+  {
+   "name": "Broccoli Brown",
+   "num": "198"
+  },
+  {
+   "name": "Dibber",
+   "num": "312"
+  }
+ ],
+ "Pink": [
+  {
+   "name": "Calamine",
+   "num": "230"
+  },
+  {
+   "name": "Middleton Pink",
+   "num": "245"
+  },
+  {
+   "name": "Peignoir",
+   "num": "286"
+  },
+  {
+   "name": "Sulking Room Pink",
+   "num": "295"
+  },
+  {
+   "name": "Setting Plaster",
+   "num": "231"
+  },
+  {
+   "name": "Pink Ground",
+   "num": "202"
+  },
+  {
+   "name": "Scallop",
+   "num": "311"
+  },
+  {
+   "name": "Tailor Tack",
+   "num": "302"
+  },
+  {
+   "name": "Cinder Rose",
+   "num": "246"
+  },
+  {
+   "name": "Nancy's Blushes",
+   "num": "278"
+  },
+  {
+   "name": "Shallot",
+   "num": "CB3"
+  },
+  {
+   "name": "Rangwali",
+   "num": "296"
+  },
+  {
+   "name": "Faded Terracotta",
+   "num": "CC8"
+  },
+  {
+   "name": "Templeton Pink",
+   "num": "303"
+  },
+  {
+   "name": "Naperon",
+   "num": "315"
+  },
+  {
+   "name": "Fowler Pink",
+   "num": "39"
+  },
+  {
+   "name": "Ointment Pink",
+   "num": "21"
+  },
+  {
+   "name": "Entrance Hall Pink",
+   "num": "61"
+  },
+  {
+   "name": "Dutch Pink",
+   "num": "62"
+  }
+ ],
+ "Grey": [
+  {
+   "name": "French Gray",
+   "num": "18"
+  },
+  {
+   "name": "Ammonite",
+   "num": "274"
+  },
+  {
+   "name": "Cornforth White",
+   "num": "228"
+  },
+  {
+   "name": "Dimpse",
+   "num": "277"
+  },
+  {
+   "name": "Purbeck Stone",
+   "num": "275"
+  },
+  {
+   "name": "Pavilion Gray",
+   "num": "242"
+  },
+  {
+   "name": "Lamp Room Gray",
+   "num": "88"
+  },
+  {
+   "name": "Blackened",
+   "num": "2011"
+  },
+  {
+   "name": "Manor House Gray",
+   "num": "265"
+  },
+  {
+   "name": "Hardwick White",
+   "num": "5"
+  },
+  {
+   "name": "Pigeon",
+   "num": "25"
+  },
+  {
+   "name": "Douter",
+   "num": "318"
+  },
+  {
+   "name": "Salt",
+   "num": "CC5"
+  },
+  {
+   "name": "Strong White",
+   "num": "2001"
+  },
+  {
+   "name": "Worsted",
+   "num": "284"
+  },
+  {
+   "name": "Mole's Breath",
+   "num": "276"
+  },
+  {
+   "name": "Dove Tale",
+   "num": "267"
+  },
+  {
+   "name": "Stoke",
+   "num": "CC7"
+  },
+  {
+   "name": "Charleston Gray",
+   "num": "243"
+  },
+  {
+   "name": "Plummett",
+   "num": "272"
+  },
+  {
+   "name": "Liquorice",
+   "num": "CB10"
+  },
+  {
+   "name": "Tar",
+   "num": "CC1"
+  },
+  {
+   "name": "Down Pipe",
+   "num": "26"
+  },
+  {
+   "name": "Beetle Black",
+   "num": "G16"
+  },
+  {
+   "name": "Hopper Head",
+   "num": "305"
+  },
+  {
+   "name": "Light Gray",
+   "num": "17"
+  },
+  {
+   "name": "Blue Gray",
+   "num": "91"
+  },
+  {
+   "name": "Mizzle",
+   "num": "266"
+  },
+  {
+   "name": "Elephant's Breath",
+   "num": "229"
+  },
+  {
+   "name": "Drop Cloth",
+   "num": "283"
+  },
+  {
+   "name": "Old White",
+   "num": "4"
+  },
+  {
+   "name": "Off-White",
+   "num": "3"
+  },
+  {
+   "name": "Shaded White",
+   "num": "201"
+  },
+  {
+   "name": "Skimming Stone",
+   "num": "241"
+  },
+  {
+   "name": "Shadow White",
+   "num": "282"
+  }
+ ],
+ "Brown": [
+  {
+   "name": "Broccoli Brown",
+   "num": "198"
+  },
+  {
+   "name": "Stony Ground",
+   "num": "211"
+  },
+  {
+   "name": "Mouse's Back",
+   "num": "40"
+  },
+  {
+   "name": "Jitney",
+   "num": "293"
+  },
+  {
+   "name": "London Clay",
+   "num": "244"
+  },
+  {
+   "name": "Roasted Macadamia",
+   "num": "CB2"
+  },
+  {
+   "name": "Oxford Stone",
+   "num": "264"
+  },
+  {
+   "name": "London Stone",
+   "num": "6"
+  },
+  {
+   "name": "Dead Salmon",
+   "num": "28"
+  },
+  {
+   "name": "Light Gray",
+   "num": "17"
+  },
+  {
+   "name": "Dauphin",
+   "num": "54"
+  },
+  {
+   "name": "Wainscot",
+   "num": "55"
+  },
+  {
+   "name": "Drab",
+   "num": "41"
+  },
+  {
+   "name": "Salon Drab",
+   "num": "290"
+  },
+  {
+   "name": "Dibber",
+   "num": "312"
+  },
+  {
+   "name": "Reduced Green",
+   "num": "313"
+  },
+  {
+   "name": "Pantalon",
+   "num": "221"
+  },
+  {
+   "name": "Cardamom",
+   "num": "CB5"
+  },
+  {
+   "name": "Tanner's Brown",
+   "num": "255"
+  },
+  {
+   "name": "Cola",
+   "num": "9918"
+  },
+  {
+   "name": "Mahogany",
+   "num": "36"
+  },
+  {
+   "name": "Deep Reddish Brown",
+   "num": "W101"
+  }
+ ],
+ "Black": [
+  {
+   "name": "Paean Black",
+   "num": "294"
+  },
+  {
+   "name": "Tanner's Brown",
+   "num": "255"
+  },
+  {
+   "name": "Down Pipe",
+   "num": "26"
+  },
+  {
+   "name": "Hopper Head",
+   "num": "305"
+  },
+  {
+   "name": "Railings",
+   "num": "31"
+  },
+  {
+   "name": "Off-Black",
+   "num": "57"
+  },
+  {
+   "name": "Liquorice",
+   "num": "CB10"
+  },
+  {
+   "name": "Pitch Black",
+   "num": "256"
+  },
+  {
+   "name": "Black Blue",
+   "num": "95"
+  },
+  {
+   "name": "Bible Black",
+   "num": "225"
+  },
+  {
+   "name": "Grate Black",
+   "num": "9920"
+  },
+  {
+   "name": "Beetle Black",
+   "num": "G16"
+  },
+  {
+   "name": "Smelt Black",
+   "num": "G18"
+  },
+  {
+   "name": "Tar",
+   "num": "CC1"
+  }
+ ],
+ "Red": [
+  {
+   "name": "Preference Red",
+   "num": "297"
+  },
+  {
+   "name": "Etruscan Red",
+   "num": "56"
+  },
+  {
+   "name": "Picture Gallery Red",
+   "num": "42"
+  },
+  {
+   "name": "Red Earth",
+   "num": "64"
+  },
+  {
+   "name": "Eating Room Red",
+   "num": "43"
+  },
+  {
+   "name": "Incarnadine",
+   "num": "248"
+  },
+  {
+   "name": "Rectory Red",
+   "num": "217"
+  },
+  {
+   "name": "Romesco",
+   "num": "CB4"
+  },
+  {
+   "name": "Radicchio",
+   "num": "96"
+  },
+  {
+   "name": "Bamboozle",
+   "num": "304"
+  },
+  {
+   "name": "Fox Red",
+   "num": "48"
+  },
+  {
+   "name": "Naperon",
+   "num": "315"
+  },
+  {
+   "name": "Terre d' Egypte",
+   "num": "247"
+  },
+  {
+   "name": "Blazer",
+   "num": "212"
+  },
+  {
+   "name": "Porphyry Pink",
+   "num": "49"
+  },
+  {
+   "name": "Book Room Red",
+   "num": "50"
+  },
+  {
+   "name": "Loggia",
+   "num": "232"
+  },
+  {
+   "name": "Marmelo",
+   "num": "316"
+  },
+  {
+   "name": "Menagerie",
+   "num": "63"
+  },
+  {
+   "name": "Faded Terracotta",
+   "num": "CC8"
+  },
+  {
+   "name": "Singed Red",
+   "num": "G15"
+  },
+  {
+   "name": "Deep Reddish Brown",
+   "num": "W101"
+  },
+  {
+   "name": "Copenhagen Roof",
+   "num": "9816"
+  },
+  {
+   "name": "Harissa",
+   "num": "9916"
+  },
+  {
+   "name": "Folly Pink",
+   "num": "G14"
+  },
+  {
+   "name": "Charlotte's Locks",
+   "num": "268"
+  },
+  {
+   "name": "Bisque",
+   "num": "9811"
+  },
+  {
+   "name": "Blooth Pink",
+   "num": "9806"
+  },
+  {
+   "name": "Potted Shrimp",
+   "num": "9906"
+  },
+  {
+   "name": "Pink Cup",
+   "num": "9801"
+  },
+  {
+   "name": "Fruit Fool",
+   "num": "9911"
+  },
+  {
+   "name": "Crimson Red",
+   "num": "W93"
+  },
+  {
+   "name": "Rangwali",
+   "num": "296"
+  },
+  {
+   "name": "Lake Red",
+   "num": "W92"
+  }
+ ],
+ "Purple": [
+  {
+   "name": "Peignoir",
+   "num": "286"
+  },
+  {
+   "name": "Calluna",
+   "num": "270"
+  },
+  {
+   "name": "Brassica",
+   "num": "271"
+  },
+  {
+   "name": "Pelt",
+   "num": "254"
+  },
+  {
+   "name": "Paean Black",
+   "num": "294"
+  },
+  {
+   "name": "Brinjal",
+   "num": "222"
+  },
+  {
+   "name": "Imperial Purple",
+   "num": "W40"
+  },
+  {
+   "name": "Titmouse Blue",
+   "num": "W24"
+  },
+  {
+   "name": "Sugared Almond",
+   "num": "9913"
+  }
+ ],
+ "Yellow": [
+  {
+   "name": "Hay",
+   "num": "37"
+  },
+  {
+   "name": "Matchstick",
+   "num": "2013"
+  },
+  {
+   "name": "Cord",
+   "num": "16"
+  },
+  {
+   "name": "Duster",
+   "num": "319"
+  },
+  {
+   "name": "New White",
+   "num": "59"
+  },
+  {
+   "name": "India Yellow",
+   "num": "66"
+  },
+  {
+   "name": "String",
+   "num": "8"
+  },
+  {
+   "name": "Tallow",
+   "num": "203"
+  },
+  {
+   "name": "Dayroom Yellow",
+   "num": "233"
+  },
+  {
+   "name": "Farrow's Cream",
+   "num": "67"
+  },
+  {
+   "name": "Citron",
+   "num": "74"
+  },
+  {
+   "name": "Dorset Cream",
+   "num": "68"
+  },
+  {
+   "name": "Yellow Ground",
+   "num": "218"
+  },
+  {
+   "name": "Babouche",
+   "num": "223"
+  },
+  {
+   "name": "Sudbury Yellow",
+   "num": "51"
+  },
+  {
+   "name": "Hound Lemon",
+   "num": "2"
+  },
+  {
+   "name": "Octagon Yellow",
+   "num": "7"
+  },
+  {
+   "name": "Biscuit",
+   "num": "38"
+  },
+  {
+   "name": "Sand",
+   "num": "45"
+  },
+  {
+   "name": "Wet Sand",
+   "num": "46"
+  },
+  {
+   "name": "Straw",
+   "num": "52"
+  },
+  {
+   "name": "Cane",
+   "num": "53"
+  },
+  {
+   "name": "Print Room Yellow",
+   "num": "69"
+  },
+  {
+   "name": "Pale Hound",
+   "num": "71"
+  },
+  {
+   "name": "Gervase Yellow",
+   "num": "72"
+  },
+  {
+   "name": "Ciara Yellow",
+   "num": "73"
+  },
+  {
+   "name": "Ringwold Ground",
+   "num": "208"
+  },
+  {
+   "name": "Lancaster Yellow",
+   "num": "249"
+  },
+  {
+   "name": "Yellowcake",
+   "num": "279"
+  },
+  {
+   "name": "Butterweed",
+   "num": "9802"
+  },
+  {
+   "name": "Acid Drop",
+   "num": "9908"
+  },
+  {
+   "name": "Sherbert Lemon",
+   "num": "9914"
+  },
+  {
+   "name": "Corngold",
+   "num": "9915"
+  },
+  {
+   "name": "Citrona",
+   "num": "CC3"
+  },
+  {
+   "name": "Mortar Pink",
+   "num": "G13"
+  }
+ ],
+ "Orange": [
+  {
+   "name": "Faded Terracotta",
+   "num": "CC8"
+  },
+  {
+   "name": "Naperon",
+   "num": "315"
+  },
+  {
+   "name": "Marmelo",
+   "num": "316"
+  },
+  {
+   "name": "Orange Coloured White",
+   "num": "W5"
+  },
+  {
+   "name": "Charlotte's Locks",
+   "num": "268"
+  },
+  {
+   "name": "Orangery",
+   "num": "70"
+  },
+  {
+   "name": "Bisque",
+   "num": "9811"
+  },
+  {
+   "name": "Dutch Orange",
+   "num": "W76"
+  }
+ ]
+}

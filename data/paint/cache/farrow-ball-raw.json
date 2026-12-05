@@ -1,0 +1,7273 @@
+{
+ "generated": "2026-12-03",
+ "note": "farrow-ball.com publishes name and number only (no hex/LRV on colour pages, per fetch of /paint-colours/hague-blue). Hex/LRV from third-party sources; per-value sources recorded. RGB derived arithmetically from the recorded hex.",
+ "brandSiteRead": "farrow-ball.com/paint/all-paint-colours lists 303 items (includes archive); only names/numbers, no hex/LRV; the full list was not captured (fetch summarizer truncated).",
+ "sources": {
+  "paintdb.com": "https://paintdb.com/brands/farrow-and-ball",
+  "convertingcolors.com": "https://convertingcolors.com/list/farrow-ball.html",
+  "matchthatpaint.com": "https://matchthatpaint.com/farrow-ball/"
+ },
+ "colors": [
+  {
+   "name": "Lime White",
+   "number": "No. 1",
+   "hex": "#E8DEC9",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    232,
+    222,
+    201
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 75,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E8E0CB",
+    "convertingcolors.com": "#E8DEC9"
+   },
+   "allLrv": {
+    "paintdb.com": 75
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Hound Lemon",
+   "number": "No. 2",
+   "hex": "#E2D3A4",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    226,
+    211,
+    164
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 65,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E2D3A4"
+   },
+   "allLrv": {
+    "paintdb.com": 65
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Off White",
+   "number": "No. 3",
+   "hex": "#E0D5BE",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    224,
+    213,
+    190
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 68,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E0D6C0",
+    "convertingcolors.com": "#E0D5BE"
+   },
+   "allLrv": {
+    "paintdb.com": 68
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Old White",
+   "number": "No. 4",
+   "hex": "#CFC3AD",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    207,
+    195,
+    173
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 55,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CDC3AD",
+    "convertingcolors.com": "#CFC3AD"
+   },
+   "allLrv": {
+    "paintdb.com": 55
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Hardwick White",
+   "number": "No. 5",
+   "hex": "#B5AFA0",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    181,
+    175,
+    160
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 44,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B6B1A1",
+    "convertingcolors.com": "#B5AFA0"
+   },
+   "allLrv": {
+    "paintdb.com": 44
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "London Stone",
+   "number": "No. 6",
+   "hex": "#B6A38F",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    182,
+    163,
+    143
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 36,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#AF9F8B",
+    "convertingcolors.com": "#B6A38F"
+   },
+   "allLrv": {
+    "paintdb.com": 36
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Octagon Yellow",
+   "number": "No. 7",
+   "hex": "#D0AE72",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    208,
+    174,
+    114
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 45,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D0AE72"
+   },
+   "allLrv": {
+    "paintdb.com": 45
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "String",
+   "number": "No. 8",
+   "hex": "#DDCDAE",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    221,
+    205,
+    174
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 62,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DCCEB0",
+    "convertingcolors.com": "#DDCDAE"
+   },
+   "allLrv": {
+    "paintdb.com": 62
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Light Stone",
+   "number": "No. 9",
+   "hex": "#CCBE9D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    204,
+    190,
+    157
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 52,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CCBE9D"
+   },
+   "allLrv": {
+    "paintdb.com": 52
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Fawn",
+   "number": "No. 10",
+   "hex": "#C8BDA3",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    200,
+    189,
+    163
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 51,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C8BDA3"
+   },
+   "allLrv": {
+    "paintdb.com": 51
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Stone White",
+   "number": "No. 11",
+   "hex": "#B0AB8D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    176,
+    171,
+    141
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 40,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B0AB8D"
+   },
+   "allLrv": {
+    "paintdb.com": 40
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Green Stone",
+   "number": "No. 12",
+   "hex": "#A49C7B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    164,
+    156,
+    123
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 33,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A49C7B"
+   },
+   "allLrv": {
+    "paintdb.com": 33
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Olive",
+   "number": "No. 13",
+   "hex": "#8D8B6E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    141,
+    139,
+    110
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 25,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8D8B6E"
+   },
+   "allLrv": {
+    "paintdb.com": 25
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Berrington Blue",
+   "number": "No. 14",
+   "hex": "#7B9396",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    123,
+    147,
+    150
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 27,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#7B9396"
+   },
+   "allLrv": {
+    "paintdb.com": 27
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Bone",
+   "number": "No. 15",
+   "hex": "#CEC3AD",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    206,
+    195,
+    173
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 56,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CDC4AE",
+    "convertingcolors.com": "#CEC3AD"
+   },
+   "allLrv": {
+    "paintdb.com": 56
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Cord",
+   "number": "No. 16",
+   "hex": "#D6C39E",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    214,
+    195,
+    158
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 54,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D1C09D",
+    "convertingcolors.com": "#D6C39E"
+   },
+   "allLrv": {
+    "paintdb.com": 54
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Light Gray",
+   "number": "No. 17",
+   "hex": "#B4A693",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    180,
+    166,
+    147
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 40,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B2A894",
+    "convertingcolors.com": "#B4A693"
+   },
+   "allLrv": {
+    "paintdb.com": 40
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "French Gray",
+   "number": "No. 18",
+   "hex": "#B5B19A",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    181,
+    177,
+    154
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 43,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B4B19A",
+    "convertingcolors.com": "#B5B19A"
+   },
+   "allLrv": {
+    "paintdb.com": 43
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Lichen",
+   "number": "No. 19",
+   "hex": "#A1A189",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    161,
+    161,
+    137
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 34,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9E9F87",
+    "convertingcolors.com": "#A1A189"
+   },
+   "allLrv": {
+    "paintdb.com": 34
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Buff",
+   "number": "No. 20",
+   "hex": "#B39C80",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    179,
+    156,
+    128
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 35,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B39C80"
+   },
+   "allLrv": {
+    "paintdb.com": 35
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ointment Pink",
+   "number": "No. 21",
+   "hex": "#C7997E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    199,
+    153,
+    126
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 36,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C7997E"
+   },
+   "allLrv": {
+    "paintdb.com": 36
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Light Blue",
+   "number": "No. 22",
+   "hex": "#B8BCB5",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    184,
+    188,
+    181
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B8BCB5",
+    "convertingcolors.com": "#B8BCB5"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Powder Blue",
+   "number": "No. 23",
+   "hex": "#A8BBB3",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    168,
+    187,
+    179
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 47,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A8BBB3"
+   },
+   "allLrv": {
+    "paintdb.com": 47
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ballroom Blue",
+   "number": "No. 24",
+   "hex": "#8DA9A7",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    141,
+    169,
+    167
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 37,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8DA9A7"
+   },
+   "allLrv": {
+    "paintdb.com": 37
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Pigeon",
+   "number": "No. 25",
+   "hex": "#A1A093",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    161,
+    160,
+    147
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 33.8,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#9FA195",
+    "convertingcolors.com": "#A1A093",
+    "matchthatpaint.com": "#9A9F94"
+   },
+   "allLrv": {
+    "paintdb.com": 35,
+    "matchthatpaint.com": 33.8
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Down Pipe",
+   "number": "No. 26",
+   "hex": "#626664",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    98,
+    102,
+    100
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 12.73,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#626665",
+    "convertingcolors.com": "#626664",
+    "matchthatpaint.com": "#606565"
+   },
+   "allLrv": {
+    "paintdb.com": 13,
+    "matchthatpaint.com": 12.73
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Parma Gray",
+   "number": "No. 27",
+   "hex": "#B2BFC5",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    178,
+    191,
+    197
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 51,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B1C0C2",
+    "convertingcolors.com": "#B2BFC5"
+   },
+   "allLrv": {
+    "paintdb.com": 51
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Dead Salmon",
+   "number": "No. 28",
+   "hex": "#B49D8D",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    180,
+    157,
+    141
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 35,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B09B8C",
+    "convertingcolors.com": "#B49D8D"
+   },
+   "allLrv": {
+    "paintdb.com": 35
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Sugar Bag Light",
+   "number": "No. 29",
+   "hex": "#7D9D98",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    125,
+    157,
+    152
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 31,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#7D9D98"
+   },
+   "allLrv": {
+    "paintdb.com": 31
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Hague Blue",
+   "number": "No. 30",
+   "hex": "#3D4E57",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    61,
+    78,
+    87
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7.05,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#3E4E56",
+    "convertingcolors.com": "#3D4E57",
+    "matchthatpaint.com": "#3F4D57"
+   },
+   "allLrv": {
+    "paintdb.com": 7,
+    "matchthatpaint.com": 7.05
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Railings",
+   "number": "No. 31",
+   "hex": "#45484B",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    69,
+    72,
+    75
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 6.55,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#43474A",
+    "convertingcolors.com": "#45484B",
+    "matchthatpaint.com": "#45494C"
+   },
+   "allLrv": {
+    "paintdb.com": 6,
+    "matchthatpaint.com": 6.55
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Cooking Apple Green",
+   "number": "No. 32",
+   "hex": "#C4C6A5",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    196,
+    198,
+    165
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 53,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C4C3A2",
+    "convertingcolors.com": "#C4C6A5"
+   },
+   "allLrv": {
+    "paintdb.com": 53
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pea Green",
+   "number": "No. 33",
+   "hex": "#849779",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    132,
+    151,
+    121
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 28,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#849779"
+   },
+   "allLrv": {
+    "paintdb.com": 28
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Calke Green",
+   "number": "No. 34",
+   "hex": "#768769",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    118,
+    135,
+    105
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 22,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#77866A",
+    "convertingcolors.com": "#768769"
+   },
+   "allLrv": {
+    "paintdb.com": 22
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Chine Green",
+   "number": "No. 35",
+   "hex": "#46514E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    70,
+    81,
+    78
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 8,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#46514E"
+   },
+   "allLrv": {
+    "paintdb.com": 8
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Mahogany",
+   "number": "No. 36",
+   "hex": "#534644",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    83,
+    70,
+    68
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#514846",
+    "convertingcolors.com": "#534644"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Hay",
+   "number": "No. 37",
+   "hex": "#DFC795",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    223,
+    199,
+    149
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 55,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D8C194",
+    "convertingcolors.com": "#DFC795"
+   },
+   "allLrv": {
+    "paintdb.com": 55
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Biscuit",
+   "number": "No. 38",
+   "hex": "#BAA580",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    186,
+    165,
+    128
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 39,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BAA580"
+   },
+   "allLrv": {
+    "paintdb.com": 39
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Fowler Pink",
+   "number": "No. 39",
+   "hex": "#D4A585",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    212,
+    165,
+    133
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 43,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D4A585"
+   },
+   "allLrv": {
+    "paintdb.com": 43
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Mouse's Back",
+   "number": "No. 40",
+   "hex": "#998976",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    153,
+    137,
+    118
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 26,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#968975",
+    "convertingcolors.com": "#998976"
+   },
+   "allLrv": {
+    "paintdb.com": 26
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Drab",
+   "number": "No. 41",
+   "hex": "#98886D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    152,
+    136,
+    109
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 25,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#98886D"
+   },
+   "allLrv": {
+    "paintdb.com": 25
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Picture Gallery Red",
+   "number": "No. 42",
+   "hex": "#A15A4D",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    161,
+    90,
+    77
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 15,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#975B4F",
+    "convertingcolors.com": "#A15A4D"
+   },
+   "allLrv": {
+    "paintdb.com": 15
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Eating Room Red",
+   "number": "No. 43",
+   "hex": "#8F4E4D",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    143,
+    78,
+    77
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 11,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#864F4F",
+    "convertingcolors.com": "#8F4E4D"
+   },
+   "allLrv": {
+    "paintdb.com": 11
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Cream",
+   "number": "No. 44",
+   "hex": "#DFCBA4",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    223,
+    203,
+    164
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 61,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DFCBA4"
+   },
+   "allLrv": {
+    "paintdb.com": 61
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sand",
+   "number": "No. 45",
+   "hex": "#B89267",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    184,
+    146,
+    103
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 32,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B89267"
+   },
+   "allLrv": {
+    "paintdb.com": 32
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Wet Sand",
+   "number": "No. 46",
+   "hex": "#BC8B5D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    188,
+    139,
+    93
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 30,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BC8B5D"
+   },
+   "allLrv": {
+    "paintdb.com": 30
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Green Smoke",
+   "number": "No. 47",
+   "hex": "#737C70",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    115,
+    124,
+    112
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 19,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#717B70",
+    "convertingcolors.com": "#737C70"
+   },
+   "allLrv": {
+    "paintdb.com": 19
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Fox Red",
+   "number": "No. 48",
+   "hex": "#A8725B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    168,
+    114,
+    91
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 21,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A8725B"
+   },
+   "allLrv": {
+    "paintdb.com": 21
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Porphyry Pink",
+   "number": "No. 49",
+   "hex": "#B1796B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    177,
+    121,
+    107
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 24,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B1796B"
+   },
+   "allLrv": {
+    "paintdb.com": 24
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Book Room Red",
+   "number": "No. 50",
+   "hex": "#A36859",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    163,
+    104,
+    89
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 18,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A36859"
+   },
+   "allLrv": {
+    "paintdb.com": 18
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sudbury Yellow",
+   "number": "No. 51",
+   "hex": "#DCB771",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    220,
+    183,
+    113
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D9B475",
+    "convertingcolors.com": "#DCB771"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Straw",
+   "number": "No. 52",
+   "hex": "#D7B57D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    215,
+    181,
+    125
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D7B57D"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Cane",
+   "number": "No. 53",
+   "hex": "#CBA16B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    203,
+    161,
+    107
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 39,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CBA16B"
+   },
+   "allLrv": {
+    "paintdb.com": 39
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Dauphin",
+   "number": "No. 54",
+   "hex": "#907F68",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    144,
+    127,
+    104
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 22,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#907F68"
+   },
+   "allLrv": {
+    "paintdb.com": 22
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Wainscot",
+   "number": "No. 55",
+   "hex": "#7D624D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    125,
+    98,
+    77
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 14,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#7D624D"
+   },
+   "allLrv": {
+    "paintdb.com": 14
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Etruscan Red",
+   "number": "No. 56",
+   "hex": "#7E5348",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    126,
+    83,
+    72
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 11,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#7E5348"
+   },
+   "allLrv": {
+    "paintdb.com": 11
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Off-black",
+   "number": "No. 57",
+   "hex": "#444546",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    68,
+    69,
+    70
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 6,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#424548",
+    "convertingcolors.com": "#444546"
+   },
+   "allLrv": {
+    "paintdb.com": 6
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Wall White",
+   "number": "No. 58",
+   "hex": "#C3BBA5",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    195,
+    187,
+    165
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 50,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C3BBA5"
+   },
+   "allLrv": {
+    "paintdb.com": 50
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "New White",
+   "number": "No. 59",
+   "hex": "#F5E8D0",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    245,
+    232,
+    208
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 82,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F4E9D0",
+    "convertingcolors.com": "#F5E8D0"
+   },
+   "allLrv": {
+    "paintdb.com": 82
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Smoked Trout",
+   "number": "No. 60",
+   "hex": "#BCA693",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    188,
+    166,
+    147
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 40,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BCA693"
+   },
+   "allLrv": {
+    "paintdb.com": 40
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Entrance Hall Pink",
+   "number": "No. 61",
+   "hex": "#C39E80",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    195,
+    158,
+    128
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 38,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C39E80"
+   },
+   "allLrv": {
+    "paintdb.com": 38
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Dutch Pink",
+   "number": "No. 62",
+   "hex": "#D3AE87",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    211,
+    174,
+    135
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 46,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D3AE87"
+   },
+   "allLrv": {
+    "paintdb.com": 46
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Menagerie",
+   "number": "No. 63",
+   "hex": "#C99173",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    201,
+    145,
+    115
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 34,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C99173"
+   },
+   "allLrv": {
+    "paintdb.com": 34
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Red Earth",
+   "number": "No. 64",
+   "hex": "#C57B67",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    197,
+    123,
+    103
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 26,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BB7B69",
+    "convertingcolors.com": "#C57B67"
+   },
+   "allLrv": {
+    "paintdb.com": 26
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "India Yellow",
+   "number": "No. 66",
+   "hex": "#CB9E59",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    203,
+    158,
+    89
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 34,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C09759",
+    "convertingcolors.com": "#CB9E59"
+   },
+   "allLrv": {
+    "paintdb.com": 34
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Farrow's Cream",
+   "number": "No. 67",
+   "hex": "#EFDBB3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    239,
+    219,
+    179
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 67,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E8D4B0",
+    "convertingcolors.com": "#EFDBB3"
+   },
+   "allLrv": {
+    "paintdb.com": 67
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Dorset Cream",
+   "number": "No. 68",
+   "hex": "#EFD5A1",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    239,
+    213,
+    161
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 65,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EACFA2",
+    "convertingcolors.com": "#EFD5A1"
+   },
+   "allLrv": {
+    "paintdb.com": 65
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Print Room Yellow",
+   "number": "No. 69",
+   "hex": "#DBB777",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    219,
+    183,
+    119
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 50,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DBB777"
+   },
+   "allLrv": {
+    "paintdb.com": 50
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Orangery",
+   "number": "No. 70",
+   "hex": "#DFAF6B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    223,
+    175,
+    107
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 47,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DFAF6B"
+   },
+   "allLrv": {
+    "paintdb.com": 47
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Pale Hound",
+   "number": "No. 71",
+   "hex": "#EADFB7",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    234,
+    223,
+    183
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 71,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E4DCB7",
+    "convertingcolors.com": "#EADFB7"
+   },
+   "allLrv": {
+    "paintdb.com": 71
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Gervase Yellow",
+   "number": "No. 72",
+   "hex": "#DBC98E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    219,
+    201,
+    142
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 59,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DBC98E"
+   },
+   "allLrv": {
+    "paintdb.com": 59
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ciara Yellow",
+   "number": "No. 73",
+   "hex": "#DFC27F",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    223,
+    194,
+    127
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 56,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DFC27F"
+   },
+   "allLrv": {
+    "paintdb.com": 56
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Citron",
+   "number": "No. 74",
+   "hex": "#F5D27B",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    245,
+    210,
+    123
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 63,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EECC81",
+    "convertingcolors.com": "#F5D27B"
+   },
+   "allLrv": {
+    "paintdb.com": 63
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Ball Green",
+   "number": "No. 75",
+   "hex": "#BCB596",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    188,
+    181,
+    150
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 45,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BAB393",
+    "convertingcolors.com": "#BCB596"
+   },
+   "allLrv": {
+    "paintdb.com": 45
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Folly Green",
+   "number": "No. 76",
+   "hex": "#91A885",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    145,
+    168,
+    133
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 36,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#91A885"
+   },
+   "allLrv": {
+    "paintdb.com": 36
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Suffield Green",
+   "number": "No. 77",
+   "hex": "#8A9B7E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    138,
+    155,
+    126
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 30,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8A9B7E"
+   },
+   "allLrv": {
+    "paintdb.com": 30
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sutcliffe Green",
+   "number": "No. 78",
+   "hex": "#899676",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    137,
+    150,
+    118
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 28,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#899676"
+   },
+   "allLrv": {
+    "paintdb.com": 28
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Card Room Green",
+   "number": "No. 79",
+   "hex": "#899081",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    137,
+    144,
+    129
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 26.38,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#899081",
+    "convertingcolors.com": "#899081",
+    "matchthatpaint.com": "#878F81"
+   },
+   "allLrv": {
+    "paintdb.com": 27,
+    "matchthatpaint.com": 26.38
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Saxon Green",
+   "number": "No. 80",
+   "hex": "#98A680",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    152,
+    166,
+    128
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 36,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#98A680"
+   },
+   "allLrv": {
+    "paintdb.com": 36
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Breakfast Room Green",
+   "number": "No. 81",
+   "hex": "#94A68A",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    148,
+    166,
+    138
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 35,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#94A588",
+    "convertingcolors.com": "#94A68A"
+   },
+   "allLrv": {
+    "paintdb.com": 35
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Dix Blue",
+   "number": "No. 82",
+   "hex": "#99B0AB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    153,
+    176,
+    171
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 41,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9AB1AB",
+    "convertingcolors.com": "#99B0AB"
+   },
+   "allLrv": {
+    "paintdb.com": 41
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Chappell Green",
+   "number": "No. 83",
+   "hex": "#90A494",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    144,
+    164,
+    148
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 35,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#90A494"
+   },
+   "allLrv": {
+    "paintdb.com": 35
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Green Blue",
+   "number": "No. 84",
+   "hex": "#ADBDB2",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    173,
+    189,
+    178
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#AEBDB1",
+    "convertingcolors.com": "#ADBDB2"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Oval Room Blue",
+   "number": "No. 85",
+   "hex": "#8B9D9B",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    139,
+    157,
+    155
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 31.04,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#8B9D9B",
+    "convertingcolors.com": "#8B9D9B",
+    "matchthatpaint.com": "#889B9B"
+   },
+   "allLrv": {
+    "paintdb.com": 32,
+    "matchthatpaint.com": 31.04
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Stone Blue",
+   "number": "No. 86",
+   "hex": "#7997A1",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    121,
+    151,
+    161
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 29,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#77989F",
+    "convertingcolors.com": "#7997A1"
+   },
+   "allLrv": {
+    "paintdb.com": 29
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Sloe Blue",
+   "number": "No. 87",
+   "hex": "#5D7983",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    93,
+    121,
+    131
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 18,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#5D7983"
+   },
+   "allLrv": {
+    "paintdb.com": 18
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Lamp Room Gray",
+   "number": "No. 88",
+   "hex": "#B2B1A9",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    178,
+    177,
+    169
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 47,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B7B6AE",
+    "convertingcolors.com": "#B2B1A9"
+   },
+   "allLrv": {
+    "paintdb.com": 47
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Lulworth Blue",
+   "number": "No. 89",
+   "hex": "#A1B8CA",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    161,
+    184,
+    202
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 46,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A2B8C7",
+    "convertingcolors.com": "#A1B8CA"
+   },
+   "allLrv": {
+    "paintdb.com": 46
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Chinese Blue",
+   "number": "No. 90",
+   "hex": "#6E94A5",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    110,
+    148,
+    165
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 27,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6E94A5"
+   },
+   "allLrv": {
+    "paintdb.com": 27
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Blue Gray",
+   "number": "No. 91",
+   "hex": "#B4B4A3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    180,
+    180,
+    163
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 46,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B5B7A7",
+    "convertingcolors.com": "#B4B4A3"
+   },
+   "allLrv": {
+    "paintdb.com": 46
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Castle Gray",
+   "number": "No. 92",
+   "hex": "#89968A",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    137,
+    150,
+    138
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 29,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#89968A"
+   },
+   "allLrv": {
+    "paintdb.com": 29
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Studio Green",
+   "number": "No. 93",
+   "hex": "#464C49",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    70,
+    76,
+    73
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#474D4A",
+    "convertingcolors.com": "#464C49"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Caggiage Green",
+   "number": "No. 94",
+   "hex": "#434D47",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    67,
+    77,
+    71
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#434D47"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Black Blue",
+   "number": "No. 95",
+   "hex": "#3E4244",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    62,
+    66,
+    68
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 5,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#3E4244"
+   },
+   "allLrv": {
+    "paintdb.com": 5
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Radicchio",
+   "number": "No. 96",
+   "hex": "#994A50",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    153,
+    74,
+    80
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 11,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8D4951",
+    "convertingcolors.com": "#994A50"
+   },
+   "allLrv": {
+    "paintdb.com": 11
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Shaded White",
+   "number": "No. 201",
+   "hex": "#D9D2C1",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    217,
+    210,
+    193
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 66,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DAD4C4",
+    "convertingcolors.com": "#D9D2C1"
+   },
+   "allLrv": {
+    "paintdb.com": 66
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pink Ground",
+   "number": "No. 202",
+   "hex": "#EFD6C7",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    239,
+    214,
+    199
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 71,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#ECD8CA",
+    "convertingcolors.com": "#EFD6C7"
+   },
+   "allLrv": {
+    "paintdb.com": 71
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Tallow",
+   "number": "No. 203",
+   "hex": "#FDEDD7",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    253,
+    237,
+    215
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 83,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F5EAD2",
+    "convertingcolors.com": "#FDEDD7"
+   },
+   "allLrv": {
+    "paintdb.com": 83
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pale Powder",
+   "number": "No. 204",
+   "hex": "#D9DCD2",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    217,
+    220,
+    210
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 74,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DDE1D5",
+    "convertingcolors.com": "#D9DCD2"
+   },
+   "allLrv": {
+    "paintdb.com": 74
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Skylight",
+   "number": "No. 205",
+   "hex": "#CCD0CD",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    204,
+    208,
+    205
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 59,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C6CCC7",
+    "convertingcolors.com": "#CCD0CD"
+   },
+   "allLrv": {
+    "paintdb.com": 59
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Green Ground",
+   "number": "No. 206",
+   "hex": "#DBDAB6",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    219,
+    218,
+    182
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 68,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DBD8B6",
+    "convertingcolors.com": "#DBDAB6"
+   },
+   "allLrv": {
+    "paintdb.com": 68
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pink Drab",
+   "number": "No. 207",
+   "hex": "#CAB5AD",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    202,
+    181,
+    173
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CAB5AD"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ringwold Ground",
+   "number": "No. 208",
+   "hex": "#E9DCC2",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    233,
+    220,
+    194
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 72,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E9DCC2"
+   },
+   "allLrv": {
+    "paintdb.com": 72
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Middle Ground",
+   "number": "No. 209",
+   "hex": "#BDCDC4",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    189,
+    205,
+    196
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 58,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BDCDC4"
+   },
+   "allLrv": {
+    "paintdb.com": 58
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Blue Ground",
+   "number": "No. 210",
+   "hex": "#A1C5C8",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    161,
+    197,
+    200
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 54,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A7C9C8",
+    "convertingcolors.com": "#A1C5C8"
+   },
+   "allLrv": {
+    "paintdb.com": 54
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Stoney Ground",
+   "number": "No. 211",
+   "hex": "#CEC1AD",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    206,
+    193,
+    173
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 55,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CDC2AD",
+    "convertingcolors.com": "#CEC1AD"
+   },
+   "allLrv": {
+    "paintdb.com": 55
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Blazer",
+   "number": "No. 212",
+   "hex": "#B64F48",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    182,
+    79,
+    72
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 15,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#AC514A",
+    "convertingcolors.com": "#B64F48"
+   },
+   "allLrv": {
+    "paintdb.com": 15
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Savage Ground",
+   "number": "No. 213",
+   "hex": "#D8C4A8",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    216,
+    196,
+    168
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 57,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D5C5A8",
+    "convertingcolors.com": "#D8C4A8"
+   },
+   "allLrv": {
+    "paintdb.com": 57
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Arsenic",
+   "number": "No. 214",
+   "hex": "#84B59C",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    132,
+    181,
+    156
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 40,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#88B49B",
+    "convertingcolors.com": "#84B59C"
+   },
+   "allLrv": {
+    "paintdb.com": 40
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Belvedere Blue",
+   "number": "No. 215",
+   "hex": "#6187A2",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    97,
+    135,
+    162
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 22,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6187A2"
+   },
+   "allLrv": {
+    "paintdb.com": 22
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Chemise",
+   "number": "No. 216",
+   "hex": "#968F86",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    150,
+    143,
+    134
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 28,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#968F86"
+   },
+   "allLrv": {
+    "paintdb.com": 28
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Rectory Red",
+   "number": "No. 217",
+   "hex": "#A53C49",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    165,
+    60,
+    73
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 11,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#99434C",
+    "convertingcolors.com": "#A53C49"
+   },
+   "allLrv": {
+    "paintdb.com": 11
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Yellow Ground",
+   "number": "No. 218",
+   "hex": "#F2CF86",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    242,
+    207,
+    134
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 62,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EFCA89",
+    "convertingcolors.com": "#F2CF86"
+   },
+   "allLrv": {
+    "paintdb.com": 62
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Mere Green",
+   "number": "No. 219",
+   "hex": "#497270",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    73,
+    114,
+    112
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 15,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#497270"
+   },
+   "allLrv": {
+    "paintdb.com": 15
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Pitch Blue",
+   "number": "No. 220",
+   "hex": "#636E8F",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    99,
+    110,
+    143
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 16,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#5F6F8E",
+    "convertingcolors.com": "#636E8F"
+   },
+   "allLrv": {
+    "paintdb.com": 16
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pantalon",
+   "number": "No. 221",
+   "hex": "#6C6454",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    108,
+    100,
+    84
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 13,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6C6454"
+   },
+   "allLrv": {
+    "paintdb.com": 13
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Brinjal",
+   "number": "No. 222",
+   "hex": "#5D3B42",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    93,
+    59,
+    66
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#5A4348",
+    "convertingcolors.com": "#5D3B42"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Babouche",
+   "number": "No. 223",
+   "hex": "#ECC363",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    236,
+    195,
+    99
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 55,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EABE67",
+    "convertingcolors.com": "#ECC363"
+   },
+   "allLrv": {
+    "paintdb.com": 55
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Minster Green",
+   "number": "No. 224",
+   "hex": "#586552",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    88,
+    101,
+    82
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 12,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#586552"
+   },
+   "allLrv": {
+    "paintdb.com": 12
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Bible Black",
+   "number": "No. 225",
+   "hex": "#454453",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    69,
+    68,
+    83
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 6,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#454453"
+   },
+   "allLrv": {
+    "paintdb.com": 6
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Joa's White",
+   "number": "No. 226",
+   "hex": "#DECFB9",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    222,
+    207,
+    185
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 63,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DCCFBA",
+    "convertingcolors.com": "#DECFB9"
+   },
+   "allLrv": {
+    "paintdb.com": 63
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Archive",
+   "number": "No. 227",
+   "hex": "#DAC8B1",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    218,
+    200,
+    177
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 59,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DAC8B1"
+   },
+   "allLrv": {
+    "paintdb.com": 59
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Cornforth White",
+   "number": "No. 228",
+   "hex": "#D1CBC3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    209,
+    203,
+    195
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 59.96,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#D4CFC7",
+    "convertingcolors.com": "#D1CBC3",
+    "matchthatpaint.com": "#CFCBC4"
+   },
+   "allLrv": {
+    "paintdb.com": 63,
+    "matchthatpaint.com": 59.96
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Elephant's Breath",
+   "number": "No. 229",
+   "hex": "#CCBFB3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    204,
+    191,
+    179
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 52.22,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#CDC3B7",
+    "convertingcolors.com": "#CCBFB3",
+    "matchthatpaint.com": "#C7BEB3"
+   },
+   "allLrv": {
+    "paintdb.com": 55,
+    "matchthatpaint.com": 52.22
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Calamine",
+   "number": "No. 230",
+   "hex": "#E6D1CB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    230,
+    209,
+    203
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 70,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E8D6D1",
+    "convertingcolors.com": "#E6D1CB"
+   },
+   "allLrv": {
+    "paintdb.com": 70
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Setting Plaster",
+   "number": "No. 231",
+   "hex": "#DFC2AF",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    223,
+    194,
+    175
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 55.51,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#DBC2B0",
+    "convertingcolors.com": "#DFC2AF",
+    "matchthatpaint.com": "#D9C0AE"
+   },
+   "allLrv": {
+    "paintdb.com": 57,
+    "matchthatpaint.com": 55.51
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Loggia",
+   "number": "No. 232",
+   "hex": "#AA6D5B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    170,
+    109,
+    91
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 20,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#AA6D5B"
+   },
+   "allLrv": {
+    "paintdb.com": 20
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Day Room Yellow",
+   "number": "No. 233",
+   "hex": "#F7E29D",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    247,
+    226,
+    157
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 73,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F2DC9E",
+    "convertingcolors.com": "#F7E29D"
+   },
+   "allLrv": {
+    "paintdb.com": 73
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Vert De Terre",
+   "number": "No. 234",
+   "hex": "#BABBA5",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    186,
+    187,
+    165
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BABCA4",
+    "convertingcolors.com": "#BABBA5"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Borrowed Light",
+   "number": "No. 235",
+   "hex": "#D5DBDB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    213,
+    219,
+    219
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 73,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D8DFDC",
+    "convertingcolors.com": "#D5DBDB"
+   },
+   "allLrv": {
+    "paintdb.com": 73
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Teresa's Green",
+   "number": "No. 236",
+   "hex": "#C0CDC2",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    192,
+    205,
+    194
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 60,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C2CFC2",
+    "convertingcolors.com": "#C0CDC2"
+   },
+   "allLrv": {
+    "paintdb.com": 60
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Cooks Blue",
+   "number": "No. 237",
+   "hex": "#6A90B4",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    106,
+    144,
+    180
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 28,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6F94B3",
+    "convertingcolors.com": "#6A90B4"
+   },
+   "allLrv": {
+    "paintdb.com": 28
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Monkey Puzzle",
+   "number": "No. 238",
+   "hex": "#4B5954",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    75,
+    89,
+    84
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 9,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4B5954"
+   },
+   "allLrv": {
+    "paintdb.com": 9
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Wimborne White",
+   "number": "No. 239",
+   "hex": "#F7F3E8",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    247,
+    243,
+    232
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 88.51,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#F5F2E8",
+    "convertingcolors.com": "#F7F3E8",
+    "matchthatpaint.com": "#F4F2E7"
+   },
+   "allLrv": {
+    "paintdb.com": 89,
+    "matchthatpaint.com": 88.51
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Cat's Paw",
+   "number": "No. 240",
+   "hex": "#C2AC86",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    194,
+    172,
+    134
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 43,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C2AC86"
+   },
+   "allLrv": {
+    "paintdb.com": 43
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Skimming Stone",
+   "number": "No. 241",
+   "hex": "#DFD6CB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    223,
+    214,
+    203
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 66.91,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#DAD3C9",
+    "convertingcolors.com": "#DFD6CB",
+    "matchthatpaint.com": "#DBD5CA"
+   },
+   "allLrv": {
+    "paintdb.com": 66,
+    "matchthatpaint.com": 66.91
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Pavilion Gray",
+   "number": "No. 242",
+   "hex": "#C8C3BC",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    200,
+    195,
+    188
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 52,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C0BFBA",
+    "convertingcolors.com": "#C8C3BC"
+   },
+   "allLrv": {
+    "paintdb.com": 52
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Charleston Gray",
+   "number": "No. 243",
+   "hex": "#9F9389",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    159,
+    147,
+    137
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 27,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#968D84",
+    "convertingcolors.com": "#9F9389"
+   },
+   "allLrv": {
+    "paintdb.com": 27
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "London Clay",
+   "number": "No. 244",
+   "hex": "#786963",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    120,
+    105,
+    99
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 14,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#73665F",
+    "convertingcolors.com": "#786963"
+   },
+   "allLrv": {
+    "paintdb.com": 14
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Middleton Pink",
+   "number": "No. 245",
+   "hex": "#FDE7E5",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    253,
+    231,
+    229
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 82,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F5E6E5",
+    "convertingcolors.com": "#FDE7E5"
+   },
+   "allLrv": {
+    "paintdb.com": 82
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Cinder Rose",
+   "number": "No. 246",
+   "hex": "#C7A4A6",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    199,
+    164,
+    166
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 39,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BBA1A5",
+    "convertingcolors.com": "#C7A4A6"
+   },
+   "allLrv": {
+    "paintdb.com": 39
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Terre D'egypte",
+   "number": "No. 247",
+   "hex": "#9E564B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    158,
+    86,
+    75
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 14,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9E564B"
+   },
+   "allLrv": {
+    "paintdb.com": 14
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Incarnadine",
+   "number": "No. 248",
+   "hex": "#A04344",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    160,
+    67,
+    68
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 11,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#954347",
+    "convertingcolors.com": "#A04344"
+   },
+   "allLrv": {
+    "paintdb.com": 11
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Lancaster Yellow",
+   "number": "No. 249",
+   "hex": "#F1E9B8",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    241,
+    233,
+    184
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 80,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F1E9B8"
+   },
+   "allLrv": {
+    "paintdb.com": 80
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Tunsgate Green",
+   "number": "No. 250",
+   "hex": "#E6E5CD",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    230,
+    229,
+    205
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 77,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E6E5CD"
+   },
+   "allLrv": {
+    "paintdb.com": 77
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Churlish Green",
+   "number": "No. 251",
+   "hex": "#C8BD83",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    200,
+    189,
+    131
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 50,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C7BD87",
+    "convertingcolors.com": "#C8BD83"
+   },
+   "allLrv": {
+    "paintdb.com": 50
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pavillion Blue",
+   "number": "No. 252",
+   "hex": "#E5E7DC",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    229,
+    231,
+    220
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 78,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E1E7DD",
+    "convertingcolors.com": "#E5E7DC"
+   },
+   "allLrv": {
+    "paintdb.com": 78
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Drawing Room Blue",
+   "number": "No. 253",
+   "hex": "#435271",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    67,
+    82,
+    113
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 8,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#435271"
+   },
+   "allLrv": {
+    "paintdb.com": 8
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Pelt",
+   "number": "No. 254",
+   "hex": "#50414C",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    80,
+    65,
+    76
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#50454F",
+    "convertingcolors.com": "#50414C"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Tanner's Brown",
+   "number": "No. 255",
+   "hex": "#4D4746",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    77,
+    71,
+    70
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4C4848",
+    "convertingcolors.com": "#4D4746"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pitch Black",
+   "number": "No. 256",
+   "hex": "#3B3938",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    59,
+    57,
+    56
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 5,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#3C3C3D",
+    "convertingcolors.com": "#3B3938"
+   },
+   "allLrv": {
+    "paintdb.com": 5
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Oxford Stone",
+   "number": "No. 264",
+   "hex": "#D6C2AC",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    214,
+    194,
+    172
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 53,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CCBEAA",
+    "convertingcolors.com": "#D6C2AC"
+   },
+   "allLrv": {
+    "paintdb.com": 53
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Manor House Gray",
+   "number": "No. 265",
+   "hex": "#A2A29D",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    162,
+    162,
+    157
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 34,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9C9D9A",
+    "convertingcolors.com": "#A2A29D"
+   },
+   "allLrv": {
+    "paintdb.com": 34
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Mizzle",
+   "number": "No. 266",
+   "hex": "#C0C2B3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    192,
+    194,
+    179
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 52.34,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#BDBFB1",
+    "convertingcolors.com": "#C0C2B3",
+    "matchthatpaint.com": "#BEC1B3"
+   },
+   "allLrv": {
+    "paintdb.com": 51,
+    "matchthatpaint.com": 52.34
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Dove Tale",
+   "number": "No. 267",
+   "hex": "#BBB1AB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    187,
+    177,
+    171
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 42,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B3ACA6",
+    "convertingcolors.com": "#BBB1AB"
+   },
+   "allLrv": {
+    "paintdb.com": 42
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Charlotte's Locks",
+   "number": "No. 268",
+   "hex": "#D65F3D",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    214,
+    95,
+    61
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 20,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C05E3D",
+    "convertingcolors.com": "#D65F3D"
+   },
+   "allLrv": {
+    "paintdb.com": 20
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Cabbage White",
+   "number": "No. 269",
+   "hex": "#E8EEEA",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    232,
+    238,
+    234
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 84,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E7EDEB",
+    "convertingcolors.com": "#E8EEEA"
+   },
+   "allLrv": {
+    "paintdb.com": 84
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Calluna",
+   "number": "No. 270",
+   "hex": "#CCC8CE",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    204,
+    200,
+    206
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 57,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C7C7CC",
+    "convertingcolors.com": "#CCC8CE"
+   },
+   "allLrv": {
+    "paintdb.com": 57
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Brassica",
+   "number": "No. 271",
+   "hex": "#8D8089",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    141,
+    128,
+    137
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 23,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8A8288",
+    "convertingcolors.com": "#8D8089"
+   },
+   "allLrv": {
+    "paintdb.com": 23
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Plummett",
+   "number": "No. 272",
+   "hex": "#8D8D8B",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    141,
+    141,
+    139
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 27,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8C8E8C",
+    "convertingcolors.com": "#8D8D8B"
+   },
+   "allLrv": {
+    "paintdb.com": 27
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Wevet",
+   "number": "No. 273",
+   "hex": "#EEE9E7",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    238,
+    233,
+    231
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 85,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EDEDEA",
+    "convertingcolors.com": "#EEE9E7"
+   },
+   "allLrv": {
+    "paintdb.com": 85
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Ammonite",
+   "number": "No. 274",
+   "hex": "#DDD8CF",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    221,
+    216,
+    207
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 67.2,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#D6D3CD",
+    "convertingcolors.com": "#DDD8CF",
+    "matchthatpaint.com": "#D8D6CF"
+   },
+   "allLrv": {
+    "paintdb.com": 65,
+    "matchthatpaint.com": 67.2
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Purbeck Stone",
+   "number": "No. 275",
+   "hex": "#C4BEB4",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    196,
+    190,
+    180
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 50.43,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#C0BCB3",
+    "convertingcolors.com": "#C4BEB4",
+    "matchthatpaint.com": "#C0BCB3"
+   },
+   "allLrv": {
+    "paintdb.com": 50,
+    "matchthatpaint.com": 50.43
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Mole's Breath",
+   "number": "No. 276",
+   "hex": "#8B857F",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    139,
+    133,
+    127
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 22,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#84827D",
+    "convertingcolors.com": "#8B857F"
+   },
+   "allLrv": {
+    "paintdb.com": 22
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Dimpse",
+   "number": "No. 277",
+   "hex": "#D9D8D3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    217,
+    216,
+    211
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 65,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D3D3D0",
+    "convertingcolors.com": "#D9D8D3"
+   },
+   "allLrv": {
+    "paintdb.com": 65
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Nancy's Blushes",
+   "number": "No. 278",
+   "hex": "#ECB7B8",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    236,
+    183,
+    184
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 55,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E3B9BA",
+    "convertingcolors.com": "#ECB7B8"
+   },
+   "allLrv": {
+    "paintdb.com": 55
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Yellowcake",
+   "number": "No. 279",
+   "hex": "#E9D75E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    233,
+    215,
+    94
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 67,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E9D75E"
+   },
+   "allLrv": {
+    "paintdb.com": 67
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "St Giles Blue",
+   "number": "No. 280",
+   "hex": "#599EC4",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    89,
+    158,
+    196
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 31,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#5AA0C1",
+    "convertingcolors.com": "#599EC4"
+   },
+   "allLrv": {
+    "paintdb.com": 31
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Stiffkey Blue",
+   "number": "No. 281",
+   "hex": "#4D5B6A",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    77,
+    91,
+    106
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 10,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#485C6A",
+    "convertingcolors.com": "#4D5B6A",
+    "matchthatpaint.com": "#4A5B6B"
+   },
+   "allLrv": {
+    "paintdb.com": 10,
+    "matchthatpaint.com": 10
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Shadow White",
+   "number": "No. 282",
+   "hex": "#DED8C6",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    222,
+    216,
+    198
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 68,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DCD7C7",
+    "convertingcolors.com": "#DED8C6"
+   },
+   "allLrv": {
+    "paintdb.com": 68
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Drop Cloth",
+   "number": "No. 283",
+   "hex": "#C9BEAB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    201,
+    190,
+    171
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 51,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C5BDAA",
+    "convertingcolors.com": "#C9BEAB"
+   },
+   "allLrv": {
+    "paintdb.com": 51
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Worsted",
+   "number": "No. 284",
+   "hex": "#D3CFCD",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    211,
+    207,
+    205
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 35,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A3A099",
+    "convertingcolors.com": "#D3CFCD"
+   },
+   "allLrv": {
+    "paintdb.com": 35
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Cromarty",
+   "number": "No. 285",
+   "hex": "#CFCEC0",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    207,
+    206,
+    192
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 60,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CBCCBF",
+    "convertingcolors.com": "#CFCEC0"
+   },
+   "allLrv": {
+    "paintdb.com": 60
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Peignoir",
+   "number": "No. 286",
+   "hex": "#D6C8C3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    214,
+    200,
+    195
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 57,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CEC5C1",
+    "convertingcolors.com": "#D6C8C3"
+   },
+   "allLrv": {
+    "paintdb.com": 57
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Yeabridge Green",
+   "number": "No. 287",
+   "hex": "#919F70",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    145,
+    159,
+    112
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 32,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#969F72",
+    "convertingcolors.com": "#919F70"
+   },
+   "allLrv": {
+    "paintdb.com": 32
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Vardo",
+   "number": "No. 288",
+   "hex": "#427E83",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    66,
+    126,
+    131
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 19,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4A8182",
+    "convertingcolors.com": "#427E83"
+   },
+   "allLrv": {
+    "paintdb.com": 19
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Inchyra Blue",
+   "number": "No. 289",
+   "hex": "#586768",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    88,
+    103,
+    104
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 13.02,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#526465",
+    "convertingcolors.com": "#586768",
+    "matchthatpaint.com": "#58686A"
+   },
+   "allLrv": {
+    "paintdb.com": 12,
+    "matchthatpaint.com": 13.02
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Salon Drab",
+   "number": "No. 290",
+   "hex": "#726454",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    114,
+    100,
+    84
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 13,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6E6354",
+    "convertingcolors.com": "#726454"
+   },
+   "allLrv": {
+    "paintdb.com": 13
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "School House White",
+   "number": "No. 291",
+   "hex": "#E6DFD1",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    230,
+    223,
+    209
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 73.13,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#E4DFD0",
+    "convertingcolors.com": "#E6DFD1",
+    "matchthatpaint.com": "#E3DED0"
+   },
+   "allLrv": {
+    "paintdb.com": 74,
+    "matchthatpaint.com": 73.13
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Treron",
+   "number": "No. 292",
+   "hex": "#8B8A77",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    139,
+    138,
+    119
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 26,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8C8D78",
+    "convertingcolors.com": "#8B8A77"
+   },
+   "allLrv": {
+    "paintdb.com": 26
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Jitney",
+   "number": "No. 293",
+   "hex": "#C4B2A2",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    196,
+    178,
+    162
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 45,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BFB2A0",
+    "convertingcolors.com": "#C4B2A2"
+   },
+   "allLrv": {
+    "paintdb.com": 45
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Paean Black",
+   "number": "No. 294",
+   "hex": "#494248",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    73,
+    66,
+    72
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 6,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#454247",
+    "convertingcolors.com": "#494248"
+   },
+   "allLrv": {
+    "paintdb.com": 6
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Sulking Room Pink",
+   "number": "No. 295",
+   "hex": "#A0837F",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    160,
+    131,
+    127
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 30,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A98F88",
+    "convertingcolors.com": "#A0837F"
+   },
+   "allLrv": {
+    "paintdb.com": 30
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Rangwali",
+   "number": "No. 296",
+   "hex": "#BF7A8F",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    191,
+    122,
+    143
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 25,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#AF7B8B",
+    "convertingcolors.com": "#BF7A8F"
+   },
+   "allLrv": {
+    "paintdb.com": 25
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Preference Red",
+   "number": "No. 297",
+   "hex": "#6D4247",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    109,
+    66,
+    71
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#694247",
+    "convertingcolors.com": "#6D4247"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Bancha",
+   "number": "No. 298",
+   "hex": "#686A47",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    104,
+    106,
+    71
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 13,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#676746",
+    "convertingcolors.com": "#686A47"
+   },
+   "allLrv": {
+    "paintdb.com": 13
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "De Nimes",
+   "number": "No. 299",
+   "hex": "#6A7C80",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    106,
+    124,
+    128
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 21,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#768284",
+    "convertingcolors.com": "#6A7C80"
+   },
+   "allLrv": {
+    "paintdb.com": 21
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Stirabout",
+   "number": "No. 300",
+   "hex": "#D9CFC1",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    217,
+    207,
+    193
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 63,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D9CFC1"
+   },
+   "allLrv": {
+    "paintdb.com": 63
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Eddy",
+   "number": "No. 301",
+   "hex": "#C9CBBA",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    201,
+    203,
+    186
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 59,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C9CBBA"
+   },
+   "allLrv": {
+    "paintdb.com": 59
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Taylor Tack",
+   "number": "No. 302",
+   "hex": "#F4E7DD",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    244,
+    231,
+    221
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 82,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F4E7DD"
+   },
+   "allLrv": {
+    "paintdb.com": 82
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Templeton Pink",
+   "number": "No. 303",
+   "hex": "#CBB09B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    203,
+    176,
+    155
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 46,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CBB09B"
+   },
+   "allLrv": {
+    "paintdb.com": 46
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Bamboozle",
+   "number": "No. 304",
+   "hex": "#9E5445",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    158,
+    84,
+    69
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 14,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9E5445"
+   },
+   "allLrv": {
+    "paintdb.com": 14
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Hopper Head",
+   "number": "No. 305",
+   "hex": "#4F5455",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    79,
+    84,
+    85
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 9,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4F5455"
+   },
+   "allLrv": {
+    "paintdb.com": 9
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Selvedge",
+   "number": "No. 306",
+   "hex": "#7A8C91",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    122,
+    140,
+    145
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 25,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#7A8C91"
+   },
+   "allLrv": {
+    "paintdb.com": 25
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Kittiwake",
+   "number": "No. 307",
+   "hex": "#99ACB9",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    153,
+    172,
+    185
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 40,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#99ACB9"
+   },
+   "allLrv": {
+    "paintdb.com": 40
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Wine Dark",
+   "number": "No. 308",
+   "hex": "#5B6474",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    91,
+    100,
+    116
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 13,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#5B6474"
+   },
+   "allLrv": {
+    "paintdb.com": 13
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Whirlybird",
+   "number": "No. 309",
+   "hex": "#ACBBA0",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    172,
+    187,
+    160
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 47,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#ACBBA0"
+   },
+   "allLrv": {
+    "paintdb.com": 47
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Beverly",
+   "number": "No. 310",
+   "hex": "#4C5B49",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    76,
+    91,
+    73
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 9,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4C5B49"
+   },
+   "allLrv": {
+    "paintdb.com": 9
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Dibber",
+   "number": "No. 312",
+   "hex": "#7E775B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    126,
+    119,
+    91
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 18,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#7E775B"
+   },
+   "allLrv": {
+    "paintdb.com": 18
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sizing",
+   "number": "No. 314",
+   "hex": "#DEE6E9",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    222,
+    230,
+    233
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 78,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DEE6E9"
+   },
+   "allLrv": {
+    "paintdb.com": 78
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Naperon",
+   "number": "No. 315",
+   "hex": "#D7A287",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    215,
+    162,
+    135
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 42,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D7A287"
+   },
+   "allLrv": {
+    "paintdb.com": 42
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Strong White",
+   "number": "No. 2001",
+   "hex": "#E5E0DB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    229,
+    224,
+    219
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 76.05,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#E9E7DD",
+    "convertingcolors.com": "#E5E0DB",
+    "matchthatpaint.com": "#E4E2DC"
+   },
+   "allLrv": {
+    "paintdb.com": 80,
+    "matchthatpaint.com": 76.05
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "White Tie",
+   "number": "No. 2002",
+   "hex": "#F5ECD9",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    245,
+    236,
+    217
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 80,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EEE7D6",
+    "convertingcolors.com": "#F5ECD9"
+   },
+   "allLrv": {
+    "paintdb.com": 80
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pointing",
+   "number": "No. 2003",
+   "hex": "#F7F1E3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    247,
+    241,
+    227
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 86.33,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#F3F0E4",
+    "convertingcolors.com": "#F7F1E3",
+    "matchthatpaint.com": "#F3EFE3"
+   },
+   "allLrv": {
+    "paintdb.com": 87,
+    "matchthatpaint.com": 86.33
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Slipper Satin",
+   "number": "No. 2004",
+   "hex": "#E8E0D1",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    232,
+    224,
+    209
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 76,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E7E2D2",
+    "convertingcolors.com": "#E8E0D1"
+   },
+   "allLrv": {
+    "paintdb.com": 76
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "All White",
+   "number": "No. 2005",
+   "hex": "#FBF8F4",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    251,
+    248,
+    244
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 91.92,
+   "lrvSource": "matchthatpaint.com",
+   "lrvSourceUrl": "https://matchthatpaint.com/farrow-ball/",
+   "allHex": {
+    "paintdb.com": "#F9F9F5",
+    "convertingcolors.com": "#FBF8F4",
+    "matchthatpaint.com": "#F6F6F2"
+   },
+   "allLrv": {
+    "paintdb.com": 94,
+    "matchthatpaint.com": 91.92
+   },
+   "sourcesCount": 3
+  },
+  {
+   "name": "Great White",
+   "number": "No. 2006",
+   "hex": "#E7DEDB",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    231,
+    222,
+    219
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 76,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E6E1DC",
+    "convertingcolors.com": "#E7DEDB"
+   },
+   "allLrv": {
+    "paintdb.com": 76
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Dimity",
+   "number": "No. 2008",
+   "hex": "#EEE3D3",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    238,
+    227,
+    211
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 77,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EBE2D3",
+    "convertingcolors.com": "#EEE3D3"
+   },
+   "allLrv": {
+    "paintdb.com": 77
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Clunch",
+   "number": "No. 2009",
+   "hex": "#E3DCCB",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    227,
+    220,
+    203
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 72,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E3DCCB"
+   },
+   "allLrv": {
+    "paintdb.com": 72
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "James White",
+   "number": "No. 2010",
+   "hex": "#EDE9D8",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    237,
+    233,
+    216
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 78,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E6E5D7",
+    "convertingcolors.com": "#EDE9D8"
+   },
+   "allLrv": {
+    "paintdb.com": 78
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Blackened",
+   "number": "No. 2011",
+   "hex": "#DDDBD9",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    221,
+    219,
+    217
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 74,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DFDFDB",
+    "convertingcolors.com": "#DDDBD9"
+   },
+   "allLrv": {
+    "paintdb.com": 74
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "House White",
+   "number": "No. 2012",
+   "hex": "#F1E6C8",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    241,
+    230,
+    200
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 78,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EEE4C7",
+    "convertingcolors.com": "#F1E6C8"
+   },
+   "allLrv": {
+    "paintdb.com": 78
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Matchstick",
+   "number": "No. 2013",
+   "hex": "#E4D5BC",
+   "hexSource": "convertingcolors.com",
+   "hexSourceUrl": "https://convertingcolors.com/list/farrow-ball.html",
+   "rgb": [
+    228,
+    213,
+    188
+   ],
+   "rgbSource": "convertingcolors.com (derived arithmetically from hex)",
+   "lrv": 70,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E6D8BE",
+    "convertingcolors.com": "#E4D5BC"
+   },
+   "allLrv": {
+    "paintdb.com": 70
+   },
+   "sourcesCount": 2
+  },
+  {
+   "name": "Pink Cup",
+   "number": "No. 9801",
+   "hex": "#E7BEAA",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    231,
+    190,
+    170
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 57,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E7BEAA"
+   },
+   "allLrv": {
+    "paintdb.com": 57
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Butterweed",
+   "number": "No. 9802",
+   "hex": "#EAE291",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    234,
+    226,
+    145
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 74,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EAE291"
+   },
+   "allLrv": {
+    "paintdb.com": 74
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ancona Blue",
+   "number": "No. 9805",
+   "hex": "#A7BFB9",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    167,
+    191,
+    185
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A7BFB9"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Blooth Pink",
+   "number": "No. 9806",
+   "hex": "#E2A79A",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    226,
+    167,
+    154
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 46,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E2A79A"
+   },
+   "allLrv": {
+    "paintdb.com": 46
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Yonder",
+   "number": "No. 9810",
+   "hex": "#8FB4C1",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    143,
+    180,
+    193
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 42,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#8FB4C1"
+   },
+   "allLrv": {
+    "paintdb.com": 42
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Bisque",
+   "number": "No. 9811",
+   "hex": "#DA7561",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    218,
+    117,
+    97
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 28,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DA7561"
+   },
+   "allLrv": {
+    "paintdb.com": 28
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Farrow's White",
+   "number": "No. 9812",
+   "hex": "#E9E4D5",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    233,
+    228,
+    213
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 78,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E9E4D5"
+   },
+   "allLrv": {
+    "paintdb.com": 78
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Blanc De Chine",
+   "number": "No. 9814",
+   "hex": "#CDD1C7",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    205,
+    209,
+    199
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 63,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CDD1C7"
+   },
+   "allLrv": {
+    "paintdb.com": 63
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Bay Area Blue",
+   "number": "No. 9815",
+   "hex": "#80ABCB",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    128,
+    171,
+    203
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 38,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#80ABCB"
+   },
+   "allLrv": {
+    "paintdb.com": 38
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Copenhagen Roof",
+   "number": "No. 9816",
+   "hex": "#BD5847",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    189,
+    88,
+    71
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 18,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BD5847"
+   },
+   "allLrv": {
+    "paintdb.com": 18
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Danish Lawn",
+   "number": "No. 9817",
+   "hex": "#407D49",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    64,
+    125,
+    73
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 16,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#407D49"
+   },
+   "allLrv": {
+    "paintdb.com": 16
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Dyrehaven",
+   "number": "No. 9819",
+   "hex": "#64715E",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    100,
+    113,
+    94
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 15,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#64715E"
+   },
+   "allLrv": {
+    "paintdb.com": 15
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Dinnerware",
+   "number": "No. 9820",
+   "hex": "#465D82",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    70,
+    93,
+    130
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 11,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#465D82"
+   },
+   "allLrv": {
+    "paintdb.com": 11
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Single Cream",
+   "number": "No. 9901",
+   "hex": "#DECFB7",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    222,
+    207,
+    183
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 64,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DECFB7"
+   },
+   "allLrv": {
+    "paintdb.com": 64
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Shadow Gray",
+   "number": "No. 9904",
+   "hex": "#CCC9BA",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    204,
+    201,
+    186
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 58,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CCC9BA"
+   },
+   "allLrv": {
+    "paintdb.com": 58
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Potted Shrimp",
+   "number": "No. 9906",
+   "hex": "#D6BCAA",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    214,
+    188,
+    170
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 53,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D6BCAA"
+   },
+   "allLrv": {
+    "paintdb.com": 53
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Double Cream",
+   "number": "No. 9907",
+   "hex": "#DCC5A3",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    220,
+    197,
+    163
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 58,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DCC5A3"
+   },
+   "allLrv": {
+    "paintdb.com": 58
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Acid Drop",
+   "number": "No. 9908",
+   "hex": "#C1C163",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    193,
+    193,
+    99
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 50,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C1C163"
+   },
+   "allLrv": {
+    "paintdb.com": 50
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Vichyssoise",
+   "number": "No. 9909",
+   "hex": "#D0CFB6",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    208,
+    207,
+    182
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 61,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D0CFB6"
+   },
+   "allLrv": {
+    "paintdb.com": 61
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Fruit Fool",
+   "number": "No. 9911",
+   "hex": "#C0837B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    192,
+    131,
+    123
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 29,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C0837B"
+   },
+   "allLrv": {
+    "paintdb.com": 29
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Fake Tan",
+   "number": "No. 9912",
+   "hex": "#CFA686",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    207,
+    166,
+    134
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 42,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CFA686"
+   },
+   "allLrv": {
+    "paintdb.com": 42
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sugared Almond",
+   "number": "No. 9913",
+   "hex": "#CFC0CD",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    207,
+    192,
+    205
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 55,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CFC0CD"
+   },
+   "allLrv": {
+    "paintdb.com": 55
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sherbert Lemon",
+   "number": "No. 9914",
+   "hex": "#F4D986",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    244,
+    217,
+    134
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 71,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#F4D986"
+   },
+   "allLrv": {
+    "paintdb.com": 71
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Corngold",
+   "number": "No. 9915",
+   "hex": "#DEBB6B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    222,
+    187,
+    107
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 52,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DEBB6B"
+   },
+   "allLrv": {
+    "paintdb.com": 52
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Harissa",
+   "number": "No. 9916",
+   "hex": "#A75040",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    167,
+    80,
+    64
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 14,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A75040"
+   },
+   "allLrv": {
+    "paintdb.com": 14
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Cola",
+   "number": "No. 9918",
+   "hex": "#4B3F3C",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    75,
+    63,
+    60
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 5,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4B3F3C"
+   },
+   "allLrv": {
+    "paintdb.com": 5
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Serge",
+   "number": "No. 9919",
+   "hex": "#414C67",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    65,
+    76,
+    103
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#414C67"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Grate Black",
+   "number": "No. 9920",
+   "hex": "#444240",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    68,
+    66,
+    64
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 5,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#444240"
+   },
+   "allLrv": {
+    "paintdb.com": 5
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Broccoli Brown",
+   "number": "W108",
+   "hex": "#807360",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    128,
+    115,
+    96
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 18,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#807360"
+   },
+   "allLrv": {
+    "paintdb.com": 18
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Faded Terracotta",
+   "number": "CC8",
+   "hex": "#DCB594",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    220,
+    181,
+    148
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 50,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DCB594"
+   },
+   "allLrv": {
+    "paintdb.com": 50
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Sap Green",
+   "number": "W56",
+   "hex": "#747C51",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    116,
+    124,
+    81
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 19,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#747C51"
+   },
+   "allLrv": {
+    "paintdb.com": 19
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Duck Green",
+   "number": "W55",
+   "hex": "#415140",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    65,
+    81,
+    64
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#415140"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Deep Reddish Brown",
+   "number": "W101",
+   "hex": "#68443D",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    104,
+    68,
+    61
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 7,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#68443D"
+   },
+   "allLrv": {
+    "paintdb.com": 7
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Dutch Orange",
+   "number": "W76",
+   "hex": "#E29E40",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    226,
+    158,
+    64
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 41,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E29E40"
+   },
+   "allLrv": {
+    "paintdb.com": 41
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Salt",
+   "number": "CC5",
+   "hex": "#E6E4E1",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    230,
+    228,
+    225
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 78,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E6E4E1"
+   },
+   "allLrv": {
+    "paintdb.com": 78
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Tar",
+   "number": "CC1",
+   "hex": "#525253",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    82,
+    82,
+    83
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 8,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#525253"
+   },
+   "allLrv": {
+    "paintdb.com": 8
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Hazy",
+   "number": "CC6",
+   "hex": "#B0C3C9",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    176,
+    195,
+    201
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 52,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B0C3C9"
+   },
+   "allLrv": {
+    "paintdb.com": 52
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Emerald Green",
+   "number": "W53",
+   "hex": "#75A26F",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    117,
+    162,
+    111
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 31,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#75A26F"
+   },
+   "allLrv": {
+    "paintdb.com": 31
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Pond Green",
+   "number": "G7",
+   "hex": "#9FB0A4",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    159,
+    176,
+    164
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 41,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9FB0A4"
+   },
+   "allLrv": {
+    "paintdb.com": 41
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Coppice Blue",
+   "number": "G9",
+   "hex": "#4B6669",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    75,
+    102,
+    105
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 12,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4B6669"
+   },
+   "allLrv": {
+    "paintdb.com": 12
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Crimson Red",
+   "number": "W93",
+   "hex": "#A57474",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    165,
+    116,
+    116
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 22,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#A57474"
+   },
+   "allLrv": {
+    "paintdb.com": 22
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Palm",
+   "number": "CC4",
+   "hex": "#C3D0BB",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    195,
+    208,
+    187
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 60,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#C3D0BB"
+   },
+   "allLrv": {
+    "paintdb.com": 60
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Planter",
+   "number": "G5",
+   "hex": "#B49F85",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    180,
+    159,
+    133
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 36,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B49F85"
+   },
+   "allLrv": {
+    "paintdb.com": 36
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Tack Room Door",
+   "number": "G6",
+   "hex": "#9A7E64",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    154,
+    126,
+    100
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 23,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#9A7E64"
+   },
+   "allLrv": {
+    "paintdb.com": 23
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ash Grey",
+   "number": "W9",
+   "hex": "#BAB7A1",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    186,
+    183,
+    161
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 47,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BAB7A1"
+   },
+   "allLrv": {
+    "paintdb.com": 47
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Barrow Blue",
+   "number": "G8",
+   "hex": "#6C7B7F",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    108,
+    123,
+    127
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 19,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6C7B7F"
+   },
+   "allLrv": {
+    "paintdb.com": 19
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Light Sand",
+   "number": "CC2",
+   "hex": "#E1D7BF",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    225,
+    215,
+    191
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 68,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E1D7BF"
+   },
+   "allLrv": {
+    "paintdb.com": 68
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Orange Coloured White",
+   "number": "W5",
+   "hex": "#E3D4B5",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    227,
+    212,
+    181
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 67,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#E3D4B5"
+   },
+   "allLrv": {
+    "paintdb.com": 67
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Snow White",
+   "number": "W1",
+   "hex": "#EFE9D9",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    239,
+    233,
+    217
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 82,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EFE9D9"
+   },
+   "allLrv": {
+    "paintdb.com": 82
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Titmouse Blue",
+   "number": "W24",
+   "hex": "#3D3D4B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    61,
+    61,
+    75
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 5,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#3D3D4B"
+   },
+   "allLrv": {
+    "paintdb.com": 5
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Beetle Black",
+   "number": "G16",
+   "hex": "#575B5C",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    87,
+    91,
+    92
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 10,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#575B5C"
+   },
+   "allLrv": {
+    "paintdb.com": 10
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Blanc De Treillage",
+   "number": "G1",
+   "hex": "#DFD8C8",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    223,
+    216,
+    200
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 69,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DFD8C8"
+   },
+   "allLrv": {
+    "paintdb.com": 69
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Bothy Blue",
+   "number": "G11",
+   "hex": "#809DC8",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    128,
+    157,
+    200
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 33,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#809DC8"
+   },
+   "allLrv": {
+    "paintdb.com": 33
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Citrona",
+   "number": "CC3",
+   "hex": "#DAC97A",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    218,
+    201,
+    122
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 58,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#DAC97A"
+   },
+   "allLrv": {
+    "paintdb.com": 58
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Folly Pink",
+   "number": "G14",
+   "hex": "#BD856A",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    189,
+    133,
+    106
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 29,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BD856A"
+   },
+   "allLrv": {
+    "paintdb.com": 29
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Graupel",
+   "number": "G10",
+   "hex": "#BFD0E8",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    191,
+    208,
+    232
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 62,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#BFD0E8"
+   },
+   "allLrv": {
+    "paintdb.com": 62
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Grove Green",
+   "number": "G17",
+   "hex": "#4B5853",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    75,
+    88,
+    83
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 9,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#4B5853"
+   },
+   "allLrv": {
+    "paintdb.com": 9
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Imperial Purple",
+   "number": "W40",
+   "hex": "#505169",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    80,
+    81,
+    105
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 9,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#505169"
+   },
+   "allLrv": {
+    "paintdb.com": 9
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Lake Red",
+   "number": "W92",
+   "hex": "#B54C67",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    181,
+    76,
+    103
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 16,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#B54C67"
+   },
+   "allLrv": {
+    "paintdb.com": 16
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Mortar Pink",
+   "number": "G13",
+   "hex": "#D5B491",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    213,
+    180,
+    145
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 49,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D5B491"
+   },
+   "allLrv": {
+    "paintdb.com": 49
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Singed Red",
+   "number": "G15",
+   "hex": "#96584A",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    150,
+    88,
+    74
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 14,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#96584A"
+   },
+   "allLrv": {
+    "paintdb.com": 14
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Skimmed Milk White",
+   "number": "W7",
+   "hex": "#CFCAB4",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    207,
+    202,
+    180
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 59,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#CFCAB4"
+   },
+   "allLrv": {
+    "paintdb.com": 59
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Smelt Black",
+   "number": "G18",
+   "hex": "#3C3C3C",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    60,
+    60,
+    60
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 5,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#3C3C3C"
+   },
+   "allLrv": {
+    "paintdb.com": 5
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Stoke",
+   "number": "CC7",
+   "hex": "#919089",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    145,
+    144,
+    137
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 28,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#919089"
+   },
+   "allLrv": {
+    "paintdb.com": 28
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Templa White",
+   "number": "G4",
+   "hex": "#EBD4AA",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    235,
+    212,
+    170
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 68,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#EBD4AA"
+   },
+   "allLrv": {
+    "paintdb.com": 68
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Turret White",
+   "number": "G2",
+   "hex": "#D2C9B4",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    210,
+    201,
+    180
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 59,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#D2C9B4"
+   },
+   "allLrv": {
+    "paintdb.com": 59
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Ultra Marine Blue",
+   "number": "W29",
+   "hex": "#577A9A",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    87,
+    122,
+    154
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 18,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#577A9A"
+   },
+   "allLrv": {
+    "paintdb.com": 18
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Vitty Green",
+   "number": "G3",
+   "hex": "#ACAA9B",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    172,
+    170,
+    155
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 40,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#ACAA9B"
+   },
+   "allLrv": {
+    "paintdb.com": 40
+   },
+   "sourcesCount": 1
+  },
+  {
+   "name": "Yard Blue",
+   "number": "G12",
+   "hex": "#6690A2",
+   "hexSource": "paintdb.com",
+   "hexSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "rgb": [
+    102,
+    144,
+    162
+   ],
+   "rgbSource": "paintdb.com (derived arithmetically from hex)",
+   "lrv": 25,
+   "lrvSource": "paintdb.com",
+   "lrvSourceUrl": "https://paintdb.com/brands/farrow-and-ball",
+   "allHex": {
+    "paintdb.com": "#6690A2"
+   },
+   "allLrv": {
+    "paintdb.com": 25
+   },
+   "sourcesCount": 1
+  }
+ ],
+ "conflicts": [
+  {
+   "number": "No. 6",
+   "name": "London Stone",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#AF9F8B",
+    "convertingcolors.com": "#B6A38F"
+   }
+  },
+  {
+   "number": "No. 16",
+   "name": "Cord",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#D1C09D",
+    "convertingcolors.com": "#D6C39E"
+   }
+  },
+  {
+   "number": "No. 25",
+   "name": "Pigeon",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#9FA195",
+    "convertingcolors.com": "#A1A093",
+    "matchthatpaint.com": "#9A9F94"
+   }
+  },
+  {
+   "number": "No. 37",
+   "name": "Hay",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#D8C194",
+    "convertingcolors.com": "#DFC795"
+   }
+  },
+  {
+   "number": "No. 42",
+   "name": "Picture Gallery Red",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#975B4F",
+    "convertingcolors.com": "#A15A4D"
+   }
+  },
+  {
+   "number": "No. 43",
+   "name": "Eating Room Red",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#864F4F",
+    "convertingcolors.com": "#8F4E4D"
+   }
+  },
+  {
+   "number": "No. 64",
+   "name": "Red Earth",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#BB7B69",
+    "convertingcolors.com": "#C57B67"
+   }
+  },
+  {
+   "number": "No. 66",
+   "name": "India Yellow",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#C09759",
+    "convertingcolors.com": "#CB9E59"
+   }
+  },
+  {
+   "number": "No. 67",
+   "name": "Farrow's Cream",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#E8D4B0",
+    "convertingcolors.com": "#EFDBB3"
+   }
+  },
+  {
+   "number": "No. 68",
+   "name": "Dorset Cream",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#EACFA2",
+    "convertingcolors.com": "#EFD5A1"
+   }
+  },
+  {
+   "number": "No. 71",
+   "name": "Pale Hound",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#E4DCB7",
+    "convertingcolors.com": "#EADFB7"
+   }
+  },
+  {
+   "number": "No. 74",
+   "name": "Citron",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#EECC81",
+    "convertingcolors.com": "#F5D27B"
+   }
+  },
+  {
+   "number": "No. 88",
+   "name": "Lamp Room Gray",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#B7B6AE",
+    "convertingcolors.com": "#B2B1A9"
+   }
+  },
+  {
+   "number": "No. 96",
+   "name": "Radicchio",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#8D4951",
+    "convertingcolors.com": "#994A50"
+   }
+  },
+  {
+   "number": "No. 203",
+   "name": "Tallow",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#F5EAD2",
+    "convertingcolors.com": "#FDEDD7"
+   }
+  },
+  {
+   "number": "No. 204",
+   "name": "Pale Powder",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#DDE1D5",
+    "convertingcolors.com": "#D9DCD2"
+   }
+  },
+  {
+   "number": "No. 205",
+   "name": "Skylight",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#C6CCC7",
+    "convertingcolors.com": "#CCD0CD"
+   }
+  },
+  {
+   "number": "No. 210",
+   "name": "Blue Ground",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#A7C9C8",
+    "convertingcolors.com": "#A1C5C8"
+   }
+  },
+  {
+   "number": "No. 211",
+   "type": "name",
+   "values": {
+    "paintdb.com": "Stoney Ground",
+    "convertingcolors.com": "Stony Ground"
+   }
+  },
+  {
+   "number": "No. 212",
+   "name": "Blazer",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#AC514A",
+    "convertingcolors.com": "#B64F48"
+   }
+  },
+  {
+   "number": "No. 217",
+   "name": "Rectory Red",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#99434C",
+    "convertingcolors.com": "#A53C49"
+   }
+  },
+  {
+   "number": "No. 218",
+   "name": "Yellow Ground",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#EFCA89",
+    "convertingcolors.com": "#F2CF86"
+   }
+  },
+  {
+   "number": "No. 222",
+   "name": "Brinjal",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#5A4348",
+    "convertingcolors.com": "#5D3B42"
+   }
+  },
+  {
+   "number": "No. 223",
+   "name": "Babouche",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#EABE67",
+    "convertingcolors.com": "#ECC363"
+   }
+  },
+  {
+   "number": "No. 228",
+   "name": "Cornforth White",
+   "type": "lrv",
+   "values": {
+    "paintdb.com": 63,
+    "matchthatpaint.com": 59.96
+   }
+  },
+  {
+   "number": "No. 229",
+   "name": "Elephant's Breath",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#CDC3B7",
+    "convertingcolors.com": "#CCBFB3",
+    "matchthatpaint.com": "#C7BEB3"
+   }
+  },
+  {
+   "number": "No. 229",
+   "name": "Elephant's Breath",
+   "type": "lrv",
+   "values": {
+    "paintdb.com": 55,
+    "matchthatpaint.com": 52.22
+   }
+  },
+  {
+   "number": "No. 230",
+   "name": "Calamine",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#E8D6D1",
+    "convertingcolors.com": "#E6D1CB"
+   }
+  },
+  {
+   "number": "No. 231",
+   "name": "Setting Plaster",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#DBC2B0",
+    "convertingcolors.com": "#DFC2AF",
+    "matchthatpaint.com": "#D9C0AE"
+   }
+  },
+  {
+   "number": "No. 233",
+   "name": "Day Room Yellow",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#F2DC9E",
+    "convertingcolors.com": "#F7E29D"
+   }
+  },
+  {
+   "number": "No. 237",
+   "name": "Cooks Blue",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#6F94B3",
+    "convertingcolors.com": "#6A90B4"
+   }
+  },
+  {
+   "number": "No. 241",
+   "name": "Skimming Stone",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#DAD3C9",
+    "convertingcolors.com": "#DFD6CB",
+    "matchthatpaint.com": "#DBD5CA"
+   }
+  },
+  {
+   "number": "No. 242",
+   "name": "Pavilion Gray",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#C0BFBA",
+    "convertingcolors.com": "#C8C3BC"
+   }
+  },
+  {
+   "number": "No. 243",
+   "name": "Charleston Gray",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#968D84",
+    "convertingcolors.com": "#9F9389"
+   }
+  },
+  {
+   "number": "No. 244",
+   "name": "London Clay",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#73665F",
+    "convertingcolors.com": "#786963"
+   }
+  },
+  {
+   "number": "No. 245",
+   "name": "Middleton Pink",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#F5E6E5",
+    "convertingcolors.com": "#FDE7E5"
+   }
+  },
+  {
+   "number": "No. 246",
+   "name": "Cinder Rose",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#BBA1A5",
+    "convertingcolors.com": "#C7A4A6"
+   }
+  },
+  {
+   "number": "No. 248",
+   "name": "Incarnadine",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#954347",
+    "convertingcolors.com": "#A04344"
+   }
+  },
+  {
+   "number": "No. 252",
+   "type": "name",
+   "values": {
+    "paintdb.com": "Pavillion Blue",
+    "convertingcolors.com": "Pavilion Blue"
+   }
+  },
+  {
+   "number": "No. 256",
+   "name": "Pitch Black",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#3C3C3D",
+    "convertingcolors.com": "#3B3938"
+   }
+  },
+  {
+   "number": "No. 264",
+   "name": "Oxford Stone",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#CCBEAA",
+    "convertingcolors.com": "#D6C2AC"
+   }
+  },
+  {
+   "number": "No. 265",
+   "name": "Manor House Gray",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#9C9D9A",
+    "convertingcolors.com": "#A2A29D"
+   }
+  },
+  {
+   "number": "No. 267",
+   "name": "Dove Tale",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#B3ACA6",
+    "convertingcolors.com": "#BBB1AB"
+   }
+  },
+  {
+   "number": "No. 268",
+   "name": "Charlotte's Locks",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#C05E3D",
+    "convertingcolors.com": "#D65F3D"
+   }
+  },
+  {
+   "number": "No. 270",
+   "name": "Calluna",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#C7C7CC",
+    "convertingcolors.com": "#CCC8CE"
+   }
+  },
+  {
+   "number": "No. 274",
+   "name": "Ammonite",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#D6D3CD",
+    "convertingcolors.com": "#DDD8CF",
+    "matchthatpaint.com": "#D8D6CF"
+   }
+  },
+  {
+   "number": "No. 274",
+   "name": "Ammonite",
+   "type": "lrv",
+   "values": {
+    "paintdb.com": 65,
+    "matchthatpaint.com": 67.2
+   }
+  },
+  {
+   "number": "No. 276",
+   "name": "Mole's Breath",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#84827D",
+    "convertingcolors.com": "#8B857F"
+   }
+  },
+  {
+   "number": "No. 277",
+   "name": "Dimpse",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#D3D3D0",
+    "convertingcolors.com": "#D9D8D3"
+   }
+  },
+  {
+   "number": "No. 278",
+   "name": "Nancy's Blushes",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#E3B9BA",
+    "convertingcolors.com": "#ECB7B8"
+   }
+  },
+  {
+   "number": "No. 281",
+   "name": "Stiffkey Blue",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#485C6A",
+    "convertingcolors.com": "#4D5B6A",
+    "matchthatpaint.com": "#4A5B6B"
+   }
+  },
+  {
+   "number": "No. 284",
+   "name": "Worsted",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#A3A099",
+    "convertingcolors.com": "#D3CFCD"
+   }
+  },
+  {
+   "number": "No. 286",
+   "name": "Peignoir",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#CEC5C1",
+    "convertingcolors.com": "#D6C8C3"
+   }
+  },
+  {
+   "number": "No. 287",
+   "name": "Yeabridge Green",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#969F72",
+    "convertingcolors.com": "#919F70"
+   }
+  },
+  {
+   "number": "No. 288",
+   "name": "Vardo",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#4A8182",
+    "convertingcolors.com": "#427E83"
+   }
+  },
+  {
+   "number": "No. 289",
+   "name": "Inchyra Blue",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#526465",
+    "convertingcolors.com": "#586768",
+    "matchthatpaint.com": "#58686A"
+   }
+  },
+  {
+   "number": "No. 293",
+   "name": "Jitney",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#BFB2A0",
+    "convertingcolors.com": "#C4B2A2"
+   }
+  },
+  {
+   "number": "No. 295",
+   "name": "Sulking Room Pink",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#A98F88",
+    "convertingcolors.com": "#A0837F"
+   }
+  },
+  {
+   "number": "No. 296",
+   "name": "Rangwali",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#AF7B8B",
+    "convertingcolors.com": "#BF7A8F"
+   }
+  },
+  {
+   "number": "No. 299",
+   "name": "De Nimes",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#768284",
+    "convertingcolors.com": "#6A7C80"
+   }
+  },
+  {
+   "number": "No. 2001",
+   "name": "Strong White",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#E9E7DD",
+    "convertingcolors.com": "#E5E0DB",
+    "matchthatpaint.com": "#E4E2DC"
+   }
+  },
+  {
+   "number": "No. 2001",
+   "name": "Strong White",
+   "type": "lrv",
+   "values": {
+    "paintdb.com": 80,
+    "matchthatpaint.com": 76.05
+   }
+  },
+  {
+   "number": "No. 2002",
+   "name": "White Tie",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#EEE7D6",
+    "convertingcolors.com": "#F5ECD9"
+   }
+  },
+  {
+   "number": "No. 2005",
+   "name": "All White",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#F9F9F5",
+    "convertingcolors.com": "#FBF8F4",
+    "matchthatpaint.com": "#F6F6F2"
+   }
+  },
+  {
+   "number": "No. 2005",
+   "name": "All White",
+   "type": "lrv",
+   "values": {
+    "paintdb.com": 94,
+    "matchthatpaint.com": 91.92
+   }
+  },
+  {
+   "number": "No. 2010",
+   "name": "James White",
+   "type": "hex",
+   "values": {
+    "paintdb.com": "#E6E5D7",
+    "convertingcolors.com": "#EDE9D8"
+   }
+  }
+ ]
+}

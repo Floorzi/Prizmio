@@ -1,0 +1,10 @@
+# bulky downloads that the ingest scripts fetch again
+*
+!.gitignore
+!bm.jsonl
+!sw-families.json
+!sw-canon.json
+!fb-families.json
+!fb-groups.json
+!farrow-ball-raw.json
+!spot-check.md

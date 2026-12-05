@@ -1,0 +1,318 @@
+{
+ "c": {
+  "n": "Naval",
+  "code": "SW 6244",
+  "hex": "#2f3d4c",
+  "rgb": [
+   47,
+   61,
+   76
+  ],
+  "lrv": 4.5,
+  "lrvSource": "published",
+  "slug": "naval",
+  "brand": "Sherwin-Williams",
+  "brandKey": "sherwin-williams",
+  "family": "Blue",
+  "undertone": "Cool",
+  "saturation": 24,
+  "brandFamily": "Neutral",
+  "interior": true,
+  "exterior": true,
+  "collections": [
+   "Top 50 Interior Colors"
+  ],
+  "stripId": "253-C6",
+  "description": null,
+  "d": {
+   "lab": {
+    "L": 25.15,
+    "a": -1.37,
+    "b": -10.96
+   },
+   "chroma": 11.05,
+   "hue": 262.9,
+   "undertone": "blue",
+   "warmth": -25,
+   "saturation": 11,
+   "value": 25
+  },
+  "sample": "https://samplize.com/products/naval-6244-12x12",
+  "shop": "https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw6244-naval",
+  "store": "Sherwin-Williams"
+ },
+ "strip": [
+  {
+   "n": "Mineral Gray",
+   "code": "SW 2740",
+   "hex": "#515763",
+   "lrv": 9.4,
+   "slug": "mineral-gray"
+  },
+  {
+   "n": "Charcoal Blue",
+   "code": "SW 2739",
+   "hex": "#3d4450",
+   "lrv": 5.7,
+   "slug": "charcoal-blue"
+  },
+  {
+   "n": "Dress Blues",
+   "code": "SW 9176",
+   "hex": "#2b4360",
+   "lrv": 5.4,
+   "slug": "dress-blues"
+  },
+  {
+   "n": "Salty Dog",
+   "code": "SW 9177",
+   "hex": "#234058",
+   "lrv": 4.7,
+   "slug": "salty-dog"
+  },
+  {
+   "n": "Naval",
+   "code": "SW 6244",
+   "hex": "#2f3d4c",
+   "lrv": 4.5,
+   "slug": "naval"
+  },
+  {
+   "n": "In the Navy",
+   "code": "SW 9178",
+   "hex": "#283849",
+   "lrv": 3.7,
+   "slug": "in-the-navy"
+  },
+  {
+   "n": "Anchors Aweigh",
+   "code": "SW 9179",
+   "hex": "#2b3441",
+   "lrv": 3.4,
+   "slug": "anchors-aweigh"
+  }
+ ],
+ "coord": [
+  {
+   "n": "Ramie",
+   "code": "SW 6156",
+   "hex": "#cdbda2",
+   "lrv": 52.2,
+   "slug": "ramie"
+  },
+  {
+   "n": "Roycroft Suede",
+   "code": "SW 2842",
+   "hex": "#a79473",
+   "lrv": 30.7,
+   "slug": "roycroft-suede"
+  },
+  {
+   "n": "Icicle",
+   "code": "SW 6238",
+   "hex": "#dbdfe0",
+   "lrv": 73.3,
+   "slug": "icicle"
+  }
+ ],
+ "compare": [
+  {
+   "n": "In the Navy",
+   "code": "SW 9178",
+   "hex": "#283849",
+   "lrv": 3.7,
+   "slug": "in-the-navy",
+   "dE": 1.9,
+   "diff": [
+    "darker",
+    "cooler"
+   ]
+  },
+  {
+   "n": "Anchors Aweigh",
+   "code": "SW 9179",
+   "hex": "#2b3441",
+   "lrv": 3.4,
+   "slug": "anchors-aweigh",
+   "dE": 3.3,
+   "diff": [
+    "darker",
+    "warmer"
+   ]
+  },
+  {
+   "n": "Charcoal Blue",
+   "code": "SW 2739",
+   "hex": "#3d4450",
+   "lrv": 5.7,
+   "slug": "charcoal-blue",
+   "dE": 3.9,
+   "diff": [
+    "lighter",
+    "warmer",
+    "pinker"
+   ]
+  },
+  {
+   "n": "Salty Dog",
+   "code": "SW 9177",
+   "hex": "#234058",
+   "lrv": 4.7,
+   "slug": "salty-dog",
+   "dE": 4.3,
+   "diff": [
+    "cooler"
+   ]
+  },
+  {
+   "n": "Mountain Fig",
+   "code": "SW 9690",
+   "hex": "#383c49",
+   "lrv": 4.5,
+   "slug": "mountain-fig",
+   "dE": 4.5,
+   "diff": [
+    "warmer",
+    "pinker"
+   ]
+  },
+  {
+   "n": "Gale Force",
+   "code": "SW 7605",
+   "hex": "#35454e",
+   "lrv": 5.6,
+   "slug": "gale-force",
+   "dE": 4.7,
+   "diff": [
+    "lighter",
+    "warmer",
+    "greener"
+   ]
+  }
+ ],
+ "matches": [
+  {
+   "n": "Midnight Dream",
+   "code": "570F-7",
+   "hex": "#394857",
+   "lrv": 6.1,
+   "slug": "midnight-dream",
+   "brand": "Behr",
+   "brandKey": "behr",
+   "dE": 3.61,
+   "label": "similar",
+   "diff": [
+    "lighter"
+   ],
+   "sample": "https://samplize.com/search?q=Midnight%20Dream%20Behr",
+   "shop": "https://www.homedepot.com/s/Behr%20Midnight%20Dream%20paint",
+   "store": "Home Depot"
+  },
+  {
+   "n": "Peaceful Night",
+   "code": "590F-7",
+   "hex": "#3a4658",
+   "lrv": 6,
+   "slug": "peaceful-night",
+   "brand": "Behr",
+   "brandKey": "behr",
+   "dE": 3.76,
+   "label": "similar",
+   "diff": [
+    "lighter"
+   ],
+   "sample": "https://samplize.com/search?q=Peaceful%20Night%20Behr",
+   "shop": "https://www.homedepot.com/s/Behr%20Peaceful%20Night%20paint",
+   "store": "Home Depot"
+  },
+  {
+   "n": "Very Navy",
+   "code": "M500-7",
+   "hex": "#3a4859",
+   "lrv": 6.3,
+   "slug": "very-navy",
+   "brand": "Behr",
+   "brandKey": "behr",
+   "dE": 3.78,
+   "label": "similar",
+   "diff": [
+    "lighter"
+   ],
+   "sample": "https://samplize.com/search?q=Very%20Navy%20Behr",
+   "shop": "https://www.homedepot.com/s/Behr%20Very%20Navy%20paint",
+   "store": "Home Depot"
+  },
+  {
+   "n": "Mysterious",
+   "code": "AF-565",
+   "hex": "#454b54",
+   "lrv": 8.8,
+   "slug": "mysterious",
+   "brand": "Benjamin Moore",
+   "brandKey": "benjamin-moore",
+   "dE": 6.19,
+   "label": "loosely related",
+   "diff": [
+    "lighter",
+    "warmer"
+   ],
+   "sample": "https://samplize.com/products/mysterious-af-565-12x12",
+   "shop": "https://www.benjaminmoore.com/en-us/paint-colors/color/af-565/mysterious",
+   "store": "Benjamin Moore"
+  },
+  {
+   "n": "Vermont Slate",
+   "code": "1673",
+   "hex": "#4c636e",
+   "lrv": 12.9,
+   "slug": "vermont-slate",
+   "brand": "Benjamin Moore",
+   "brandKey": "benjamin-moore",
+   "dE": 13.41,
+   "label": "loosely related",
+   "diff": [
+    "lighter",
+    "warmer",
+    "greener"
+   ],
+   "sample": "https://samplize.com/products/vermont-slate-1673-12x12",
+   "shop": "https://www.benjaminmoore.com/en-us/paint-colors/color/1673/vermont-slate",
+   "store": "Benjamin Moore"
+  },
+  {
+   "n": "Hazy Lilac",
+   "code": "2116-40",
+   "hex": "#9b8e9c",
+   "lrv": 29.1,
+   "slug": "hazy-lilac",
+   "brand": "Benjamin Moore",
+   "brandKey": "benjamin-moore",
+   "dE": 34.98,
+   "label": "loosely related",
+   "diff": [
+    "lighter",
+    "warmer",
+    "pinker"
+   ],
+   "sample": "https://samplize.com/products/hazy-lilac-2116-40-12x12",
+   "shop": "https://www.benjaminmoore.com/en-us/paint-colors/color/2116-40/hazy-lilac",
+   "store": "Benjamin Moore"
+  }
+ ],
+ "whites": [
+  {
+   "n": "UltraWhite",
+   "code": "SW 9500",
+   "hex": "#f6f7f2",
+   "lrv": 93.5,
+   "slug": "ultrawhite",
+   "pick": false
+  },
+  {
+   "n": "Arcade White",
+   "code": "SW 7100",
+   "hex": "#f3eee7",
+   "lrv": 85.8,
+   "slug": "arcade-white",
+   "pick": false
+  }
