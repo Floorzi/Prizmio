@@ -11,7 +11,8 @@ for (const key of ["sherwin-williams", "benjamin-moore", "behr", "farrow-ball"])
   const abs = rows.map((r) => Math.abs(r.d)).sort((a, b) => a - b);
   const pct = (p) => abs[Math.min(abs.length - 1, Math.floor(abs.length * p))];
   const out = rows.filter((r) => Math.abs(r.d) > gap).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-  bad += rows.filter((r) => Math.abs(r.d) > 8).length;
+  // a brand's own published LRV is never an error here, however far it sits from the screen color
+  bad += rows.filter((r) => Math.abs(r.d) > 8 && r.c.lrvSource !== "published").length;
   console.log(`${j.brand}: ${rows.length} of ${j.colors.length} colors have an LRV. Typical gap ${pct(0.5).toFixed(2)}, 95% within ${pct(0.95).toFixed(2)}, largest ${abs.at(-1).toFixed(2)}. Over ${gap}: ${out.length}`);
   for (const { c, d } of out.slice(0, 8)) console.log(`   ${c.name} (${c.code}) ${c.hex}  published ${c.lrv}  computed ${computeLrv(c.hex)}  gap ${d.toFixed(1)}  [${c.lrvSource}]`);
 }

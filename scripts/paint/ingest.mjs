@@ -5,7 +5,7 @@
 // Benjamin Moore publishes one page per color, so that pull is slow and resumable.
 import fs from "node:fs";
 import path from "node:path";
-import { hexToLab, describe } from "./color-math.mjs";
+import { hexToLab, describe, computeLrv, deltaE2000 } from "./color-math.mjs";
 import { saturation, oklch } from "./oklch.mjs";
 
 const ROOT = process.cwd();
@@ -85,7 +85,9 @@ async function sw() {
     const fam = (c.colorFamilyNames || [])[0] || null;
     return {
       name: c.name, code: `SW ${c.colorNumber}`, slug: slug(c.name), hex, rgb: [c.red, c.green, c.blue],
-      lrv: +c.lrv.toFixed(1), lrvSource: "published",
+      // The feed sends 0 where it has no LRV (SW 1084 Bison). No paint reflects nothing, so that is
+      // a missing value: use the luminance of the published color, which tracks SW's own LRV to 0.1.
+      lrv: c.lrv > 0 ? +c.lrv.toFixed(1) : computeLrv(hex), lrvSource: c.lrv > 0 ? "published" : "calculated from the published color",
       brandFamily: fam, collections: (c.brandedCollectionNames || []).filter((x) => /Top 50|Color of the Year|Colormix/i.test(x)),
       interior: !!c.isInterior, exterior: !!c.isExterior,
       strip, stripId: c.storeStripLocator || null,
@@ -191,12 +193,26 @@ async function bm() {
 async function fb() {
   const raw = JSON.parse(fs.readFileSync(path.join(CACHE, "farrow-ball-raw.json"), "utf8"));
   const bad = new Set((raw.conflicts || []).filter((x) => x.type === "hex").map((x) => x.number));
-  const colors = raw.colors.filter((c) => /^#[0-9a-f]{6}$/i.test(c.hex || "")).map((c) => {
-    const hex = c.hex.toLowerCase();
+  // Which reference to trust when they disagree: with three, the one nearest the other two; with
+  // two, the one whose brightness agrees with the recorded LRV. The LRV then comes from that same
+  // reference where it gives one, so the color and its LRV never contradict each other.
+  const dE = (a, b) => deltaE2000(hexToLab(a), hexToLab(b));
+  const choose = (c) => {
+    const e = Object.entries(c.allHex || { [c.hexSource]: c.hex }).filter(([, h]) => /^#[0-9a-f]{6}$/i.test(h || ""));
+    if (!e.length) return null;
+    const [src, hex] = e.length >= 3 ? e.map(([s, h]) => [s, h, e.reduce((t, [, o]) => t + dE(h, o), 0)]).sort((p, q) => p[2] - q[2])[0]
+      : e.length === 2 && c.lrv != null ? e.map(([s, h]) => [s, h, Math.abs(computeLrv(h) - c.lrv)]).sort((p, q) => p[2] - q[2])[0] : e[0];
+    const own = (c.allLrv || {})[src];
+    const lrv = own != null ? +own : c.lrv != null && Math.abs(c.lrv - computeLrv(hex)) <= 3 ? +c.lrv : computeLrv(hex);
+    const lrvSource = own != null ? "third-party reference (" + src + ")" : lrv === +c.lrv ? "third-party reference (" + c.lrvSource + ")" : "calculated from the reference color";
+    return { src, hex: hex.toLowerCase(), lrv: +lrv.toFixed(1), lrvSource };
+  };
+  const colors = raw.colors.map((c) => ({ c, p: choose(c) })).filter((x) => x.p).map(({ c, p }) => {
+    const hex = p.hex;
     return {
       name: c.name, code: c.number, slug: slug(c.name), hex, rgb: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
-      lrv: c.lrv == null ? null : +(+c.lrv).toFixed(1), lrvSource: c.lrv == null ? null : "third-party reference (" + c.lrvSource + ")",
-      hexSource: c.hexSource, approximate: true, sourcesDisagree: bad.has(c.number),
+      lrv: p.lrv, lrvSource: p.lrvSource,
+      hexSource: p.src, approximate: true, sourcesDisagree: bad.has(c.number),
       brandFamily: null, collections: [], interior: true, exterior: true, strip: [], stripId: null, coordinating: [], similar: [],
       url: "https://www.farrow-ball.com/paint-colours/" + slug(c.name),
       ...derive(hex),
