@@ -23,7 +23,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 // Tunables, mirrored as constants in the shader source below.
 export const K = {
-  REL_LO: 0.02, REL_HI: 0.1,    // below this a channel of the old wall color is too dark to divide by
+  REL_LO: 0.04, REL_HI: 0.2,    // below this a channel of the old wall color is too dark to divide by
   GLARE_S0: 1.3, GLARE_S1: 2.5, // a spot this many times brighter than the lit wall is glare, not paint
   GLARE_M0: 0.9, GLARE_M1: 1.0, // ...and it has to be at the top of the camera's range
   LIFT: 0.2, LIFT_MIN: 0.6, LIFT_S0: 0.7,    // how much shadows open up when the new paint is lighter (see shadowGamma)

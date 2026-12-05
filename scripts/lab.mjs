@@ -37,3 +37,4 @@ await sharp({ create: { width: x, height: H, channels: 3, background: "#fff" } }
 await painted.jpeg({ quality: 92 }).toFile(prefix + "-painted.jpg");
 await sharp(data, { raw: info }).jpeg({ quality: 92 }).toFile(prefix + "-original.jpg");
 await sharp(Buffer.from(cov.buffer), { raw: { width, height, channels: 1 } }).png().toFile(prefix + "-mask.png");
+process.exit(0);
