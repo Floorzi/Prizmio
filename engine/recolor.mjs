@@ -26,6 +26,7 @@ export const K = {
   REL_LO: 0.04, REL_HI: 0.2,    // below this a channel of the old wall color is too dark to divide by
   GLARE_S0: 1.3, GLARE_S1: 2.5, // a spot this many times brighter than the lit wall is glare, not paint
   GLARE_M0: 0.9, GLARE_M1: 1.0, // ...and it has to be at the top of the camera's range
+  GLARE_KEEP: 1,                // how much of a glare spot stays as photographed (the rest takes the paint, very bright)
   LIFT: 0.2, LIFT_MIN: 0.6, LIFT_S0: 0.7,    // how much shadows open up when the new paint is lighter (see shadowGamma)
 };
 
@@ -61,7 +62,7 @@ export function recolorPixel(px, base, target, out = [0, 0, 0]) {
   }
   // Glare and light sources stay as photographed.
   const w = smooth(K.GLARE_S0, K.GLARE_S1, sLum) * smooth(K.GLARE_M0, K.GLARE_M1, Math.max(px[0], px[1], px[2]));
-  for (let c = 0; c < 3; c++) out[c] = mix(out[c], px[c], w);
+  for (let c = 0; c < 3; c++) out[c] = mix(out[c], px[c], w * K.GLARE_KEEP);
   return out;
 }
 
@@ -132,7 +133,7 @@ vec3 pzRecolor(vec3 px, vec3 base, vec3 target) {
   float t = max(target.r, max(target.g, target.b));
   if (k > t && t < 0.999) { float room = 1.0 - t; o *= (t + room * (1.0 - exp(-(k - t) / room))) / k; }
   float w = smoothstep(${f(K.GLARE_S0)}, ${f(K.GLARE_S1)}, sLum) * smoothstep(${f(K.GLARE_M0)}, ${f(K.GLARE_M1)}, max(px.r, max(px.g, px.b)));
-  return mix(o, px, w);
+  return mix(o, px, w * ${f(K.GLARE_KEEP)});
 }`;
 
 // Up to four surfaces at once (walls, accent wall, ceiling, trim), one per channel of the mask

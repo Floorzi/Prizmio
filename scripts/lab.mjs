@@ -11,7 +11,7 @@ import { linearToHex } from "../engine/color.mjs";
 const [photo, prefix, paint, tapArg, ...rest] = process.argv.slice(2);
 const flag = (n, d) => rest.find((a) => a.startsWith(`--${n}=`))?.split("=")[1] ?? d;
 const pt = (s) => { const [x, y] = s.split(",").map(Number); return { x, y }; };
-const model = flag("model", "small"), tap = pt(tapArg), extra = rest.filter((a) => a.startsWith("--add=")).map((a) => pt(a.slice(6)));
+const model = flag("model", "small"), tap = pt(tapArg), extra = [...rest.filter((a) => a.startsWith("--add=")).map((a) => pt(a.slice(6))), ...rest.filter((a) => a.startsWith("--remove=")).map((a) => ({ ...pt(a.slice(9)), add: false }))];
 const DIR = `models/sam2.1-hiera-${model}/`;
 
 const { data, info } = await sharp(photo).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).removeAlpha().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -22,7 +22,7 @@ const seg = await createSegmenter(ort, await ort.InferenceSession.create(DIR + "
 lap("load");
 await seg.setImage(await sharp(data, { raw: info }).resize(1024, 1024, { fit: "fill" }).raw().toBuffer()); lap("analyse");
 const debug = {};
-const { coverage: cov, sam } = await tapSelect({ seg, rgba, width, height, taps: [tap, ...extra], debug }); lap("select");
+const { coverage: cov, sam } = await tapSelect({ seg, rgba, width, height, taps: [tap, ...extra], debug, onPreview: () => lap("preview") }); lap("select"); console.log(JSON.stringify({ ...debug.times, active: +debug.active.toFixed(3) }));
 const base = estimateBase(rgba, cov, process.env.BLO ? { lo: +process.env.BLO, hi: +process.env.BHI } : undefined);
 const out = recolorImage(rgba, cov, { target: paint, base }); lap("paint");
 console.log(`${photo}: ${model}, ${Object.entries(T).map(([k, v]) => `${k} ${v}ms`).join(", ")}; model confidence ${sam.score.toFixed(2)}; wall ${base ? linearToHex(base) : "none"}`);
@@ -37,4 +37,4 @@ await sharp({ create: { width: x, height: H, channels: 3, background: "#fff" } }
 await painted.jpeg({ quality: 92 }).toFile(prefix + "-painted.jpg");
 await sharp(data, { raw: info }).jpeg({ quality: 92 }).toFile(prefix + "-original.jpg");
 await sharp(Buffer.from(cov.buffer), { raw: { width, height, channels: 1 } }).png().toFile(prefix + "-mask.png");
-process.exit(0);
+if (!process.env.NOKILL) process.stdout.write("", () => process.kill(process.pid, "SIGKILL")); // onnxruntime can hang on a normal exit on Windows
