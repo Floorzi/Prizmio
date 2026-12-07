@@ -8,10 +8,14 @@ const MAX = 1600;
 const SIZES = [{ r: 9, name: "Small", dot: 8 }, { r: 20, name: "Medium", dot: 12 }, { r: 38, name: "Large", dot: 17 }];
 
 // ---- state ----
+// Up to four walls, each with its own paint: the model's outline (cov), brush additions and erasing,
+// the wall's color as photographed (base) and the paint chosen for it.
 let renderer, W = 0, H = 0, photoId = null, ready = null, pix = null;
-let taps = [], cov = null, add = null, erase = null, base = null, target = null, maskRGBA = null;
+let walls = [], active = -1, current = null, maskRGBA = null, nextId = 1;
 let mode = "wall", size = 1, compare = false, split = 0.5;
-let undoStack = [], inflight = null, seq = 0;
+let undoStack = [];
+const MAXW = 4;
+const newWall = () => ({ id: nextId++, taps: [], cov: null, add: new Uint8Array(W * H), erase: new Uint8Array(W * H), base: null, color: current, seq: 0, ctl: null });
 
 // ---- small helpers ----
 let statusTimer = 0;
@@ -43,9 +47,10 @@ async function openFile(file) {
     $("start").hidden = true; $("editor").hidden = false;
     renderer ??= createRecolorRenderer($("view"));
     renderer.setImage(c);
-    taps = []; cov = null; add = new Uint8Array(W * H); erase = new Uint8Array(W * H); base = null; undoStack = []; photoId = null;
-    maskRGBA = new Uint8Array(W * H * 4); renderer.setMasks(maskRGBA, W, H); renderer.setLayer(0, null);
-    $("hint").style.opacity = 1; $("hint").textContent = "Tap a wall to paint it";
+    for (const w of walls) w.ctl?.abort();
+    walls = []; active = -1; undoStack = []; photoId = null;
+    maskRGBA = new Uint8Array(W * H * 4); renderer.setMasks(maskRGBA, W, H); for (let k = 0; k < 4; k++) renderer.setLayer(k, null);
+    $("hint").style.opacity = 1; $("hint").textContent = "Tap a wall to paint it. Tap another to add it.";
     setCompare(false); setMode("wall"); updateUndo(); layout(); draw();
     status("Getting your photo ready");
     const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.92));
@@ -68,44 +73,56 @@ function layout() {
 }
 addEventListener("resize", layout);
 
-// ---- mask: what the model found, plus brush additions, minus brush erasing ----
+// ---- masks: one channel per wall (what the model found, plus brush additions, minus erasing) ----
 function compose(x0 = 0, y0 = 0, x1 = W, y1 = H) {
-  for (let y = y0; y < y1; y++) for (let x = x0, i = y * W + x0; x < x1; x++, i++) {
-    let m = cov ? cov[i] : 0; const a = add[i], e = erase[i];
-    if (a > m) m = a; if (e) m = (m * (255 - e) + 127) / 255;
-    maskRGBA[i * 4] = m;
+  for (let k = 0; k < 4; k++) {
+    const w = walls[k];
+    for (let y = y0; y < y1; y++) for (let x = x0, i = y * W + x0; x < x1; x++, i++) {
+      let m = 0;
+      if (w) { m = w.cov ? w.cov[i] : 0; const a = w.add[i], e = w.erase[i]; if (a > m) m = a; if (e) m = (m * (255 - e) + 127) / 255; }
+      maskRGBA[i * 4 + k] = m;
+    }
   }
 }
-function uploadAll() { compose(); renderer.setMasks(maskRGBA, W, H); applyLayer(); draw(); }
+function uploadAll() { compose(); renderer.setMasks(maskRGBA, W, H); applyLayers(); draw(); }
 function uploadRect(x0, y0, x1, y1) {
   compose(x0, y0, x1, y1);
   const gl = renderer.gl, rw = x1 - x0, rh = y1 - y0, sub = new Uint8Array(rw * rh * 4);
   for (let y = 0; y < rh; y++) sub.set(maskRGBA.subarray(((y0 + y) * W + x0) * 4, ((y0 + y) * W + x1) * 4), y * rw * 4);
   gl.activeTexture(gl.TEXTURE1); gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, rw, rh, gl.RGBA, gl.UNSIGNED_BYTE, sub);
-  applyLayer(); draw();
+  applyLayers(); draw();
 }
 let baseAt = 0;
-function applyLayer() {
-  // paint brushed on before any wall was tapped: the wall's color is read from the brushed pixels
-  if (!cov && performance.now() - baseAt > 150) { baseAt = performance.now(); base = estimateBase(pix, add); }
-  renderer.setLayer(0, base && target ? base : null, target);
+function applyLayers(force = false) {
+  // paint brushed on before the model outlined that wall: its color is read from the brushed pixels
+  const now = performance.now(), redo = force || now - baseAt > 150;
+  if (redo) baseAt = now;
+  for (let k = 0; k < 4; k++) {
+    const w = walls[k];
+    if (w && !w.cov && redo) w.base = estimateBase(pix, w.add);
+    renderer.setLayer(k, w && w.base && w.color ? w.base : null, w && w.color ? hexToLinear(w.color[3]) : null);
+  }
 }
 
-// ---- undo ----
-function pushUndo() { undoStack.push({ taps, cov, add, erase, base }); if (undoStack.length > 15) undoStack.shift(); updateUndo(); }
+// ---- undo: every step keeps the walls as they were (the big arrays are replaced, never edited in place) ----
+function pushUndo() { undoStack.push({ walls: walls.map((w) => ({ ...w, ctl: null })), active }); if (undoStack.length > 15) undoStack.shift(); updateUndo(); }
 function undo() {
   const s = undoStack.pop(); if (!s) return;
-  if (inflight) { inflight.abort(); inflight = null; seq++; status(null); }
-  ({ taps, cov, add, erase, base } = s); uploadAll(); updateUndo();
+  for (const w of walls) if (w.ctl) { w.ctl.abort(); w.ctl = null; }
+  walls = s.walls; active = s.active; status(null); showColor(); uploadAll(); updateUndo();
 }
 function updateUndo() { $("undo").disabled = !undoStack.length; }
 $("undo").onclick = undo;
+const wallAt = (p) => { const i = (Math.min(H - 1, p.y | 0) * W + Math.min(W - 1, p.x | 0)) * 4; let best = -1, v = 127; for (let k = 0; k < walls.length; k++) if (maskRGBA[i + k] > v) { v = maskRGBA[i + k]; best = k; } return best; };
 
-// ---- tapping a wall ----
-async function select(newTaps) {
-  pushUndo(); taps = newTaps;
-  if (inflight) inflight.abort();
-  const my = ++seq, ctl = (inflight = new AbortController());
+// ---- asking the model for a wall's outline ----
+async function select(w, taps, record = true) {
+  if (record) pushUndo();
+  const k = walls.indexOf(w), copy = { ...w, taps, seq: w.seq + 1, ctl: new AbortController() };
+  if (w.ctl) w.ctl.abort();
+  walls[k] = copy;
+  const id = copy.id, my = copy.seq, ctl = copy.ctl;
+  const live = () => walls.find((x) => x.id === id && x.seq === my);
   status("Finding the wall");
   try {
     if (!photoId) await ready;
@@ -113,15 +130,15 @@ async function select(newTaps) {
     if (res.status === 410) throw new Error("This photo timed out. Choose it again.");
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Something went wrong");
     await readFrames(res, (head, mask) => {
-      if (my !== seq) return;
-      cov = mask; base = head.base; uploadAll();
+      const cur = live(); if (!cur) return;
+      cur.cov = mask; cur.base = head.base; uploadAll();
       if (head.stage === "preview") status("Perfecting the edges");
       else status(`Done in ${(head.ms / 1000).toFixed(1)} s`, false);
     });
   } catch (e) {
     if (e.name === "AbortError") return;
     status(null); showError(e.message || String(e));
-  } finally { if (inflight === ctl) inflight = null; }
+  } finally { const cur = live(); if (cur && cur.ctl === ctl) cur.ctl = null; }
 }
 async function readFrames(res, onFrame) {
   const reader = res.body.getReader(), n = W * H, dec = new TextDecoder();
@@ -142,13 +159,15 @@ async function readFrames(res, onFrame) {
 // ---- brush ----
 let stroke = null;
 function dab(cx, cy, r, adding, box) {
-  const soft = Math.max(1.2, r * 0.3), R = r + 1;
+  const soft = Math.max(1.2, r * 0.3), R = r + 1, list = adding ? [walls[active]] : walls;
   const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(W, Math.ceil(cx + R) + 1), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(H, Math.ceil(cy + R) + 1);
   for (let y = y0; y < y1; y++) for (let x = x0, i = y * W + x0; x < x1; x++, i++) {
     const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); let a = (r - d) / soft; if (a <= 0) continue; if (a > 1) a = 1; a = a * a * (3 - 2 * a);
     const v = Math.round(a * 255);
-    if (adding) { if (v > add[i]) add[i] = v; if (erase[i] > 255 - v) erase[i] = 255 - v; }
-    else { if (v > erase[i]) erase[i] = v; if (add[i] > 255 - v) add[i] = 255 - v; }
+    for (const w of list) {
+      if (adding) { if (v > w.add[i]) w.add[i] = v; if (w.erase[i] > 255 - v) w.erase[i] = 255 - v; }
+      else { if (v > w.erase[i]) w.erase[i] = v; if (w.add[i] > 255 - v) w.add[i] = 255 - v; }
+    }
   }
   box[0] = Math.min(box[0], x0); box[1] = Math.min(box[1], y0); box[2] = Math.max(box[2], x1); box[3] = Math.max(box[3], y1);
 }
@@ -172,8 +191,10 @@ view.addEventListener("pointerdown", (e) => {
   const p = toPhoto(e);
   down = { x: e.clientX, y: e.clientY, t: performance.now(), p };
   if (compare) { split = Math.min(1, Math.max(0, p.x / W)); placeSplit(); return; }
-  if (mode === "add" || mode === "erase") {
-    pushUndo(); add = add.slice(); erase = erase.slice();
+  if (mode === "add" || (mode === "erase" && walls.length)) {
+    pushUndo();
+    if (mode === "add" && active < 0) { if (walls.length >= MAXW) { undoStack.pop(); updateUndo(); return showError("Up to four walls for now."); } walls.push(newWall()); active = walls.length - 1; showColor(); }
+    walls = walls.map((w) => ({ ...w, add: w.add.slice(), erase: w.erase.slice() }));
     stroke = { x: p.x, y: p.y, r: SIZES[size].r * p.scale, adding: mode === "add", first: true, moved: false };
     brushTo(p.x, p.y); hideHint();
   }
@@ -190,8 +211,8 @@ const lift = (e) => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 700;
   if (stroke) {
     // a quick tap in Add mode also asks the model for the wall under the finger (a strip it missed)
-    if (mode === "add" && !stroke.moved && quick && taps.length) { const s = undoStack.pop(); ({ add, erase } = s); uploadAll(); tapAt(down.p); }
-    stroke = null; baseAt = 0; applyLayer(); draw();
+    if (mode === "add" && !stroke.moved && quick && walls[active]?.taps.length) { const s = undoStack.pop(); walls = s.walls; active = s.active; updateUndo(); uploadAll(); tapAt(down.p); }
+    stroke = null; applyLayers(true); draw();
   } else if (!compare && mode === "wall" && moved < 12 && quick) tapAt(down.p);
   down = null;
 };
@@ -201,11 +222,13 @@ view.addEventListener("pointercancel", (e) => { pointers.delete(e.pointerId); st
 function tapAt(p) {
   ripple(p); hideHint();
   const t = { x: p.x / W, y: p.y / H };
-  if (mode === "wall" || !taps.length) {
-    // a new wall: start clean
-    add = new Uint8Array(W * H); erase = new Uint8Array(W * H);
-    select([t]);
-  } else select([...taps, { ...t, add: true }]);
+  if (mode === "add" && active >= 0 && walls[active].taps.length) return select(walls[active], [...walls[active].taps, { ...t, add: true }]);
+  const hit = wallAt(p);
+  if (hit >= 0 && mode === "wall") { active = hit; showColor(); status(`Wall ${hit + 1} selected: pick its color below`, false); return; }
+  if (walls.length >= MAXW) return showError("Up to four walls for now. Undo one to add another.");
+  pushUndo();
+  const w = newWall(); walls.push(w); active = walls.length - 1; showColor();
+  select(w, [t], false);
 }
 function ripple(p) {
   const r = document.createElement("div"); r.className = "ripple";
@@ -219,7 +242,7 @@ function setMode(m) {
   mode = m; setCompare(false);
   document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
   $("size").disabled = m === "wall";
-  if (m !== "wall" && W) { $("hint").textContent = m === "add" ? "Brush to add paint, or tap a missed spot" : "Brush over anything that should not be painted"; $("hint").style.opacity = 1; setTimeout(hideHint, 2200); }
+  if (m !== "wall" && W) { $("hint").textContent = m === "add" ? "Brush paint onto the selected wall, or tap a spot it missed" : "Brush over anything that should not be painted"; $("hint").style.opacity = 1; setTimeout(hideHint, 2200); }
 }
 document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 function showSize() { $("sizeLabel").textContent = SIZES[size].name; const d = SIZES[size].dot; Object.assign($("sizeDot").style, { width: d + "px", height: d + "px", margin: (22 - d) / 2 + "px" }); }
@@ -248,11 +271,17 @@ const POPULAR = [
 const recent = () => { try { return JSON.parse(localStorage.getItem("pz-recent") || "[]"); } catch { return []; } };
 const keyOf = (c) => c[0] + "|" + c[2] + "|" + c[1];
 function setColor(c) {
-  target = hexToLinear(c[3]);
-  $("chip").style.background = c[3]; $("cName").textContent = c[1]; $("cMeta").textContent = `${BRANDS[c[0]].name}${c[2] ? " · " + c[2] : ""}`;
+  current = c;
+  if (active >= 0 && walls[active] && walls[active].color !== c) { pushUndo(); walls[active] = { ...walls[active], color: c }; }
+  showColor();
   localStorage.setItem("pz-last", keyOf(c));
   localStorage.setItem("pz-recent", JSON.stringify([keyOf(c), ...recent().filter((k) => k !== keyOf(c))].slice(0, 8)));
-  if (renderer) { applyLayer(); draw(); }
+  if (renderer && W) { applyLayers(); draw(); }
+}
+function showColor() {
+  const c = (active >= 0 && walls[active]?.color) || current; if (!c) return;
+  $("chip").style.background = c[3]; $("cName").textContent = c[1];
+  $("cMeta").textContent = `${walls.length > 1 && active >= 0 ? "Wall " + (active + 1) + " · " : ""}${BRANDS[c[0]].name}${c[2] ? " · " + c[2] : ""}`;
 }
 fetch("/api/colors").then((r) => r.json()).then((d) => {
   BRANDS = d.brands; COLORS = d.colors;
@@ -264,7 +293,7 @@ fetch("/api/colors").then((r) => r.json()).then((d) => {
 }).catch(() => showError("Paint colors did not load. Check that this phone is on the same Wi-Fi."));
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-const row = (c) => `<button class="row${target && keyOf(c) === localStorage.getItem("pz-last") ? " on" : ""}" data-k="${esc(keyOf(c))}"><span class="chip" style="background:${c[3]}"></span><span class="txt"><b>${esc(c[1])}</b><small>${esc(BRANDS[c[0]].name)}${c[2] ? " · " + esc(c[2]) : ""}${c[4] != null ? " · LRV " + Math.round(c[4]) : ""}</small></span></button>`;
+const row = (c) => `<button class="row${keyOf(c) === localStorage.getItem("pz-last") ? " on" : ""}" data-k="${esc(keyOf(c))}"><span class="chip" style="background:${c[3]}"></span><span class="txt"><b>${esc(c[1])}</b><small>${esc(BRANDS[c[0]].name)}${c[2] ? " · " + esc(c[2]) : ""}${c[4] != null ? " · LRV " + Math.round(c[4]) : ""}</small></span></button>`;
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 function list() {
   const q = norm($("search").value), ok = (c) => brandFilter < 0 || c[0] === brandFilter;

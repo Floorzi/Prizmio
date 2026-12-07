@@ -19,6 +19,9 @@ import { estimateBase } from "../engine/recolor.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = +(process.env.PORT || 3005), MODEL = process.env.MODEL || "small", MAX = 1600;
 const DIR = path.join(root, "models", `sam2.1-hiera-${MODEL}`);
+// every photo and tap tried on a phone is kept on this computer (tmp/ is never committed), so a
+// failure seen on the phone can be replayed exactly
+const LOG = path.join(root, "tmp", "web-sessions"); fs.mkdirSync(LOG, { recursive: true });
 
 // ---- files the page loads: the page itself and the shared color engine ----
 const FILES = {
@@ -66,7 +69,7 @@ async function addPhoto(buf) {
   const { data, info } = await sharp(buf).rotate().resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true }).removeAlpha().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const small = await sharp(data, { raw: info }).resize(1024, 1024, { fit: "fill" }).raw().toBuffer();
   const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, small };
-  photos.set(p.id, p);
+  photos.set(p.id, p); fs.writeFileSync(path.join(LOG, p.id + ".jpg"), buf);
   while (photos.size > 6) photos.delete(photos.keys().next().value);
   const t = Date.now(); await serial(() => study(p));
   return { id: p.id, width: p.width, height: p.height, ms: Date.now() - t };
@@ -87,6 +90,7 @@ async function tap(req, res) {
     const h = Buffer.from(JSON.stringify(head)), len = Buffer.alloc(4); len.writeUInt32BE(h.length);
     gz.write(Buffer.concat([len, h, Buffer.from(mask.buffer, mask.byteOffset, mask.length)])); gz.flush();
   };
+  fs.appendFileSync(path.join(LOG, id + ".jsonl"), JSON.stringify({ at: new Date().toISOString(), taps: clean }) + "\n");
   const t0 = Date.now();
   await serial(async () => {
     if (res.destroyed) return; // the phone moved on (a newer tap)
