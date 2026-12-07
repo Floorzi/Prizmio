@@ -12,7 +12,7 @@
 import { toLinear } from "./color.mjs";
 
 const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
-const HES = +(process.env.HES ?? 0.35), LEAN = +(process.env.LEAN ?? -1), TEDGE = +(process.env.TEDGE ?? 0.12);
+const HES = +(process.env.HES ?? 0.35), LEAN = +(process.env.LEAN ?? -1), TEDGE = +(process.env.TEDGE ?? 0.12), TSURE = +(process.env.TSURE ?? 1);
 const POCKET = +(process.env.POCKET ?? 0.006);
 const LAMBDA = +(process.env.LAMBDA ?? 0.12), EDGE = +(process.env.EDGE ?? 0.06), ITER = +(process.env.ITER ?? 80), ITER2 = +(process.env.ITER2 ?? 40), WEAK = +(process.env.WEAK ?? 0.2);
 const AMB0 = +(process.env.AMB0 ?? 0.35), BAND = +(process.env.BAND ?? 8), COARSE = +(process.env.COARSE ?? 200), LEVELS = +(process.env.LEVELS ?? 3), ITERC = +(process.env.ITERC ?? 80);
@@ -260,7 +260,7 @@ export function previewWall({ rgba, width, height, sam }) {
 // rgba/width/height: the photo. sam: { logits, width, height } from the segmenter.
 // tap: {x, y} 0..1.
 // Returns Uint8 coverage 0..255 at full resolution.
-export function selectWall({ rgba, width, height, sam, tap, debug, added, first, addTaps, prep }) {
+export function selectWall({ rgba, width, height, sam, tap, debug, added, first, addTaps, prep, objects }) {
   const n = width * height;
   const S = sampler(sam.logits, sam.width, sam.height, width, height);
   const prior = new Float32Array(n);
@@ -332,7 +332,7 @@ export function selectWall({ rgba, width, height, sam, tap, debug, added, first,
   if (TEDGE < 1) {
     const W = TW, H = TH, m = W * H, at = (k) => Math.min(height - 1, ((k / W) | 0) * 2) * width + Math.min(width - 1, (k % W) * 2);
     const kind = new Uint8Array(m); // 1 hesitant yes, 2 sure wall
-    for (let k = 0; k < m; k++) { const i = at(k); if (ev[i] > 0) kind[k] = core[i] || Sv[i] > 0 ? 2 : 1; }
+    for (let k = 0; k < m; k++) { const i = at(k); if (ev[i] > 0) kind[k] = core[i] || Sv[i] > TSURE ? 2 : 1; }
     const C = new Float32Array(m), N = new Float32Array(m);
     for (let y = 0; y < H; y++) for (let x = 0, k = y * W; x < W; x++, k++) {
       if (kind[k] !== 1) continue;
@@ -353,7 +353,11 @@ export function selectWall({ rgba, width, height, sam, tap, debug, added, first,
     }
     const R = 12, bC = boxBlur(C, W, H, R), bN = boxBlur(N, W, H, R), area = (2 * R + 1) ** 2;
     for (let k = 0; k < m; k++) if (kind[k] === 1 && bN[k] * area >= 6 && bC[k] > 0.6 * bN[k]) trim[k] = 1;
-    for (let y = 0; y < height; y++) for (let x = 0, i = y * width; x < width; x++, i++) if (trim[(y >> 1) * TW + (x >> 1)] && ev[i] > 0 && !core[i] && Sv[i] <= 0) ev[i] = -HES / 2;
+    for (let y = 0; y < height; y++) for (let x = 0, i = y * width; x < width; x++, i++) if (trim[(y >> 1) * TW + (x >> 1)] && ev[i] > 0 && !core[i] && Sv[i] <= TSURE) ev[i] = -HES / 2;
+  }
+  if (objects) { // things on the wall the model picked out as objects of their own
+    const O = upsample(objects, sam.width, sam.height, width, height);
+    for (let y = 0; y < height; y++) for (let x = 0, i = y * width; x < width; x++, i++) if (O[i] > 0) { ev[i] = -1; trim[(y >> 1) * TW + (x >> 1)] = 1; }
   }
   lap("evidence");
   if (added) {
@@ -488,11 +492,41 @@ async function consensus(seg, sam, tap) {
   for (let i = 0; i < n; i++) sum[i] /= cnt;
   return sum;
 }
+// Small things mounted on the wall in the wall's own color (an outlet cover, a switch plate): the
+// model's answer for the wall dips over them without quite saying no. Each small dip that is
+// ringed by sure wall, and deep enough that the model itself doubts it is wall, is put to the model as its own question; if it comes back as a small object
+// of its own, it is not wall. Returns the objects as one score map (positive = object), or null.
+const THINGS = +(process.env.THINGS ?? 12);
+async function things(seg, sam) {
+  const L = sam.logits, w = sam.width, h = sam.height, n = w * h, seen = new Uint8Array(n), dips = [];
+  for (let i0 = 0; i0 < n; i0++) {
+    if (seen[i0] || L[i0] >= 1.5) continue;
+    const st = [i0], cells = []; seen[i0] = 1; let border = false, low = i0;
+    while (st.length) { const i = st.pop(), x = i % w, y = (i / w) | 0; cells.push(i); if (L[i] < L[low]) low = i;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) border = true;
+      for (const q of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) if (q >= 0 && !seen[q] && L[q] < 1.5) { seen[q] = 1; st.push(q); } }
+    if (!border && L[low] < 0 && cells.length >= 2 && cells.length <= 0.004 * n) dips.push({ cells, low });
+  }
+  if (!THINGS || !dips.length) return null;
+  dips.sort((a, b) => b.cells.length - a.cells.length);
+  let out = null;
+  for (const d of dips.slice(0, THINGS)) {
+    const ms = await seg.select([{ x: ((d.low % w) + 0.5) / w, y: (((d.low / w) | 0) + 0.5) / h }]); let best = null, ba = 1e9;
+    for (const m of ms) { let a = 0, hit = 0; for (let i = 0; i < n; i++) if (m.logits[i] > 0) a++; for (const i of d.cells) if (m.logits[i] > 0) hit++;
+      if (m.score > 0.85 && a <= 0.01 * n && a < ba && hit >= 0.5 * d.cells.length) { best = m; ba = a; } }
+    if (!best) continue;
+    out ??= new Float32Array(n).fill(-9);
+    for (let i = 0; i < n; i++) if (best.logits[i] > out[i]) out[i] = best.logits[i];
+  }
+  return out;
+}
 const PREP = new WeakMap(); // per photo, so a second tap does not pay for it again
 export async function tapSelect({ seg, rgba, width, height, taps, debug = {}, onPreview }) {
   const sam0 = (await seg.select([taps[0]]))[0];
   if (onPreview) onPreview(previewWall({ rgba, width, height, sam: sam0 }));
   const sam = { ...sam0, logits: await consensus(seg, sam0, taps[0]) }, logits = Float32Array.from(sam.logits); let added = null;
+  const objects = await things(seg, sam);
+  if (debug) debug.objects = objects;
   for (const t of taps.slice(1)) {
     const m = (await seg.select([{ x: t.x, y: t.y }]))[0].logits;
     if (t.add === false) { for (let i = 0; i < logits.length; i++) if (m[i] > 0) logits[i] = Math.min(logits[i], -m[i] - 2); }
@@ -500,5 +534,5 @@ export async function tapSelect({ seg, rgba, width, height, taps, debug = {}, on
   }
   const merged = { ...sam, logits };
   if (!PREP.has(rgba)) PREP.set(rgba, prepare(rgba, width, height));
-  return { coverage: selectWall({ rgba, width, height, sam: merged, tap: taps[0], debug, added, prep: PREP.get(rgba), first: taps.length > 1 ? sam.logits : null, addTaps: taps.slice(1).filter((t) => t.add !== false) }), sam: merged };
+  return { coverage: selectWall({ rgba, width, height, sam: merged, tap: taps[0], debug, added, objects, prep: PREP.get(rgba), first: taps.length > 1 ? sam.logits : null, addTaps: taps.slice(1).filter((t) => t.add !== false) }), sam: merged };
 }
