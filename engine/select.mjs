@@ -10,13 +10,14 @@
 // (Depth was tried as a third source, to split wall from ceiling. The model already does that, and
 // the extra 100 MB model and half second were not earning their keep, so it was removed.)
 import { toLinear } from "./color.mjs";
+const ENV = globalThis.process?.env ?? {}; // tuning knobs for the lab scripts; absent in a browser or app
 
 const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
-const HES = +(process.env.HES ?? 0.35), LEAN = +(process.env.LEAN ?? -1), TEDGE = +(process.env.TEDGE ?? 0.12), TSURE = +(process.env.TSURE ?? 1);
-const POCKET = +(process.env.POCKET ?? 0.006);
-const LAMBDA = +(process.env.LAMBDA ?? 0.12), EDGE = +(process.env.EDGE ?? 0.06), ITER = +(process.env.ITER ?? 80), ITER2 = +(process.env.ITER2 ?? 40), WEAK = +(process.env.WEAK ?? 0.2);
-const AMB0 = +(process.env.AMB0 ?? 0.35), BAND = +(process.env.BAND ?? 8), COARSE = +(process.env.COARSE ?? 200), LEVELS = +(process.env.LEVELS ?? 3), ITERC = +(process.env.ITERC ?? 80);
-const UNSURE = +(process.env.UNSURE ?? -2); // model score below which a pixel is "not this wall"
+const HES = +(ENV.HES ?? 0.35), LEAN = +(ENV.LEAN ?? -1), TEDGE = +(ENV.TEDGE ?? 0.12), TSURE = +(ENV.TSURE ?? 1);
+const POCKET = +(ENV.POCKET ?? 0.006);
+const LAMBDA = +(ENV.LAMBDA ?? 0.12), EDGE = +(ENV.EDGE ?? 0.06), ITER = +(ENV.ITER ?? 80), ITER2 = +(ENV.ITER2 ?? 40), WEAK = +(ENV.WEAK ?? 0.2);
+const AMB0 = +(ENV.AMB0 ?? 0.35), BAND = +(ENV.BAND ?? 8), COARSE = +(ENV.COARSE ?? 200), LEVELS = +(ENV.LEVELS ?? 3), ITERC = +(ENV.ITERC ?? 80);
+const UNSURE = +(ENV.UNSURE ?? -2); // model score below which a pixel is "not this wall"
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -474,7 +475,7 @@ export function selectWall({ rgba, width, height, sam, tap, debug, added, first,
 // One tap gives one opinion, and the model's outline shifts a little with where the tap lands (a
 // baseboard in the wall's own color is in from one spot and out from another). So the same wall is
 // asked about from a few more spots, spread across it, and the answers are averaged.
-const ASK = +(process.env.ASK ?? 4);
+const ASK = +(ENV.ASK ?? 4);
 async function consensus(seg, sam, tap) {
   const L = sam.logits, w = sam.width, h = sam.height, n = w * h, cand = [];
   for (let y = 1; y < h; y += 3) for (let x = 1; x < w; x += 3) if (L[y * w + x] > 3) cand.push(y * w + x);
@@ -496,7 +497,7 @@ async function consensus(seg, sam, tap) {
 // model's answer for the wall dips over them without quite saying no. Each small dip that is
 // ringed by sure wall, and deep enough that the model itself doubts it is wall, is put to the model as its own question; if it comes back as a small object
 // of its own, it is not wall. Returns the objects as one score map (positive = object), or null.
-const THINGS = +(process.env.THINGS ?? 12);
+const THINGS = +(ENV.THINGS ?? 12);
 async function things(seg, sam) {
   const L = sam.logits, w = sam.width, h = sam.height, n = w * h, seen = new Uint8Array(n), dips = [];
   for (let i0 = 0; i0 < n; i0++) {
