@@ -10,6 +10,7 @@
 // (Depth was tried as a third source, to split wall from ceiling. The model already does that, and
 // the extra 100 MB model and half second were not earning their keep, so it was removed.)
 import { toLinear } from "./color.mjs";
+import { resample } from "./walls.mjs";
 const ENV = globalThis.process?.env ?? {}; // tuning knobs for the lab scripts; absent in a browser or app
 
 const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
@@ -522,11 +523,18 @@ async function things(seg, sam) {
   return out;
 }
 const PREP = new WeakMap(); // per photo, so a second tap does not pay for it again
-export async function tapSelect({ seg, rgba, width, height, taps, debug = {}, onPreview }) {
+// room: optional analyseRoom() result (engine/walls.mjs). Its exclusions (windows, frames, furniture)
+// are never painted, whatever the tap model thinks.
+export async function tapSelect({ seg, rgba, width, height, taps, debug = {}, onPreview, room }) {
   const sam0 = (await seg.select([taps[0]]))[0];
   if (onPreview) onPreview(previewWall({ rgba, width, height, sam: sam0 }));
   const sam = { ...sam0, logits: await consensus(seg, sam0, taps[0]) }, logits = Float32Array.from(sam.logits); let added = null;
-  const objects = await things(seg, sam);
+  let objects = await things(seg, sam);
+  if (room?.exclude) {
+    const ex = resample(room.exclude, room.width, room.height, sam.width, sam.height);
+    objects ??= new Float32Array(ex.length).fill(-9);
+    for (let i = 0; i < ex.length; i++) if (ex[i] > 0) { objects[i] = Math.max(objects[i], ex[i]); logits[i] = Math.min(logits[i], -ex[i]); }
+  }
   if (debug) debug.objects = objects;
   for (const t of taps.slice(1)) {
     const m = (await seg.select([{ x: t.x, y: t.y }]))[0].logits;

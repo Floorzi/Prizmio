@@ -15,6 +15,8 @@ import * as ort from "onnxruntime-node";
 import { createSegmenter } from "../engine/segment.mjs";
 import { tapSelect } from "../engine/select.mjs";
 import { estimateBase } from "../engine/recolor.mjs";
+import { createEsam3, SIZE as S3, wordsFromBuffer } from "../engine/esam3.mjs";
+import { analyseRoom } from "../engine/walls.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = +(process.env.PORT || 3005), MODEL = process.env.MODEL || "small", MAX = 1600;
@@ -52,10 +54,21 @@ function colors() {
 
 // ---- the model ----
 const seg = await createSegmenter(ort, await ort.InferenceSession.create(path.join(DIR, "vision_encoder.onnx")), await ort.InferenceSession.create(path.join(DIR, "prompt_encoder_mask_decoder.onnx")));
-const photos = new Map(); // id -> { rgba, width, height, small }
+// EfficientSAM3, the phone-sized SAM 3: recognises the walls and what must never be painted
+const E3 = path.join(root, "models", "esam3", "efficientsam3_ev_m_");
+const s3 = await createEsam3(ort, { encoder: await ort.InferenceSession.create(E3 + "image_encoder.onnx"), decoder: await ort.InferenceSession.create(E3 + "decoder.onnx"), words: wordsFromBuffer(ort, fs.readFileSync(path.join(root, "models", "esam3", "words.bin"))) });
+const photos = new Map(); // id -> { rgba, width, height, small, sq3, room }
 let studied = null; // the photo the model currently holds
-let queue = Promise.resolve();
-const serial = (fn) => { const p = queue.then(fn); queue = p.catch(() => {}); return p; }; // the model does one thing at a time
+// The models do one thing at a time. Taps go ahead of the background room check, which is split
+// into one job per look-up, so a tap never waits more than one look-up (about 3 s on this laptop).
+const urgent = [], later = []; let busy = false;
+function job(fn, now = true) { return new Promise((ok, fail) => { (now ? urgent : later).push({ fn, ok, fail }); pump(); }); }
+async function pump() {
+  if (busy) return; const j = urgent.shift() || later.shift(); if (!j) return;
+  busy = true; try { j.ok(await j.fn()); } catch (e) { j.fail(e); } busy = false; pump();
+}
+const serial = (fn) => job(fn, true);
+let s3photo = null; // the photo SAM 3 currently holds
 async function study(p) { if (studied !== p.id) { await seg.setImage(p.small); studied = p.id; } }
 
 const body = (req, limit) => new Promise((ok, fail) => {
@@ -68,35 +81,50 @@ const json = (res, code, obj) => { res.writeHead(code, { "content-type": "applic
 async function addPhoto(buf) {
   const { data, info } = await sharp(buf).rotate().resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true }).removeAlpha().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const small = await sharp(data, { raw: info }).resize(1024, 1024, { fit: "fill" }).raw().toBuffer();
-  const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, small };
+  const sq3 = await sharp(data, { raw: info }).removeAlpha().resize(S3, S3, { fit: "fill" }).raw().toBuffer();
+  const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, small, sq3, room: null };
   photos.set(p.id, p); fs.writeFileSync(path.join(LOG, p.id + ".jpg"), buf);
   while (photos.size > 6) photos.delete(photos.keys().next().value);
   const t = Date.now(); await serial(() => study(p));
+  // recognising the room runs right after, in the background; taps wait for it only for the final edges
+  const t1 = Date.now();
+  const find = (name, opts) => job(async () => { if (s3photo !== p.id) { await s3.setImage(p.sq3); s3photo = p.id; } return s3.find(name, opts); }, false);
+  p.room = analyseRoom({ find }).then((room) => { console.log(`room understood in ${Date.now() - t1} ms: ${room.walls.length} wall(s)`); return room; }).catch((e) => { console.error(e); return null; });
   return { id: p.id, width: p.width, height: p.height, ms: Date.now() - t };
 }
 
 // A tap answers twice: a first look the moment the model replies, then the finished outline.
-// Each answer is [4-byte header length][JSON header][one byte per pixel of coverage], gzipped and
-// flushed so the first one reaches the phone before the second is ready.
+// Each answer is [4-byte header length][JSON header][one byte per pixel of coverage].
 async function tap(req, res) {
   const { id, taps } = JSON.parse(await body(req, 1e5));
   const p = photos.get(id);
   if (!p) return json(res, 410, { error: "photo expired" });
   const clean = (taps || []).slice(0, 24).map((t) => ({ x: Math.min(1, Math.max(0, +t.x)), y: Math.min(1, Math.max(0, +t.y)), add: t.add !== false }));
   if (!clean.length) return json(res, 400, { error: "no taps" });
-  res.writeHead(200, { "content-type": "application/octet-stream", "content-encoding": "gzip", "cache-control": "no-store" });
-  const gz = zlib.createGzip({ level: 1 }); gz.pipe(res);
+  // sent as is: compression held the first look back until the second was ready; on home Wi-Fi a
+  // mask (one byte a pixel) takes a fraction of a second anyway
+  res.writeHead(200, { "content-type": "application/octet-stream", "cache-control": "no-store" });
+  const gz = res;
   const send = (head, mask) => {
     const h = Buffer.from(JSON.stringify(head)), len = Buffer.alloc(4); len.writeUInt32BE(h.length);
-    gz.write(Buffer.concat([len, h, Buffer.from(mask.buffer, mask.byteOffset, mask.length)])); gz.flush();
+    gz.write(Buffer.concat([len, h, Buffer.from(mask.buffer, mask.byteOffset, mask.length)]));
   };
   fs.appendFileSync(path.join(LOG, id + ".jsonl"), JSON.stringify({ at: new Date().toISOString(), taps: clean }) + "\n");
   const t0 = Date.now();
+  // first look straight from the tap model, then the finished outline once the room is understood
   await serial(async () => {
     if (res.destroyed) return; // the phone moved on (a newer tap)
     await study(p);
-    const { coverage } = await tapSelect({ seg, rgba: p.rgba, width: p.width, height: p.height, taps: clean,
-      onPreview: (cov) => { if (!res.destroyed) send({ stage: "preview", base: estimateBase(p.rgba, cov), ms: Date.now() - t0 }, cov); } });
+    const pv = await seg.select([clean[0]]);
+    const { previewWall } = await import("../engine/select.mjs");
+    const cov = previewWall({ rgba: p.rgba, width: p.width, height: p.height, sam: pv[0] });
+    if (!res.destroyed) send({ stage: "preview", base: estimateBase(p.rgba, cov), ms: Date.now() - t0 }, cov);
+  });
+  const room = await p.room;
+  await serial(async () => {
+    if (res.destroyed) return;
+    await study(p);
+    const { coverage } = await tapSelect({ seg, rgba: p.rgba, width: p.width, height: p.height, taps: clean, room });
     if (!res.destroyed) send({ stage: "final", base: estimateBase(p.rgba, coverage), ms: Date.now() - t0 }, coverage);
   });
   gz.end();
