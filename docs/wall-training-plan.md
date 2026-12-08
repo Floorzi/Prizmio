@@ -209,17 +209,22 @@ that.
 ## Not in git: set up on the new computer
 
 - **`models/`** (about 800 MB, ignored) must be downloaded there:
-  - `models/esam3`: EfficientSAM3 EV-M ONNX, base model
-    `Simon7108528/EfficientSAM3` on Hugging Face (details in the README that ships
-    with it). Training needs the PyTorch checkpoint from the same source, then a
-    re-export to the same three ONNX files.
-  - `models/sam3`: the full SAM 3 (Meta SAM License). **The owner already has it**
-    (the `sam3_vit_h.zip` bundle, about 3.4 GB); no access request is needed. Copy
-    the zip to `models/dl-sam3/` on the new computer and run
-    `bash scripts/sam3/extract-sam3.sh`, which checks it against
-    `scripts/sam3/MANIFEST.json` and unpacks it into `models/sam3`. This laptop
-    keeps only its config and word list (the weights were removed for disk
-    space). Used for drafting outlines only.
+  - `models/esam3`: EfficientSAM3 EV-M ONNX, the model the app runs. Public
+    download, no account: https://huggingface.co/xuckless/pixl-efficientsam3-onnx
+    (the three `efficientsam3_ev_m_*.onnx` files, LICENSE files and README; check
+    the SHA-256 values listed in the README). Training needs the PyTorch checkpoint
+    from the original project (https://github.com/SimonZeng7108/efficientsam3,
+    base model `Simon7108528/EfficientSAM3` on Hugging Face), then a re-export to
+    the same three ONNX files. `models/esam3/words.bin` is built by the engine.
+  - `models/sam3`: the full SAM 3 (Meta SAM License), used only for drafting
+    outlines. Neither the training PC nor this laptop has the weights now, but it
+    is a public download with no account or access request: download
+    `sam3_vit_h.zip` (about 3.4 GB), `MANIFEST.json` and `LICENSE` from
+    https://huggingface.co/vietanhdev/segment-anything-3-onnx-models into
+    `models/dl-sam3/`, then run `bash scripts/sam3/extract-sam3.sh`, which checks
+    the zip against `scripts/sam3/MANIFEST.json` (the copy used before) and
+    unpacks it into `models/sam3`. Download into an empty folder and do not run
+    anything from it.
   - `models/sam2.1-hiera-small`, `models/clip`, `models/depth-anything-v2-small`.
 - **`tmp/`** is scratch and ignored.
 - **Training datasets** are downloaded on the partner's PC, not committed. The
@@ -228,7 +233,6 @@ that.
 ## What the owner is asked to do (nothing else)
 
 - Create the ADE20K account (and ScanNet's access request, only if it is used).
-- Put the SAM 3 zip they already have on the partner's PC.
 - Take the phone photos of real rooms and share them.
 
 ## Standing rules for the session that picks this up
