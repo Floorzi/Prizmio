@@ -42,15 +42,14 @@ export default function PaletteView({ c, scheme, explicit }) {
 
       <section className="sec">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">{p.name}</h2><p>{p.text} These are colors for sofas, rugs, cushions and art, with the nearest {c.brand} paint under each.</p></div>
+          <div className="sechead"><h2 className="title">{p.name}</h2></div>
           <div className="two">
             <div>
               <Wall P={c.hex} T={T} L={p.large.map((x) => x.hex)} A={p.acc.map((x) => x.hex)} name={c.name} />
-              <p className="mut small" style={{ marginTop: 10 }}>A diagram of where each color goes, not a photo.</p>
             </div>
             <div>
-              <div className="si" style={{ gridTemplateColumns: "140px minmax(0,1fr)", marginBottom: 28 }}><Wheel hex={c.hex} scheme={scheme} size={140} /><p className="mut">{c.name} sits at the outlined dot. The other dots are the accent hues.</p></div>
-              <span className="lab">Accents</span>
+              <div style={{ marginBottom: 28 }}><Wheel hex={c.hex} scheme={scheme} size={140} /></div>
+              <span className="lab">Furniture and decor accents</span>
               <div className="accrow">
                 {p.acc.map((a) => (
                   <div className="acc" key={a.n}>
@@ -70,7 +69,7 @@ export default function PaletteView({ c, scheme, explicit }) {
       {trim.length > 0 && (
         <section className="sec">
           <div className="wrap">
-            <div className="sechead"><h2 className="title">Trim and ceiling whites</h2><p>Whites from {c.brand}, from clean to warm.{trim.some((w) => w.pick) ? ` ${c.brand} pairs ${c.name} with ${trim.filter((w) => w.pick).map((w) => w.n).join(" and ")}.` : ""}</p></div>
+            <div className="sechead"><h2 className="title">Trim and ceiling whites</h2>{trim.some((w) => w.pick) && <p>{c.brand} pairs it with {trim.filter((w) => w.pick).map((w) => w.n).join(" and ")}.</p>}</div>
             <div className="chips">{trim.map((w) => <Chip key={w.code} c={w} sub={`${w.code} · LRV ${fl(w.lrv)}`} />)}</div>
           </div>
         </section>
@@ -78,7 +77,7 @@ export default function PaletteView({ c, scheme, explicit }) {
       {p.coord.length > 0 && (
         <section className="sec">
           <div className="wrap">
-            <div className="sechead"><h2 className="title">Coordinating colors from {c.brand}</h2><p>The colors {c.brand} itself suggests with {c.name}.</p></div>
+            <div className="sechead"><h2 className="title">Coordinating colors from {c.brand}</h2></div>
             <div className="chips" style={{ maxWidth: 760 }}>{p.coord.map((x) => <Chip key={x.code} c={x} sub={`${x.code} · LRV ${fl(x.lrv)}`} />)}</div>
           </div>
         </section>

@@ -165,7 +165,7 @@ a.chip:hover { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 1px 0 r
 .reader.pin { pointer-events: auto; }
 
 /* ---------- Tool rows on the home page: the row takes the example color on hover ---------- */
-.rows a { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: 16px 40px; align-items: center; padding: clamp(22px, 3.4vw, 46px) var(--pad); margin-inline: calc(var(--pad) * -1); border-top: 1px solid var(--line); text-decoration: none; transition: background .35s var(--ease), color .25s; }
+.rows a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; align-items: center; padding: clamp(22px, 3.4vw, 46px) var(--pad); margin-inline: calc(var(--pad) * -1); border-top: 1px solid var(--line); text-decoration: none; transition: background .35s var(--ease), color .25s; }
 .rows a:last-child { border-bottom: 1px solid var(--line); }
 .rows h3 { font-size: var(--t-title); }
 .rows p { color: var(--mut); max-width: 26em; transition: color .25s; }

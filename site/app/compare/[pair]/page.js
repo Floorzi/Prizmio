@@ -44,12 +44,11 @@ export default async function Page({ params }) {
               <thead><tr><th></th>{d.rows.map((r) => <th key={r.id} style={{ color: "var(--ink)", fontWeight: 700 }}><span className="sw" style={{ display: "inline-block", width: 14, height: 14, background: r.hex, marginRight: 8, verticalAlign: -2 }} />{r.n}</th>)}</tr></thead>
               <tbody>
                 {rows.map(([k, f]) => <tr key={k}><th scope="row">{k}</th>{d.rows.map((r) => <td key={r.id}>{f(r)}</td>)}</tr>)}
-                <tr><th scope="row">Sample</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.sample} target="_blank" rel="sponsored noopener">Order a sample</a></td>)}</tr>
+                <tr><th scope="row">Sample</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.sample} target="_blank" rel="sponsored noopener">Sample</a></td>)}</tr>
                 <tr><th scope="row">Shop</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.shop} target="_blank" rel="sponsored noopener">{r.store}</a></td>)}</tr>
               </tbody>
             </table>
           </div>
-          <p className="mut small" style={{ marginTop: 16 }}>Screens vary. Put real samples of both on the wall before you choose.</p>
         </div>
       </section>
 

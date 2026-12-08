@@ -31,7 +31,7 @@ export default function MatchView({ c, brandKey }) {
         <FitText lines={nameLines(c.name)} maxVh={34} as="div" />
         <div className="pfoot">
           <div>
-            <h1 className="lead" style={{ fontWeight: 600 }}>{b ? `${c.name} in ${b}` : `Colors that match ${c.name}`}</h1>
+            <h1 className="lead" style={{ fontWeight: 600 }}>{b ? `${c.name} in ${b}` : `${c.name} in other brands`}</h1>
             <p className="lead" style={{ marginTop: 10 }}>{far ? `Nothing ${b ? "in " + b : "in another brand"} is a close match. The nearest is ${best.n}${b ? "" : " from " + best.brand}.` : `The closest ${b ? b + " color" : "match"} is ${best.n}${b ? "" : " from " + best.brand}: ${best.label}.`}</p>
           </div>
           <div className="cta" style={{ justifyContent: "flex-end" }}><Link className="btn o" href={hrefOf(c)}>See {c.name}</Link></div>
@@ -45,7 +45,7 @@ export default function MatchView({ c, brandKey }) {
       {groups.map((g) => (
         <section className="sec" key={g.key}>
           <div className="wrap">
-            <div className="sechead"><h2 className="title">{g.brand}</h2><p>{say(g.list[0])} A match is a different paint, not the same formula.</p></div>
+            <div className="sechead"><h2 className="title">{g.brand}</h2><p>{say(g.list[0])}</p></div>
             <div className="two">
               <Split a={me} b={g.list[0]} height="clamp(240px, 30vw, 440px)" />
               <div>

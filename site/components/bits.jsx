@@ -14,7 +14,7 @@ export function Cta({ name, hex, sample, shop, store, sm }) {
   const cls = sm ? " sm" : "";
   return (
     <div className="cta">
-      <a className={"btn" + cls} href={sample} target="_blank" rel="sponsored noopener" aria-label={`Order a sample of ${name}`}><i style={{ background: hex }} />Order a sample</a>
+      <a className={"btn" + cls} href={sample} target="_blank" rel="sponsored noopener" aria-label={`Order a sample of ${name}`}><i style={{ background: hex }} />Sample</a>
       <a className={"btn o" + cls} href={shop} target="_blank" rel="sponsored noopener" aria-label={`Shop ${name} at ${store}`}>Shop at {store}</a>
     </div>
   );
@@ -45,9 +45,7 @@ export function Footer() {
           {col("Tools", [["/compare", "Compare colors"], ["/match", "Match across brands"], ["/palette", "Build a palette"], ["/pick", "Pick a color from a photo"]])}
           {col("Colors", [["/white-paint-colors", "White"], ["/greige-paint-colors", "Greige"], ["/sage-green-paint-colors", "Sage green"], ["/navy-blue-paint-colors", "Navy blue"], ["/colors", "Every color list"]])}
         </div>
-        <p>Chips show each brand's published color, flat. Walls are drawn with room light. Screens vary, so order a real sample before you buy paint.</p>
-        <p>A match in another brand is the closest color by our calculation. It is a different paint, not the same formula. LRV, hex and color strips are published by the brands unless marked otherwise.</p>
-        <p>Some links earn Prizmio a commission. Color names belong to their brands.</p>
+        <p>Screens vary, so order a sample before you buy. A match is the closest color by our calculation, not the same formula. Some links earn a commission. Color names belong to their brands.</p>
       </div>
     </footer>
   );

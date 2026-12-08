@@ -35,9 +35,8 @@ export default function Calculator() {
         <button type="button" className="tg" style={{ marginTop: 14 }} onClick={() => setRooms((rs) => [...rs, { ...rs[rs.length - 1] }])}>Add a room</button>
       </div>
       <div className="tot" aria-live="polite">
-        <span className="lab">You need about</span>
         <div className="bignum disp">{g} gal</div>
-        <p className="mut">{q ? `Plus ${q} ${q === 1 ? "quart" : "quarts"} of trim paint. ` : ""}Based on 350 sq ft per gallon. Doors and windows are left out.</p>
+        <p className="mut">{q ? `Plus ${q} ${q === 1 ? "quart" : "quarts"} for trim. ` : ""}At 350 sq ft per gallon.</p>
       </div>
     </div>
   );

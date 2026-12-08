@@ -9,12 +9,11 @@ export default function Page() {
     <>
       <div className="wrap tool">
         <h1 className="title" style={{ fontSize: "clamp(48px, 9vw, 150px)" }}>Match a color</h1>
-        <p className="lead mut">Pick any color. You get the closest colors in every other brand, and how close each one really is.</p>
         <Builder mode="match" focus />
       </div>
       <section className="sec">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">Start with a popular color</h2></div>
+          <div className="sechead"><h2 className="title">Popular</h2></div>
           <div className="chips">{popular().map((c) => <Chip key={c.id} c={c} href={`/match/${c.id}`} />)}</div>
         </div>
       </section>

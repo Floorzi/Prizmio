@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { loadIndex, searchIndex } from "../lib/index-client.js";
 
 // One search box used everywhere. With onPick it hands the color back; without, it opens the Color Profile.
-export default function Search({ placeholder = "Search a color name or number", onPick, autoFocus, up, exclude }) {
+export default function Search({ placeholder = "Search colors", onPick, autoFocus, up, exclude }) {
   const router = useRouter();
   const [q, setQ] = useState(""), [list, setList] = useState(null), [open, setOpen] = useState(false), [cur, setCur] = useState(0);
   const box = useRef(null);

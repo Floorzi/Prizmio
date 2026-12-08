@@ -19,7 +19,7 @@ export default function ProfileCompare({ c, strip, compare }) {
       <div className="two">
         {strip.length > 1 && (
           <div>
-            <span className="lab">The store strip: one hue, light to dark</span>
+            <span className="lab">Color strip</span>
             <div className="strip">
               {strip.map((s) => (
                 <button key={s.code} type="button" disabled={s.code === c.code} aria-pressed={s.code === o.code} onClick={() => pick(s)} style={{ background: s.hex, color: ink(s.hex) }}>
@@ -30,7 +30,7 @@ export default function ProfileCompare({ c, strip, compare }) {
           </div>
         )}
         <div>
-          <span className="lab">Often compared with {c.n}</span>
+          <span className="lab">Often compared</span>
           {compare.map((p) => (
             <button key={p.code} type="button" className="rv" aria-pressed={p.code === o.code} onClick={() => pick(p)}>
               <span className="pr"><span style={{ background: c.hex }} /><span style={{ background: p.hex }} /></span>
@@ -39,8 +39,7 @@ export default function ProfileCompare({ c, strip, compare }) {
             </button>
           ))}
           <div style={{ marginTop: 22 }}>
-            <span className="lab">Or compare with any color, any brand</span>
-            <Search placeholder="Type a color name" onPick={pick} exclude={[c.id]} />
+            <Search placeholder="Any color" onPick={pick} exclude={[c.id]} />
           </div>
         </div>
       </div>

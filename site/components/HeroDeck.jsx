@@ -29,7 +29,7 @@ export default function HeroDeck({ colors, total }) {
       <div className="corner tl"><b>{c.brand}</b>{c.n} · {c.code}</div>
       <div className="corner tr"><b>LRV {fl(c.lrv)}</b>{c.hex.toUpperCase()}</div>
       <div className="herohead">
-        <FitText lines={[`${total.toLocaleString("en-US")} paint colors`]} narrow={[total.toLocaleString("en-US"), "paint colors"]} maxVh={34} />
+        <FitText lines={["Every paint color"]} narrow={["Every paint", "color"]} maxVh={34} />
       </div>
       <div className="stage" ref={stage}>
         <div className="deck">
@@ -42,8 +42,8 @@ export default function HeroDeck({ colors, total }) {
         </div>
       </div>
       <div className="herofoot">
-        <p>Every color from Sherwin-Williams, Benjamin Moore, Behr and Farrow &amp; Ball. Look one up, compare two, or find its closest match in another brand.</p>
-        <div className="glass"><Search up placeholder="Search a color name or number" /></div>
+        <p>Sherwin-Williams, Benjamin Moore, Behr and Farrow &amp; Ball.</p>
+        <div className="glass"><Search up placeholder="Search colors" /></div>
         <Link className="open tlink" href={`/${c.brandKey}/${c.slug}`}>Open {c.n}</Link>
       </div>
     </section>

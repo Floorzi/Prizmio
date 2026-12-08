@@ -11,7 +11,6 @@ export default function Page() {
     <>
       <div className="wrap tool">
         <h1 className="title" style={{ fontSize: "clamp(48px, 9vw, 150px)" }}>Compare colors</h1>
-        <p className="lead mut">Pick two to four colors from any brand. You get them side by side, the numbers, and the difference in one sentence.</p>
         <Builder mode="compare" />
       </div>
       <section className="sec">
@@ -22,7 +21,6 @@ export default function Page() {
               <Link key={pairSlug(p)} href={`/compare/${pairSlug(p)}`} className="brandrow">
                 <h3 className="title" style={{ fontSize: "clamp(22px, 2.6vw, 38px)" }}>{p[0].name} vs {p[1].name}</h3>
                 <div className="bar" style={{ background: `linear-gradient(90deg, ${p[0].hex} 50%, ${p[1].hex} 50%)` }} />
-                <span className="mut small">LRV {p[0].lrv} and {p[1].lrv}</span>
               </Link>
             ))}
           </div>

@@ -69,8 +69,7 @@ export default function ColorMap({ c }) {
   return (
     <div className="mapw">
       <div>
-        <p className="mut">Each dot is one paint. Grays sit in the center and stronger colors further out.</p>
-        <div style={{ marginTop: 18 }}><div className="seg">{[["all", "All colors"], ["close", "Close up"]].map(([k, t]) => <button key={k} type="button" aria-pressed={zoom === k} onClick={() => setZoom(k)}>{t}</button>)}</div></div>
+        <div><div className="seg">{[["all", "All colors"], ["close", "Close up"]].map(([k, t]) => <button key={k} type="button" aria-pressed={zoom === k} onClick={() => setZoom(k)}>{t}</button>)}</div></div>
         <div className="mtip" aria-live="polite">
           <i className="sw" style={{ background: tip.hex }} />
           <span><b>{tip.n}</b><small>{tip.code} · LRV {fl(tip.lrv)}</small></span>

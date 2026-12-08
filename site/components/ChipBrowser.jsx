@@ -27,7 +27,6 @@ export default function ChipBrowser({ initial, items, brandKey, total }) {
         {!brandKey && seg([["all", "All brands"], ...BRANDS.map((b) => [b.key, b.name])], brand, setBrand, "Brand")}
         {fams && seg([["all", "All"], ...fams.map((f) => [f, f])], fam, setFam, "Color family")}
         {seg([["light", "Light to dark"], ["dark", "Dark to light"], ["hue", "By hue"]], sort, setSort, "Order")}
-        <span className="mut small" aria-live="polite">{count.toLocaleString("en-US")} colors</span>
       </div>
       <div className="chips dense">
         {shown.slice(0, n).map((c) => (

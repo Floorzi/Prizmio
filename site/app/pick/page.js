@@ -6,8 +6,7 @@ export default function Page() {
   return (
     <>
       <div className="wrap phead">
-        <h1 className="title" style={{ fontSize: "clamp(44px, 8vw, 132px)" }}>A paint color from a photo</h1>
-        <p className="lead">Tap any spot in a photo and get the paint colors closest to it, from all four brands.</p>
+        <h1 className="title" style={{ fontSize: "clamp(44px, 8vw, 132px)" }}>From a photo</h1>
       </div>
       <section className="sec" style={{ paddingTop: 0 }}><div className="wrap"><PhotoPicker /></div></section>
     </>

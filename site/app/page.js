@@ -27,10 +27,10 @@ export default function Home() {
   const fams = familyLists().filter((f) => f.colors.length >= 40);
   const mid = (f) => f.colors.slice().sort((a, b) => b.ok.C - a.ok.C)[Math.floor(f.colors.length * 0.3)].hex;
   const rows = [
-    { href: `/compare/${pairSlug([ag, rg])}`, h: "Compare", p: "Any two to four colors side by side, with the difference in plain words.", ex: [ag.hex, rg.hex], hover: ag.hex },
-    { href: `/match/${naval.id}`, h: "Match", p: "The closest color in every other brand, and how close it really is.", ex: [naval.hex, ...navalMatch.map((m) => m.hex)], hover: naval.hex },
-    { href: `/palette/${fog.id}`, h: "Palette", p: "What goes with a color: trim whites, and accents for furniture and decor.", ex: [fog.hex, ...pal.acc.map((a) => a.hex)], hover: fog.hex },
-    { href: "/pick", h: "From a photo", p: "Tap anything in a photo and get the paint colors closest to it.", ex: ["#b9a38c", "#6f7f6a", "#2f3d4c"], hover: "#6f7f6a" },
+    { href: `/compare/${pairSlug([ag, rg])}`, h: "Compare", ex: [ag.hex, rg.hex], hover: ag.hex },
+    { href: `/match/${naval.id}`, h: "Match", ex: [naval.hex, ...navalMatch.map((m) => m.hex)], hover: naval.hex },
+    { href: `/palette/${fog.id}`, h: "Palette", ex: [fog.hex, ...pal.acc.map((a) => a.hex)], hover: fog.hex },
+    { href: "/pick", h: "From a photo", ex: ["#b9a38c", "#6f7f6a", "#2f3d4c"], hover: "#6f7f6a" },
   ];
   return (
     <>
@@ -38,14 +38,14 @@ export default function Home() {
 
       <section className="sec">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">All {total.toLocaleString("en-US")}, in one view</h2><p>Hue runs left to right. Light to dark runs top to bottom. Point at any square to read it.</p></div>
+          <div className="sechead"><h2 className="title">All of them</h2></div>
         </div>
         <ColorWall total={total} />
       </section>
 
       <section className="sec">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">{ag.name} vs {rg.name}</h2><p>Drag the divider. Every comparison comes with the numbers and a one-sentence answer.</p></div>
+          <div className="sechead"><h2 className="title">{ag.name} vs {rg.name}</h2></div>
           <Split a={cmp.rows[0]} b={cmp.rows[1]} />
           <div className="vd">
             <p className="verdict">{cmp.others[0].verdict}</p>
@@ -60,7 +60,6 @@ export default function Home() {
             {rows.map((r) => (
               <Link key={r.h} href={r.href} style={paint(r.hover)}>
                 <h3 className="title">{r.h}</h3>
-                <p>{r.p}</p>
                 <div className="ex">{r.ex.map((h, i) => <i key={i} style={{ background: h }} />)}</div>
               </Link>
             ))}
@@ -70,7 +69,7 @@ export default function Home() {
 
       <section className="sec">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">Most searched</h2><p>The colors people look up by name more than any others.</p></div>
+          <div className="sechead"><h2 className="title">Most searched</h2></div>
           <div className="rail">{popular().map((c) => <Chip key={c.id} c={c} />)}</div>
         </div>
       </section>
@@ -90,7 +89,6 @@ export default function Home() {
               <Link key={b.key} href={`/${b.key}`} className="brandrow">
                 <h3 className="title">{b.name}</h3>
                 <div className="bar" style={{ background: spectrum(b.key) }} />
-                <span className="mut">{brandColors(b.key).length.toLocaleString("en-US")} colors</span>
               </Link>
             ))}
           </div>

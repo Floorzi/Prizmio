@@ -69,7 +69,7 @@ export default function ColorWall({ brandKey, total }) {
           <div className={"reader" + (pin ? " pin" : "")} style={{ left: Math.max(90, Math.min(W - 90, hit.x)), top: hit.y < 190 ? hit.y + hit.cell * 2.2 + 200 : hit.y }}>
             <a className="chip" href={hit.c.href} onClick={(e) => { e.preventDefault(); router.push(hit.c.href); }}>
               <div className="face" style={{ "--c": hit.c.hex }} />
-              <div className="lbl"><b>{hit.c.n}</b><span>{hit.c.brand} · {hit.c.code}</span><span>{hit.c.lrv == null ? "" : "LRV " + hit.c.lrv + " · "}{pin ? "Tap to open" : "Click to open"}</span></div>
+              <div className="lbl"><b>{hit.c.n}</b><span>{hit.c.brand} · {hit.c.code}</span><span>{hit.c.lrv == null ? "" : "LRV " + hit.c.lrv}</span></div>
             </a>
           </div>
         </>

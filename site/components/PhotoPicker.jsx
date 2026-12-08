@@ -63,7 +63,7 @@ export default function PhotoPicker() {
             <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
               <p className="lead">Drop a photo here</p>
               <button type="button" className="btn" onClick={() => file.current.click()}>Choose a photo</button>
-              <p className="mut small">Your photo stays on this device. Nothing is uploaded.</p>
+              <p className="mut small">Stays on this device.</p>
             </div>
           </div>
         )}
@@ -78,14 +78,13 @@ export default function PhotoPicker() {
             {white && <button type="button" className="btn sm o" onClick={() => setWhite(null)}>Undo correction</button>}
           </div>
         )}
-        {has && <p className="mut small" style={{ marginTop: 10, maxWidth: "46em" }}>Room light tints a photo. If something in the shot is truly white (a sheet of paper, white trim), choose Correct the light and tap it. A photo is still only a starting point: check a real sample.</p>}
       </div>
       <div aria-live="polite">
-        {!hex && <p className="lead mut">{has ? "Tap or drag anywhere on the photo." : "Pick a photo of a room, a fabric, a tile or anything else. Tap a spot and you get the paint colors closest to it."}</p>}
+        {!hex && <p className="lead mut">{has ? "Tap a spot." : ""}</p>}
         {hex && (
           <>
             <div style={{ background: hex, color: ink(hex), borderRadius: 3, padding: 18, minHeight: 150, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-              <span className="small" style={{ fontWeight: 600, opacity: 0.8 }}>{white ? "Color in the photo, light corrected" : "Color in the photo"}</span>
+              <span className="small" style={{ fontWeight: 600, opacity: 0.8 }}>{white ? "Light corrected" : "In the photo"}</span>
               <b className="disp" style={{ fontSize: 44 }}>{hex.toUpperCase()}</b>
             </div>
             <div className="segscroll" style={{ margin: "18px 0 6px" }}><div className="seg">{[["all", "Any brand"], ...BRANDS.map((b) => [b.key, b.name])].map(([k, t]) => <button key={k} type="button" aria-pressed={brand === k} onClick={() => setBrand(k)}>{t}</button>)}</div></div>
