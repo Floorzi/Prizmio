@@ -63,12 +63,13 @@ export default function Pairings({ c, whites }) {
         <>
           <div className="prs-accents" role="group" aria-label="Accent colors">
             {options.map((o) => (
-              <button key={o.k} type="button" aria-label={o.name} aria-pressed={scheme === o.k} onClick={() => setScheme(o.k)}>
-                {o.acc.map((h, i) => <i key={i} style={{ background: h }} />)}
+              <button key={o.k} type="button" aria-pressed={scheme === o.k} onClick={() => setScheme(o.k)}>
+                <span>{o.acc.map((h, i) => <i key={i} style={{ background: h }} />)}</span>
+                <b>{o.name}</b>
               </button>
             ))}
           </div>
-          <p className="prs-why"><b>{SCHEMES[scheme].name}.</b> {s.text}</p>
+          <div className="prs-why"><Wheel hex={c.hex} scheme={scheme} size={72} /><p>{s.text}</p></div>
         </>
       )}
     </div>

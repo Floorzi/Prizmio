@@ -63,29 +63,34 @@ export default function HeroDeck({ colors }) {
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
   // Press and hold a chip: a larger preview with its numbers, for as long as it is held. Slide
-  // the finger across the fan and the preview moves to whichever chip is under it. A tap still
-  // paints the wall; a hold changes nothing.
+  // the finger across the fan and the preview moves to whichever chip is under it. Letting go
+  // after a drag brings the last chip to the front; a hold that never moved changes nothing.
   const famAt = (x, y) => document.elementsFromPoint(x, y).find((el) => el.classList?.contains("fan"))?.dataset.fam;
   const fanDown = (x) => (e) => {
     if (e.button || e.target.closest(".save")) return;
-    const p = (press.current = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, held: false, el: e.currentTarget });
-    p.timer = setTimeout(() => {
-      if (press.current !== p) return;
-      p.held = true;
+    const p = (press.current = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, held: false, el: e.currentTarget, fam: x.fam, start: x.fam });
+    p.lift = () => {
+      if (press.current !== p || p.held) return;
+      clearTimeout(p.timer); p.held = true;
       try { p.el.setPointerCapture(p.pid); } catch {}
       try { navigator.vibrate?.(8); } catch {}
       setPeek({ fam: x.fam, x: p.x0, y: p.y0 });
-    }, e.pointerType === "mouse" ? 380 : 260);
+    };
+    p.timer = setTimeout(p.lift, e.pointerType === "mouse" ? 380 : 260);
   };
   const fanMove = (e) => {
     const p = press.current; if (!p || e.pointerId !== p.pid) return;
-    if (!p.held) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 8) { clearTimeout(p.timer); press.current = null; } return; }
+    // a drag need not wait out the hold: it starts the preview at once
+    if (!p.held) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 8) return; p.lift(); }
     const f = famAt(e.clientX, e.clientY);
-    setPeek((k) => ({ fam: f || k.fam, x: e.clientX, y: e.clientY }));
+    if (f) { if (f !== p.fam) p.dragged = true; p.fam = f; }
+    setPeek({ fam: p.fam, x: e.clientX, y: e.clientY });
   };
   const fanUp = (e) => {
     const p = press.current; if (!p || (e && e.pointerId !== p.pid)) return;
     clearTimeout(p.timer); press.current = null;
+    // let go after dragging across the fan: the last chip under the finger comes to the front
+    if (p.held && p.dragged && e?.type === "pointerup") setFam(p.fam);
     if (p.held) { setPeek(null); skipClick.current = true; setTimeout(() => { skipClick.current = false; }, 350); }
   };
   const skipClick = useRef(false);
