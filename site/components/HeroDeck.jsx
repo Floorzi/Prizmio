@@ -16,6 +16,7 @@ import { featuredSpecs } from "../lib/specs.js";
 // brand row narrows the paints to one or more brands, and each family shows its closest paint. Pick a chip
 // and the whole wall is repainted, and the two buttons follow it: that paint on the left, the
 // whole family on the right. The whole hero fits one screen, so nothing here needs a scroll.
+const HOME_KEY = "prizmio:home";
 const TIPS = {
   LRV: "Light Reflectance Value: how much light a paint reflects, from 0 (black) to 100 (white).",
   Saturation: "How strong the color is, from gray at 0 to vivid at 100.",
@@ -25,6 +26,17 @@ export default function HeroDeck({ colors }) {
   const [fam, setFam] = useState(START.fam), [lrv, setLrv] = useState(START.lrv), [sat, setSat] = useState(START.sat), [warm, setWarm] = useState(START.warm), [brands, setBrands] = useState([]), [pools, setPools] = useState(null), [open, setOpen] = useState(false), [tip, setTip] = useState(null);
   const acc = useRef(null);
   useEffect(() => { loadIndex().then((ix) => setPools(deckPools(ix.list))).catch(() => {}); }, []);
+  // The page is remembered for the visit: go to a color's page and come back, and the sliders,
+  // the brands and the chip in front are as they were left. (Reset puts back the opening state.)
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(HOME_KEY) || "null");
+      if (v) { setLrv(v.lrv); setSat(v.sat); setWarm(v.warm); setBrands(Array.isArray(v.brands) ? v.brands : []); setFam(v.fam); }
+    } catch {}
+    restored.current = true;
+  }, []);
+  useEffect(() => { if (restored.current) try { sessionStorage.setItem(HOME_KEY, JSON.stringify({ lrv, sat, warm, brands, fam })); } catch {} }, [lrv, sat, warm, brands, fam]);
   const deck = useMemo(() => (pools ? pickDeck(pools, lrv, sat, brands, warm) : colors), [pools, lrv, sat, brands, warm, colors]);
   const i = Math.max(0, deck.findIndex((x) => x.fam === fam));
   const router = useRouter();

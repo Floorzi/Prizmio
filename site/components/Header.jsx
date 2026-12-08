@@ -31,6 +31,12 @@ export default function Header() {
     <>
       <header className={"hdr" + (solid ? " solid" : "") + (away && !sheet ? " away" : "")}>
         <div className="wrap">
+          {path !== "/" && (
+            // every page but the home page: one tap back to the fan, which is as it was left
+            <Link href="/" className="iconbtn backbtn" aria-label="Back to Choose Your Color">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" /></svg>
+            </Link>
+          )}
           <Link href="/" className="logo" aria-label="Prizmio home"><Mark />Prizmio</Link>
           <nav aria-label="Main">{LINKS.map(([h, t]) => <Link key={h} href={h} aria-current={path.startsWith(h) ? "page" : undefined}>{t}</Link>)}</nav>
           <button className="iconbtn sbtn" aria-label="Search colors" onClick={() => setSheet("search")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg></button>
