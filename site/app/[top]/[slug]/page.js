@@ -140,7 +140,7 @@ export default async function Page({ params }) {
       <section className="sec" id="pairings">
         <div className="wrap">
           <div className="sechead"><h2 className="title">Pairings</h2></div>
-          <Pairings c={c} whites={d.whites} darkest={d.strip.length ? d.strip[d.strip.length - 1].hex : null} />
+          <Pairings c={c} whites={d.whites} />
           {d.coord.length > 0 && (
             <>
               <h3 className="sub title">Coordinating colors from {c.brand}</h3>

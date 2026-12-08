@@ -1,9 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SCHEMES, SCHEME_KEYS, buildScheme, defaultScheme, ok } from "../lib/schemes.js";
-import { oklch, hexToLab } from "../../engine/color.mjs";
-import { fl, ink } from "../lib/ids.js";
+import { oklch } from "../../engine/color.mjs";
 import SaveButton from "./SaveButton.jsx";
 
 const HL = { stroke: "#000", strokeOpacity: 0.16 };
@@ -20,31 +18,6 @@ export function Wall({ P, T, L, A, name }) {
     </svg>
   );
 }
-function Cabinets({ P, T, name }) {
-  const door = (x, y, w, h, k) => (<g key={k}><rect x={x} y={y} width={w} height={h} fill={P} {...HL} /><rect x={x + 16} y={y + 16} width={w - 32} height={h - 32} fill="none" stroke="#000" strokeOpacity=".22" /></g>);
-  const xs = [40, 224, 408, 592];
-  return (
-    <svg viewBox="0 0 800 520" role="img" aria-label={`Diagram of kitchen cabinets in ${name}`}>
-      <rect width="800" height="520" fill={T} />
-      {xs.map((x) => <g key={x}>{door(x, 36, 168, 170, "u")}<circle cx={x + 84} cy="188" r="4" fill="#3a3a3a" /></g>)}
-      <rect x="24" y="252" width="752" height="16" fill="#ededed" {...HL} />
-      {xs.map((x) => <g key={x}>{door(x, 272, 168, 52, "d")}{door(x, 328, 168, 136, "l")}<rect x={x + 64} y="294" width="40" height="5" rx="2" fill="#3a3a3a" /><rect x={x + 64} y="346" width="40" height="5" rx="2" fill="#3a3a3a" /></g>)}
-      <rect x="40" y="464" width="720" height="14" fill="#222" /><rect y="478" width="800" height="42" fill="#b9b9b9" />
-    </svg>
-  );
-}
-function Exterior({ P, T, D, name }) {
-  const lines = []; for (let y = 96; y < 470; y += 17) lines.push(<line key={y} x1="120" x2="680" y1={y} y2={y} stroke="#000" strokeOpacity=".12" />);
-  return (
-    <svg viewBox="0 0 800 520" role="img" aria-label={`Diagram of a house exterior in ${name}`}>
-      <rect width="800" height="520" fill="#e4e4e4" /><rect y="466" width="800" height="54" fill="#b9b9b9" /><clipPath id="hs"><path d="M400 70 688 214V466H112V214Z" /></clipPath><g clipPath="url(#hs)"><rect width="800" height="520" fill={P} />{lines}</g>
-      <path d="M92 222 400 62 708 222" fill="none" stroke="#2b2b2b" strokeWidth="14" strokeLinejoin="round" /><rect x="112" y="214" width="12" height="252" fill={T} /><rect x="676" y="214" width="12" height="252" fill={T} />
-      {[168, 512].map((x) => <g key={x}><rect x={x} y="262" width="120" height="150" fill={T} {...HL} /><rect x={x + 9} y="271" width="102" height="132" fill="#8e8e8e" /><rect x={x + 57} y="271" width="6" height="132" fill={T} /><rect x={x + 9} y="334" width="102" height="6" fill={T} /></g>)}
-      <rect x="346" y="278" width="108" height="188" fill={T} {...HL} /><rect x="357" y="289" width="86" height="177" fill={D} /><circle cx="430" cy="384" r="4" fill="#c9c9c9" />
-    </svg>
-  );
-}
-
 export function Wheel({ hex, scheme, size = 240 }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -61,70 +34,43 @@ export function Wheel({ hex, scheme, size = 240 }) {
   return <canvas ref={ref} width="240" height="240" style={{ width: size, height: size }} role="img" aria-label={`Color wheel showing the ${SCHEMES[scheme].name.toLowerCase()} colors`} />;
 }
 
-const whiteNote = (w, lv) => { const gap = w.lrv == null ? NaN : w.lrv - lv, c = isNaN(gap) ? "" : `${gap >= 24 ? "Clear" : gap >= 20 ? "Gentle" : "Low"} contrast, `; return `${c}${hexToLab(w.hex).b >= 5 ? "warm" : "clean"} white`; };
-
-// Pairings: what goes with this wall color, as one flow.
-//   The room is the result: it redraws with every choice.
-//   1. Color scheme: the five color-theory options, each shown as the wall with its three
-//      accents on it, so the choice is visible before it is made.
-//   2. Trim and ceiling: the whites, by name.
-//   The palette under them lists everything in the room, wall to accents, as one paint card.
-export default function Pairings({ c, whites, darkest }) {
-  const ws = [...whites].sort((a, b) => (b.pick ? 1 : 0) - (a.pick ? 1 : 0));
+// Pairings: the wall scene, then one toggle under it.
+//   Trim: three recommended trim colors. Each can be saved for a sample. Picking one moves on.
+//   Accents: the five color schemes in one row, each shown as its three accent colors. These are
+//   furniture and decor, not paint, so they have no sample button.
+export default function Pairings({ c, whites }) {
+  const ws = [...whites].sort((a, b) => (b.pick ? 1 : 0) - (a.pick ? 1 : 0)).slice(0, 3);
   const [trim, setTrim] = useState(ws[0] || { n: "White", code: "", hex: "#fafafa", lrv: null });
-  const [scheme, setScheme] = useState(defaultScheme(c.family)), [view, setView] = useState("Wall");
-  const s = buildScheme(c.hex, scheme), L = s.large.map((x) => x.hex), A = s.acc.map((x) => x.hex), lv = c.lrv ?? 50;
+  const [scheme, setScheme] = useState(defaultScheme(c.family)), [tab, setTab] = useState(ws.length ? "Trim" : "Accents");
+  const s = buildScheme(c.hex, scheme), L = s.large.map((x) => x.hex), A = s.acc.map((x) => x.hex);
   const options = SCHEME_KEYS.map((k) => ({ k, name: SCHEMES[k].name, acc: buildScheme(c.hex, k).acc.map((x) => x.hex) }));
-  const card = [
-    { role: "Wall", n: c.n, hex: c.hex },
-    { role: "Trim", n: trim.n, hex: trim.hex },
-    ...s.large.map((x) => ({ role: x.use.split(",")[0], n: x.n, hex: x.hex })),
-    ...s.acc.map((x) => ({ role: "Accent", n: x.n, hex: x.hex })),
-  ];
   return (
     <div className="prs">
-      <div className="prs-room">
-        <div className="seg" role="group" aria-label="Room">{["Wall", "Cabinets", "Exterior"].map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}</div>
-        {view === "Wall" ? <Wall P={c.hex} T={trim.hex} L={L} A={A} name={c.n} /> : view === "Cabinets" ? <Cabinets P={c.hex} T={trim.hex} name={c.n} /> : <Exterior P={c.hex} T={trim.hex} D={darkest || "#2b2b2b"} name={c.n} />}
-      </div>
-
-      <div className="prs-pick">
-        <section>
-          <h3><i>1</i>Color scheme</h3>
-          <div className="prs-schemes" role="group" aria-label="Color scheme">
+      <Wall P={c.hex} T={trim.hex} L={L} A={A} name={c.n} />
+      {ws.length > 0 && <div className="seg" role="group" aria-label="Pairings">{["Trim", "Accents"].map((v) => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)}>{v}</button>)}</div>}
+      {tab === "Trim" ? (
+        <div className="prs-trims" role="group" aria-label="Trim color">
+          {ws.map((w) => (
+            <div key={w.code} className="prs-trim">
+              <button type="button" className="prs-tb" aria-pressed={w.code === trim.code} onClick={() => { setTrim(w); setTab("Accents"); }}>
+                <span style={{ background: w.hex }} /><b>{w.n}</b>
+              </button>
+              <SaveButton c={{ ...w, brandKey: w.brandKey || c.brandKey, brand: w.brand || c.brand }} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="prs-accents" role="group" aria-label="Accent colors">
             {options.map((o) => (
-              <button key={o.k} type="button" className="prs-scheme" aria-pressed={scheme === o.k} onClick={() => setScheme(o.k)}>
-                <span className="prs-mini" style={{ background: c.hex }}>{o.acc.map((h, i) => <i key={i} style={{ background: h }} />)}</span>
-                <b>{o.name}</b>
+              <button key={o.k} type="button" aria-label={o.name} aria-pressed={scheme === o.k} onClick={() => setScheme(o.k)}>
+                {o.acc.map((h, i) => <i key={i} style={{ background: h }} />)}
               </button>
             ))}
           </div>
-          <div className="prs-why">
-            <Wheel hex={c.hex} scheme={scheme} size={84} />
-            <p>{s.text}</p>
-          </div>
-        </section>
-
-        {ws.length > 0 && (
-          <section>
-            <h3><i>2</i>Trim and ceiling</h3>
-            <div className="prs-whites" role="group" aria-label="Trim and ceiling white">
-              {ws.map((w) => (
-                <button key={w.code} type="button" className="prs-white" aria-pressed={w.code === trim.code} onClick={() => setTrim(w)}>
-                  <span style={{ background: w.hex }} /><b>{w.n}</b>
-                </button>
-              ))}
-            </div>
-            <p className="prs-note">LRV {fl(trim.lrv)} · {whiteNote(trim, lv)}{trim.pick ? ` · ${c.brand} pairs it with this one` : ""}</p>
-            {trim.slug && <div className="cta"><Link className="btn sm o" href={`/${c.brandKey}/${trim.slug}`}>See {trim.n}</Link>{trim.sample && <a className="btn sm o" href={trim.sample} target="_blank" rel="sponsored noopener">Sample</a>}<SaveButton c={{ ...trim, brandKey: trim.brandKey || c.brandKey, brand: trim.brand || c.brand }} className="inline" /></div>}
-          </section>
-        )}
-      </div>
-
-      <div className="prs-card" aria-label="The palette">
-        {card.map((x, i) => <div key={i} style={{ background: x.hex, color: ink(x.hex) }}><small>{x.role}</small><b>{x.n}</b></div>)}
-      </div>
-      <div className="cta prs-go"><Link className="btn" href={`/palette/${c.id}/${scheme}`}>See this palette</Link></div>
+          <p className="prs-why"><b>{SCHEMES[scheme].name}.</b> {s.text}</p>
+        </>
+      )}
     </div>
   );
 }
