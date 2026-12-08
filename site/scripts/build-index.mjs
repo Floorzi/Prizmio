@@ -24,3 +24,14 @@ const out = path.join(here, "..", "public", "colors.json");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify({ brands, families, c: rows }));
 console.log("colors.json", rows.length, "colors,", Math.round(fs.statSync(out).size / 1024), "KB");
+
+// public/samples.json: what "Order all samples" needs. Each color's Samplize item number (the
+// small sample) by color id, and the CJ tracking link. Loaded only when the drawer is opened.
+if (sold) {
+  const codeSlug = (code) => String(code).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const items = {};
+  for (const key of BR) for (const [k, v] of Object.entries(sold[key]?.map || {})) { const [slug, code] = k.split("|"); items[`${slug}-${codeSlug(code)}`] = v[1]; }
+  const affFile = path.join(dir, "affiliate.json"), aff = fs.existsSync(affFile) ? JSON.parse(fs.readFileSync(affFile, "utf8")) : {};
+  fs.writeFileSync(path.join(here, "..", "public", "samples.json"), JSON.stringify({ track: aff.samplize || "", items }));
+  console.log("samples.json", Object.keys(items).length, "items");
+}

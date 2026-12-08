@@ -588,10 +588,14 @@ html[data-tray] .dock { bottom: calc(var(--peek) + 12px); }
 .idea .lbl span { font-size: 10.5px; }
 .idea:active { transform: scale(.96); }
 .noidea { grid-column: 1 / -1; align-self: center; font-size: 13px; opacity: .7; }
-.trayfoot { flex: none; display: flex; gap: 8px; align-items: center; padding-top: 12px; }
-.trayfoot .btn { flex: 1; min-height: 52px; font-size: 16px; border-color: #fff; background: #fff; color: #0b0b0b; cursor: pointer; }
-.trayfoot .btn:disabled { background: transparent; color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.3); cursor: default; }
-.trayclear { height: 52px; padding: 0 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 3px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.trayfoot { flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; }
+.trayfoot .btn { min-height: 48px; font-size: 15px; cursor: pointer; }
+/* the order button is the one that earns: full width, solid white */
+.trayorder { flex: 1 0 100%; min-height: 54px !important; font-size: 16px !important; border-color: #fff; background: #fff; color: #0b0b0b; }
+.trayorder:disabled { opacity: .5; cursor: default; }
+.traycompare { flex: 1; border-color: rgba(255,255,255,.55); background: transparent; color: #fff; }
+.traycompare:disabled { color: rgba(255,255,255,.55); border-color: rgba(255,255,255,.25); cursor: default; }
+.trayclear { height: 48px; padding: 0 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 3px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 /* phone: the drawer spans the bottom edge */
 @media (max-width: 700px) {
   :root { --peek: 42px; }

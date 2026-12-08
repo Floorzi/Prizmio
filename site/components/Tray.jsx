@@ -40,7 +40,7 @@ function nearby(list, base, skip) {
 // together. The outlined blank chip adds more: it offers four colors near the last one saved.
 export default function Tray() {
   const saved = useSaved(), path = usePathname(), router = useRouter();
-  const [open, setOpen] = useState(false), [pick, setPick] = useState([]), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null);
+  const [open, setOpen] = useState(false), [pick, setPick] = useState([]), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null);
   const panel = useRef(null), drag = useRef(null);
   const n = saved.length, last = saved[0];
 
@@ -81,6 +81,9 @@ export default function Tray() {
     const was = document.body.style.overflow; document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = was; };
   }, [open]);
+  // The store's item numbers and the tracking link, fetched the first time the drawer opens so
+  // the order button can act the instant it is tapped.
+  useEffect(() => { if (open && !shop) fetch("/samples.json").then((r) => r.json()).then(setShop).catch(() => {}); }, [open, shop]);
   // The four colors near the last one saved, worked out when the blank chip is opened.
   useEffect(() => {
     if (!adding || !last) return;
@@ -109,6 +112,30 @@ export default function Tray() {
     panel.current.style.transition = ""; panel.current.style.transform = "";
     if (!d.moved) setOpen((v) => !v);
     else setOpen(Math.abs(d.dy) > 50 ? d.dy < 0 : d.pos < d.shut / 2);
+  };
+
+  // One tap sends every saved color to Samplize as a filled cart, in a new tab. It takes two
+  // steps in that tab, because Samplize only credits a sale when its cart PAGE is opened through
+  // the tracking link (a link that adds to the cart redirects, and the tracking is dropped):
+  //   1. the cart address that sets one of each sample (safe to repeat: it sets, never adds);
+  //   2. a moment later, the tracking link, landing on the same cart, now credited.
+  // If the new tab is blocked, the cart opens in this tab instead.
+  const items = shop ? saved.map((c) => shop.items[c.id]).filter(Boolean) : [];
+  const order = () => {
+    if (!items.length) return;
+    const cart = "https://samplize.com/cart/update?" + items.map((i) => `updates[${i}]=1`).join("&");
+    const tracked = shop.track && shop.track.includes("{url}") ? shop.track.replace("{url}", encodeURIComponent("https://samplize.com/cart")) : null;
+    const w = window.open("about:blank", "_blank");
+    if (!w) { window.location.href = cart; return; }
+    try { w.opener = null; } catch {}
+    w.location.href = cart;
+    if (!tracked) return;
+    let done = false;
+    const credit = () => { if (done) return; done = true; document.removeEventListener("visibilitychange", late); try { if (!w.closed) w.location.href = tracked; } catch {} };
+    // a phone may pause this page while the new tab is in front; finish as soon as it wakes
+    const late = () => { if (document.visibilityState === "visible") credit(); };
+    setTimeout(credit, 1600);
+    setTimeout(() => document.addEventListener("visibilitychange", late), 1700);
   };
 
   if (!n) return null;
@@ -167,8 +194,11 @@ export default function Tray() {
             </div>
           </div>
           <div className="trayfoot">
+            <button type="button" className="btn trayorder" disabled={!items.length} onClick={order}>
+              {items.length ? `Order ${items.length === n ? "all " : ""}${items.length} ${items.length === 1 ? "sample" : "samples"}` : "Order samples"}
+            </button>
             <button type="button" className="trayclear" onClick={clearSaved}>Clear</button>
-            <button type="button" className="btn" disabled={held.length < 2} onClick={() => router.push(`/compare/${held.map((c) => c.id).join("-vs-")}`)}>
+            <button type="button" className="btn traycompare" disabled={held.length < 2} onClick={() => router.push(`/compare/${held.map((c) => c.id).join("-vs-")}`)}>
               {held.length < 2 ? "Pick two to compare" : `Compare ${held.length} side by side`}
             </button>
           </div>
