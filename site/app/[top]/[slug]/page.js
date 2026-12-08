@@ -144,7 +144,7 @@ export default async function Page({ params }) {
           {d.coord.length > 0 && (
             <>
               <h3 className="sub title">Coordinating colors from {c.brand}</h3>
-              <div className="chips" style={{ maxWidth: 760 }}>{d.coord.map((x) => <Chip key={x.code} c={x} sub={`${x.code} · LRV ${fl(x.lrv)}`} />)}</div>
+              <div className="chips coordrow" style={{ "--n": d.coord.length }}>{d.coord.map((x) => <Chip key={x.code} c={x} sub={`${x.code} · LRV ${fl(x.lrv)}`} />)}</div>
             </>
           )}
         </div>
