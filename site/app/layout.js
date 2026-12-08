@@ -2,6 +2,7 @@ import { Archivo } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header.jsx";
 import { Footer } from "../components/bits.jsx";
+import Tray from "../components/Tray.jsx";
 import { SITE, LIVE } from "../lib/site.js";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font", display: "swap" });
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main>{children}</main>
         <Footer />
+        <Tray />
       </body>
     </html>
   );

@@ -83,7 +83,7 @@ export default async function Page({ params }) {
         <div className="pfoot">
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <p className="lead">{intro(c)}{c.description ? " " + c.description : ""}</p>
-            <Cta name={c.n} hex={c.hex} sample={c.sample} shop={c.shop} store={c.store} />
+            <Cta name={c.n} hex={c.hex} sample={c.sample} shop={c.shop} store={c.store} c={c} />
           </div>
           <div className="facts">
             {[[c.familyShown, "Color family"], [c.undertone, "Undertone"], [fl(c.lrv), "LRV"], [c.saturation + "%", "Saturation"]].map(([v, k]) => <div key={k}><b>{v}</b><span>{k}</span></div>)}
@@ -179,7 +179,7 @@ export default async function Page({ params }) {
             <div>
               <h2 className="title">{c.n}</h2>
               <p className="mut">{[c.brand, c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</p>
-              <Cta name={c.n} hex={c.hex} sample={c.sample} shop={c.shop} store={c.store} />
+              <Cta name={c.n} hex={c.hex} sample={c.sample} shop={c.shop} store={c.store} c={c} />
             </div>
           </div>
         </div>

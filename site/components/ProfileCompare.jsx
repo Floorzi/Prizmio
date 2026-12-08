@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Split from "./Split.jsx";
 import Search from "./Search.jsx";
+import SaveButton from "./SaveButton.jsx";
 import { ink, fl } from "../lib/ids.js";
 import { verdict, satPct, rgbOf } from "../lib/words.js";
 
@@ -22,9 +23,12 @@ export default function ProfileCompare({ c, strip, compare }) {
             <span className="lab">Color strip</span>
             <div className="strip">
               {strip.map((s) => (
-                <button key={s.code} type="button" disabled={s.code === c.code} aria-pressed={s.code === o.code} onClick={() => pick(s)} style={{ background: s.hex, color: ink(s.hex) }}>
-                  <b>{s.n}</b><span>{s.code === c.code ? "This color · " : ""}LRV {fl(s.lrv)}</span>
-                </button>
+                <div key={s.code} className="saverow">
+                  <button type="button" disabled={s.code === c.code} aria-pressed={s.code === o.code} onClick={() => pick(s)} style={{ background: s.hex, color: ink(s.hex) }}>
+                    <b>{s.n}</b><span>{s.code === c.code ? "This color · " : ""}LRV {fl(s.lrv)}</span>
+                  </button>
+                  <SaveButton c={{ ...s, brandKey: s.brandKey || c.brandKey, brand: s.brand || c.brand }} className="inline" />
+                </div>
               ))}
             </div>
           </div>
@@ -32,11 +36,14 @@ export default function ProfileCompare({ c, strip, compare }) {
         <div>
           <span className="lab">Often compared</span>
           {compare.map((p) => (
-            <button key={p.code} type="button" className="rv" aria-pressed={p.code === o.code} onClick={() => pick(p)}>
-              <span className="pr"><span style={{ background: c.hex }} /><span style={{ background: p.hex }} /></span>
-              <span><b>{p.n}</b><em>{p.diff.length ? p.diff.join(", ") : "very close"}</em></span>
-              <em>LRV {fl(p.lrv)}</em>
-            </button>
+            <div key={p.code} className="saverow">
+              <button type="button" className="rv" aria-pressed={p.code === o.code} onClick={() => pick(p)}>
+                <span className="pr"><span style={{ background: c.hex }} /><span style={{ background: p.hex }} /></span>
+                <span><b>{p.n}</b><em>{p.diff.length ? p.diff.join(", ") : "very close"}</em></span>
+                <em>LRV {fl(p.lrv)}</em>
+              </button>
+              <SaveButton c={{ ...p, brandKey: p.brandKey || c.brandKey, brand: p.brand || c.brand }} className="inline" />
+            </div>
           ))}
           <div style={{ marginTop: 22 }}>
             <Search placeholder="Any color" onPick={pick} exclude={[c.id]} />
@@ -52,8 +59,9 @@ export default function ProfileCompare({ c, strip, compare }) {
             <tbody>{rows.map(([k, a, b]) => <tr key={k}><th>{k}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
           </table>
           <div className="cta" style={{ marginTop: 18 }}>
-            <Link className="btn sm" href={`/compare/${c.id}-vs-${o.id}`}>Open this comparison</Link>
+            <Link className="btn sm" href={`/compare/${c.id}-vs-${o.id}`}>See full comparison</Link>
             <Link className="btn sm o" href={`/${o.brandKey || c.brandKey}/${o.slug}`}>See {o.n}</Link>
+            <SaveButton c={{ ...o, brandKey: o.brandKey || c.brandKey, brand: o.brand || c.brand }} className="inline" />
           </div>
         </div>
       </div>

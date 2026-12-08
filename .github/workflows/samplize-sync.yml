@@ -1,0 +1,29 @@
+# Recalibrates which colors Samplize sells, every Monday. If the list changed, the new
+# data/paint/samplize.json is committed, and the site picks it up on its next build.
+# A download that looks wrong (their catalog or a brand shrinking sharply) fails the run
+# and changes nothing; see scripts/paint/sync-samplize.mjs.
+name: Samplize catalog sync
+on:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/paint/sync-samplize.mjs
+      - name: Commit the new list
+        run: |
+          if [ -n "$(git status --porcelain data/paint/samplize.json)" ]; then
+            git config user.name "prizmio-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add data/paint/samplize.json
+            git commit -m "Samplize catalog sync [automated]"
+            git push
+          fi

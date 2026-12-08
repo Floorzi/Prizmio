@@ -6,11 +6,15 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.join(here, "..", "..", "data", "paint");
 const BR = ["sherwin-williams", "benjamin-moore", "behr", "farrow-ball"];
+// Only colors Samplize sells (see scripts/paint/sync-samplize.mjs), the same rule the pages use.
+const soldFile = path.join(dir, "samplize.json");
+const sold = process.env.PRIZMIO_ALL_COLORS === "1" || !fs.existsSync(soldFile) ? null : JSON.parse(fs.readFileSync(soldFile, "utf8")).brands;
 const families = [], rows = [], brands = [];
 BR.forEach((key, bi) => {
   const j = JSON.parse(fs.readFileSync(path.join(dir, key + ".json"), "utf8"));
-  brands.push({ key, name: j.brand, count: j.colors.length });
-  for (const c of j.colors) {
+  const colors = sold ? j.colors.filter((c) => sold[key]?.map?.[`${c.slug}|${c.code}`]) : j.colors;
+  brands.push({ key, name: j.brand, count: colors.length });
+  for (const c of colors) {
     let fi = families.indexOf(c.family);
     if (fi < 0) fi = families.push(c.family) - 1;
     rows.push([c.name, c.code, c.hex.slice(1), c.lrv ?? null, c.slug, bi, fi]);

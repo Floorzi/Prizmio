@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { loadIndex } from "../lib/index-client.js";
 import { BRANDS } from "../lib/ids.js";
 import { oklch } from "../../engine/color.mjs";
+import SaveButton from "./SaveButton.jsx";
 
 // A long list of chips with filters. The first screenful arrives in the page itself;
 // a brand's full range is pulled from the shared color index when asked for.
@@ -30,10 +31,13 @@ export default function ChipBrowser({ initial, items, brandKey, total }) {
       </div>
       <div className="chips dense">
         {shown.slice(0, n).map((c) => (
-          <Link className="chip" key={c.brandKey + c.slug} href={`/${c.brandKey}/${c.slug}`}>
-            <div className="face" style={{ "--c": c.hex }} />
-            <div className="lbl"><b>{c.n}</b><span>{brandKey ? c.code : c.brand}</span><span>{c.lrv == null ? "" : "LRV " + c.lrv}</span></div>
-          </Link>
+          <div className="chip" key={c.brandKey + c.slug}>
+            <Link className="chipa" href={`/${c.brandKey}/${c.slug}`}>
+              <div className="face" style={{ "--c": c.hex }} />
+              <div className="lbl"><b>{c.n}</b><span>{brandKey ? c.code : c.brand}</span><span>{c.lrv == null ? "" : "LRV " + c.lrv}</span></div>
+            </Link>
+            <SaveButton c={c} />
+          </div>
         ))}
       </div>
       {n < count && <div className="cta" style={{ justifyContent: "center", marginTop: 32 }}><button type="button" className="btn o" onClick={() => { setTouched(true); setN((v) => v + 240); }}>Show more colors</button></div>}

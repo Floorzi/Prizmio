@@ -12,6 +12,7 @@ export const FAMILIES = [
   { slug: "beige", name: "Beige", test: all(L(0.74, 0.89), C(0.022, 0.055), hue(60, 95)) },
   { slug: "greige", name: "Greige", test: all(L(0.62, 0.86), C(0.008, 0.024), hue(55, 105)) },
   { slug: "taupe", name: "Taupe", test: all(L(0.45, 0.7), C(0.012, 0.04), hue(25, 80)) },
+  { slug: "neutral", name: "Neutral", test: all(fam("Neutral")) },
   { slug: "light-gray", name: "Light gray", test: all(L(0.78, 0.9), C(0, 0.012)) },
   { slug: "gray", name: "Gray", test: all(L(0.4, 0.9), C(0, 0.014)) },
   { slug: "charcoal", name: "Charcoal", test: all(L(0.27, 0.42), C(0, 0.02)) },

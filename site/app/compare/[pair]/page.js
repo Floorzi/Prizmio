@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Split from "../../../components/Split.jsx";
 import Builder from "../../../components/Builder.jsx";
+import SaveButton from "../../../components/SaveButton.jsx";
 import { HeroInk, paint, fl } from "../../../components/bits.jsx";
 import { parsePair, compareData, pairSlug, colorBySlug } from "../../../lib/db.js";
 import { PAIRS } from "../pairs.js";
@@ -28,7 +29,7 @@ export default async function Page({ params }) {
       <h1 className="title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{names(cs)}</h1>
       <div className="panels" data-hero>
         {d.rows.map((r) => (
-          <Link key={r.id} href={r.href} className="panel wall" style={paint(r.hex)} aria-label={`Open ${r.n}`}>
+          <Link key={r.id} href={r.href} className="panel wall" style={paint(r.hex)} aria-label={`See ${r.n}`}>
             <h2 className="disp">{r.n}</h2>
             <dl><dt>{r.brand}</dt><dd>{r.code}</dd><dt>LRV</dt><dd>{fl(r.lrv)}</dd><dt>Undertone</dt><dd>{r.undertone}</dd></dl>
           </Link>
@@ -45,6 +46,7 @@ export default async function Page({ params }) {
               <tbody>
                 {rows.map(([k, f]) => <tr key={k}><th scope="row">{k}</th>{d.rows.map((r) => <td key={r.id}>{f(r)}</td>)}</tr>)}
                 <tr><th scope="row">Sample</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.sample} target="_blank" rel="sponsored noopener">Sample</a></td>)}</tr>
+                <tr><th scope="row">Save</th>{d.rows.map((r) => <td key={r.id}><SaveButton c={r} className="inline" /></td>)}</tr>
                 <tr><th scope="row">Shop</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.shop} target="_blank" rel="sponsored noopener">{r.store}</a></td>)}</tr>
               </tbody>
             </table>

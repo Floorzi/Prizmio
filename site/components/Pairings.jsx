@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SCHEMES, SCHEME_KEYS, buildScheme, defaultScheme, ok } from "../lib/schemes.js";
 import { oklch, hexToLab } from "../../engine/color.mjs";
 import { fl } from "../lib/ids.js";
+import SaveButton from "./SaveButton.jsx";
 
 const HL = { stroke: "#000", strokeOpacity: 0.16 };
 // Flat room diagrams. They show which surface takes which color; they are not photos.
@@ -84,14 +85,14 @@ export default function Pairings({ c, whites, darkest }) {
             <h3>Trim and ceiling</h3>
             <div className="wh">{ws.map((w) => <button key={w.code} type="button" className="sw" aria-pressed={w.code === trim.code} aria-label={w.n} title={w.n} style={{ background: w.hex }} onClick={() => setTrim(w)} />)}</div>
             <p className="mut small"><b style={{ color: "var(--ink)" }}>{trim.n}</b> · LRV {fl(trim.lrv)} · {whiteNote(trim, lv)}{trim.pick ? ` · ${c.brand}'s pick` : ""}</p>
-            {trim.slug && <div className="cta"><Link className="btn sm o" href={`/${c.brandKey}/${trim.slug}`}>See {trim.n}</Link>{trim.sample && <a className="btn sm o" href={trim.sample} target="_blank" rel="sponsored noopener">Sample</a>}</div>}
+            {trim.slug && <div className="cta"><Link className="btn sm o" href={`/${c.brandKey}/${trim.slug}`}>See {trim.n}</Link>{trim.sample && <a className="btn sm o" href={trim.sample} target="_blank" rel="sponsored noopener">Sample</a>}<SaveButton c={{ ...trim, brandKey: trim.brandKey || c.brandKey, brand: trim.brand || c.brand }} className="inline" /></div>}
           </div>
         )}
         <div className="step">
           <h3>Furniture and decor</h3>
           <div className="segscroll"><div className="seg">{SCHEME_KEYS.map((k) => <button key={k} type="button" aria-pressed={scheme === k} onClick={() => setScheme(k)}>{SCHEMES[k].name.replace(" complementary", "")}</button>)}</div></div>
           <Wheel hex={c.hex} scheme={scheme} size={96} />
-          <div className="cta"><Link className="btn sm" href={`/palette/${c.id}/${scheme}`}>Open this palette</Link></div>
+          <div className="cta"><Link className="btn sm" href={`/palette/${c.id}/${scheme}`}>See this palette</Link></div>
         </div>
       </div>
     </div>

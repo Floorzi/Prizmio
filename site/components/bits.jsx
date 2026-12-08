@@ -1,21 +1,29 @@
 // Small server-rendered pieces shared by every page.
 import Link from "next/link";
 import { ink, fl } from "../lib/ids.js";
+import SaveButton from "./SaveButton.jsx";
 
 export const hrefOf = (c) => `/${c.brandKey}/${c.slug}`;
 
-// The paint chip: exact flat color on top, name and number on the white label.
+// The paint chip: exact flat color on top, name and number on the white label, and a round tab
+// where the two meet that saves the chip to the swatch tray.
 export function Chip({ c, sub, href }) {
   const body = (<><div className="face" style={{ "--c": c.hex }} /><div className="lbl"><b>{c.n}</b><span>{sub ?? [c.brand, c.code].filter(Boolean).join(" · ")}</span></div></>);
-  return href === false ? <div className="chip">{body}</div> : <Link className="chip" href={href || hrefOf(c)}>{body}</Link>;
+  return (
+    <div className="chip">
+      {href === false ? body : <Link className="chipa" href={href || hrefOf(c)}>{body}</Link>}
+      <SaveButton c={c} />
+    </div>
+  );
 }
 
-export function Cta({ name, hex, sample, shop, store, sm }) {
+export function Cta({ name, hex, sample, shop, store, sm, c }) {
   const cls = sm ? " sm" : "";
   return (
     <div className="cta">
       <a className={"btn" + cls} href={sample} target="_blank" rel="sponsored noopener" aria-label={`Order a sample of ${name}`}><i style={{ background: hex }} />Sample</a>
       <a className={"btn o" + cls} href={shop} target="_blank" rel="sponsored noopener" aria-label={`Shop ${name} at ${store}`}>Shop at {store}</a>
+      {c && <SaveButton c={c} className="inline" />}
     </div>
   );
 }
@@ -26,6 +34,7 @@ export function Dock({ c }) {
       <i /><b>{c.n}</b><span>{[c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</span>
       <a href={c.sample} target="_blank" rel="sponsored noopener">Sample</a>
       <a className="s" href={c.shop} target="_blank" rel="sponsored noopener" title={c.store}>Shop</a>
+      <SaveButton c={c} className="inline" />
     </div>
   );
 }

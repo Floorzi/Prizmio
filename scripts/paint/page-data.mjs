@@ -8,14 +8,37 @@ import { saturation, oklch, maxChroma, hexOf } from "./oklch.mjs";
 // The site runs from site/, so it points PRIZMIO_DATA_DIR at the data folder.
 const dataDir = () => process.env.PRIZMIO_DATA_DIR || path.join(process.cwd(), "data", "paint");
 const BRANDS = ["sherwin-williams", "benjamin-moore", "behr", "farrow-ball"];
+// What is shown is what can earn: only colors Samplize sells a sample of (data/paint/samplize.json,
+// rewritten on a schedule by sync-samplize.mjs). The brand files keep every color; a color that
+// is not sold is simply not loaded. Set PRIZMIO_ALL_COLORS=1 to load the whole database.
+export function sold() {
+  const f = path.join(dataDir(), "samplize.json");
+  return process.env.PRIZMIO_ALL_COLORS === "1" || !fs.existsSync(f) ? null : JSON.parse(fs.readFileSync(f, "utf8")).brands;
+}
+// The affiliate wrapper for outgoing links (data/paint/affiliate.json). "samplize" holds the
+// tracking link from CJ with {url} where the destination goes; left empty, links go out plain.
+let aff = null;
+const affiliate = () => {
+  if (aff) return aff;
+  const f = path.join(dataDir(), "affiliate.json");
+  return (aff = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});
+};
+export const tracked = (store, url) => { const t = affiliate()[store]; return t && t.includes("{url}") ? t.replace("{url}", encodeURIComponent(url)) : url; };
+
 let cache = null;
 export function load() {
   if (cache) return cache;
   cache = {};
+  const only = sold();
   for (const key of BRANDS) {
     const f = path.join(dataDir(), `${key}.json`);
     if (!fs.existsSync(f)) continue;
     const j = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (only) {
+      const map = only[key]?.map || {};
+      j.colors = j.colors.filter((c) => { const m = map[`${c.slug}|${c.code}`]; if (m) c.samplize = { handle: m[0], item: m[1], large: m[2] || null }; return !!m; });
+      j.count = j.colors.length;
+    }
     j.byCode = new Map(j.colors.map((c) => [c.code, c]));
     j.bySlug = new Map(j.colors.map((c) => [c.slug, c]));
     cache[key] = j;
@@ -61,14 +84,16 @@ function lrvBar(hex) {
   return stops;
 }
 
-const SAMPLE = {
+// Sample goes to the color's own Samplize product. (The guesses below are only used when the
+// whole database is loaded and a color has no Samplize product on file.)
+const GUESS = {
   "sherwin-williams": (c) => `https://samplize.com/products/${c.slug}-${c.code.replace(/^SW /, "")}-12x12`,
   "benjamin-moore": (c) => `https://samplize.com/products/${c.slug}-${c.code.toLowerCase()}-12x12`,
   behr: (c) => `https://samplize.com/search?q=${encodeURIComponent(c.name + " Behr")}`,
   "farrow-ball": (c) => `https://samplize.com/search?q=${encodeURIComponent(c.name + " Farrow & Ball")}`,
 };
 const STORE = { "sherwin-williams": "Sherwin-Williams", "benjamin-moore": "Benjamin Moore", behr: "Home Depot", "farrow-ball": "Farrow & Ball" };
-export const links = (key, c) => ({ sample: SAMPLE[key](c), shop: c.shop || c.url, store: STORE[key] });
+export const links = (key, c) => ({ sample: tracked("samplize", c.samplize ? `https://samplize.com/products/${c.samplize.handle}` : GUESS[key](c)), shop: c.shop || c.url, store: STORE[key] });
 
 export function pageData(brandKey, slug) {
   const db = load(), B = db[brandKey];

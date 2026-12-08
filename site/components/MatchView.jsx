@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Split from "./Split.jsx";
 import Builder from "./Builder.jsx";
+import SaveButton from "./SaveButton.jsx";
 import FitText from "./FitText.jsx";
 import { HeroInk, paint, fl } from "./bits.jsx";
 import { nameLines } from "../lib/names.js";
@@ -54,7 +55,7 @@ export default function MatchView({ c, brandKey }) {
                     <i className="sw" style={{ background: x.hex }} />
                     <span><b>{x.n}</b><small>{x.code} · LRV {fl(x.lrv)}{x.diff.length ? " · " + x.diff.join(", ") : ""}</small></span>
                     <span className="c3"><small>{x.label}</small><span className="bar"><u style={{ width: Math.max(8, 100 - x.dE * 30) + "%" }} /></span></span>
-                    <span className="ml"><a className="tlink" href={x.sample} target="_blank" rel="sponsored noopener">Sample</a><Link className="tlink" href={`/compare/${c.id}-vs-${x.id}`}>Compare</Link></span>
+                    <span className="ml"><a className="tlink" href={x.sample} target="_blank" rel="sponsored noopener">Sample</a><Link className="tlink" href={`/compare/${c.id}-vs-${x.id}`}>Compare</Link><SaveButton c={x} className="inline" /></span>
                   </div>
                 ))}
                 {!brandKey && <div className="cta" style={{ marginTop: 20 }}><Link className="btn sm o" href={`/match/${c.id}/${g.key}`}>More from {g.brand}</Link></div>}
