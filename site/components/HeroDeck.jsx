@@ -46,6 +46,9 @@ export default function HeroDeck({ colors }) {
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
+  // Reset shows only once something has been moved off the page's opening state.
+  const changed = lrv !== START.lrv || sat !== START.sat || warm !== START.warm || brands.length > 0 || fam !== START.fam;
+  const reset = () => { setLrv(START.lrv); setSat(START.sat); setWarm(START.warm); setBrands([]); setFam(START.fam); setOpen(false); };
   const n = deck.length, spread = 96 / (n - 1);
   // Any number of brands can be on at once. None on, or all of them on, both mean every brand.
   const toggle = (key) => pools && setBrands((cur) => {
@@ -97,7 +100,7 @@ export default function HeroDeck({ colors }) {
           {bar("LRV", lrv, setLrv, "linear-gradient(90deg, #111, #fff)")}
           {bar("Saturation", sat, setSat, `linear-gradient(90deg, oklch(0.66 0 0), oklch(0.66 0.21 ${hue}))`)}
           {bar("Warmth", warm, setWarm, "linear-gradient(90deg, #6fa3d6, #d8d8d4 50%, #e7a04e)")}
-          <div className="bar brand"><span>Brand</span>
+          <div className={"bar brand" + (changed ? " dirty" : "")}><span>Brand</span>
             <div className="seg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
             <div className="acc" ref={acc}>
               <button type="button" className="acchead" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -111,6 +114,7 @@ export default function HeroDeck({ colors }) {
                 ))}
               </div>
             </div>
+            {changed && <button type="button" className="reset" onClick={reset}>Reset</button>}
           </div>
         </div>
         <Link className="btn o" href={`/${c.brandKey}/${c.slug}`}><span>Shop {c.n}</span></Link>
