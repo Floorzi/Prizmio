@@ -4,6 +4,7 @@ import { pageData, load, links } from "../../scripts/paint/page-data.mjs";
 import { deltaE2000, matchLabel, oklch, hexToLab } from "../../engine/color.mjs";
 import { idOf, BRANDS, brandName } from "./ids.js";
 import { FAMILIES } from "./families.js";
+import { POPULAR } from "./popular.js";
 import { differences, closeness, verdict, satPct } from "./words.js";
 import { buildScheme, SCHEMES } from "./schemes.js";
 
@@ -44,7 +45,6 @@ export function profile(brandKey, slug) {
 }
 
 // The colors people most often search by name. Order follows measured search demand (plan doc).
-const POPULAR = [["sherwin-williams", "alabaster"], ["benjamin-moore", "white-dove"], ["sherwin-williams", "agreeable-gray"], ["sherwin-williams", "accessible-beige"], ["benjamin-moore", "pale-oak"], ["sherwin-williams", "sea-salt"], ["sherwin-williams", "iron-ore"], ["sherwin-williams", "greek-villa"], ["behr", "swiss-coffee"], ["benjamin-moore", "hale-navy"], ["benjamin-moore", "revere-pewter"], ["sherwin-williams", "evergreen-fog"], ["sherwin-williams", "naval"], ["sherwin-williams", "repose-gray"], ["sherwin-williams", "tricorn-black"], ["benjamin-moore", "simply-white"], ["sherwin-williams", "pure-white"], ["sherwin-williams", "urbane-bronze"], ["benjamin-moore", "chantilly-lace"], ["farrow-ball", "hague-blue"], ["benjamin-moore", "october-mist"], ["farrow-ball", "setting-plaster"], ["sherwin-williams", "shoji-white"], ["benjamin-moore", "edgecomb-gray"]];
 export const popular = () => POPULAR.map(([b, s]) => colorBySlug(b, s)).filter(Boolean).map((c) => lite(c));
 
 // ---- Compare: two to four colors ----
