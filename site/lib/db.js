@@ -1,0 +1,100 @@
+// Server-side data access for every page. Reads the shared paint data one folder up.
+import path from "node:path";
+import { pageData, load, links } from "../../scripts/paint/page-data.mjs";
+import { deltaE2000, matchLabel, oklch, hexToLab } from "../../engine/color.mjs";
+import { idOf, BRANDS, brandName } from "./ids.js";
+import { FAMILIES } from "./families.js";
+import { differences, closeness, verdict, satPct } from "./words.js";
+import { buildScheme, SCHEMES } from "./schemes.js";
+
+process.env.PRIZMIO_DATA_DIR ||= path.join(/*turbopackIgnore: true*/ process.cwd(), "..", "data", "paint");
+
+let memo = null;
+export function db() {
+  if (memo) return memo;
+  const raw = load(), byId = new Map(), all = [];
+  for (const { key } of BRANDS) {
+    for (const c of raw[key].colors) {
+      c.brandKey = key; c.brand = raw[key].brand; c.id = idOf(c); c.ok = oklch(c.hex);
+      byId.set(c.id, c); all.push(c);
+    }
+  }
+  return (memo = { raw, byId, all });
+}
+export const lite = (c, extra = {}) => ({ n: c.name, code: c.code, hex: c.hex, lrv: c.lrv, slug: c.slug, id: c.id, brandKey: c.brandKey, brand: c.brand, family: c.family, ...extra });
+export const colorById = (id) => db().byId.get(id) || null;
+export const colorBySlug = (brandKey, slug) => db().raw[brandKey]?.bySlug.get(slug) || null;
+export const hrefOf = (c) => `/${c.brandKey}/${c.slug}`;
+const dE = (a, b) => deltaE2000(a.lab, b.lab);
+
+export function profile(brandKey, slug) {
+  const { raw } = db();
+  const d = pageData(brandKey, slug);
+  if (!d) return null;
+  delete d.all; delete d.brands;
+  // Every color on the page carries its id, family and its own sample and shop links.
+  const rich = (x) => {
+    const key = x.brandKey || brandKey, full = raw[key].bySlug.get(x.slug);
+    return { ...x, id: idOf(x), brandKey: key, brand: raw[key].brand, family: full?.family, ...(full ? links(key, full) : {}) };
+  };
+  d.c.id = idOf(d.c);
+  for (const k of ["strip", "coord", "compare", "whites", "matches", "refs"]) d[k] = d[k].map(rich);
+  d.count = raw[brandKey].count;
+  return d;
+}
+
+// The colors people most often search by name. Order follows measured search demand (plan doc).
+const POPULAR = [["sherwin-williams", "alabaster"], ["benjamin-moore", "white-dove"], ["sherwin-williams", "agreeable-gray"], ["sherwin-williams", "accessible-beige"], ["benjamin-moore", "pale-oak"], ["sherwin-williams", "sea-salt"], ["sherwin-williams", "iron-ore"], ["sherwin-williams", "greek-villa"], ["behr", "swiss-coffee"], ["benjamin-moore", "hale-navy"], ["benjamin-moore", "revere-pewter"], ["sherwin-williams", "evergreen-fog"], ["sherwin-williams", "naval"], ["sherwin-williams", "repose-gray"], ["sherwin-williams", "tricorn-black"], ["benjamin-moore", "simply-white"], ["sherwin-williams", "pure-white"], ["sherwin-williams", "urbane-bronze"], ["benjamin-moore", "chantilly-lace"], ["farrow-ball", "hague-blue"], ["benjamin-moore", "october-mist"], ["farrow-ball", "setting-plaster"], ["sherwin-williams", "shoji-white"], ["benjamin-moore", "edgecomb-gray"]];
+export const popular = () => POPULAR.map(([b, s]) => colorBySlug(b, s)).filter(Boolean).map((c) => lite(c));
+
+// ---- Compare: two to four colors ----
+export function parsePair(pair) {
+  const ids = String(pair).split("-vs-");
+  if (ids.length < 2 || ids.length > 4) return null;
+  const cs = ids.map(colorById);
+  return cs.every(Boolean) && new Set(ids).size === ids.length ? cs : null;
+}
+export const pairSlug = (cs) => cs.map((c) => c.id).join("-vs-");
+export function compareData(cs) {
+  const a = lite(cs[0]);
+  const rows = cs.map((c) => ({ ...lite(c), rgb: c.rgb, sat: satPct(c.hex), undertone: c.undertone, lab: c.lab, familyShown: c.familyShown || c.family, ...links(c.brandKey, c), href: hrefOf(c) }));
+  const others = cs.slice(1).map((c) => { const b = lite(c), { parts, dE: d } = differences(a, b); return { id: c.id, parts, dE: +d.toFixed(1), label: closeness(d), verdict: verdict(a, b) }; });
+  return { rows, others };
+}
+
+// ---- Match: the closest colors in other brands ----
+export function matchData(c, brandKey, k = 6) {
+  const out = [];
+  for (const { key } of BRANDS) {
+    if (key === c.brandKey || (brandKey && key !== brandKey)) continue;
+    const seen = new Set();
+    const best = db().raw[key].colors.map((x) => ({ x, d: dE(c, x) })).sort((p, q) => p.d - q.d).filter(({ x }) => !seen.has(x.name) && seen.add(x.name)).slice(0, k);
+    out.push({ key, brand: brandName(key), list: best.map(({ x, d }) => ({ ...lite(x), dE: +d.toFixed(2), label: matchLabel(d), diff: differences(lite(c), lite(x)).parts, ...links(key, x), href: hrefOf(x) })) });
+  }
+  return out;
+}
+
+// ---- Palette ----
+export function paletteData(c, scheme) {
+  const s = buildScheme(c.hex, scheme), B = db().raw[c.brandKey];
+  const nearestPaint = (hex) => {
+    const o = { lab: hexToLab(hex) };
+    let best = null, bd = 1e9;
+    for (const x of B.colors) { if (x === c) continue; const d = dE(o, x); if (d < bd) { bd = d; best = x; } }
+    return best && { ...lite(best), href: hrefOf(best) };
+  };
+  const coord = (c.coordinating || []).map((k) => B.byCode.get(k)).filter(Boolean).map((x) => ({ ...lite(x), href: hrefOf(x) }));
+  return { ...s, acc: s.acc.map((x) => ({ ...x, paint: nearestPaint(x.hex) })), coord, schemes: Object.entries(SCHEMES).map(([key, v]) => ({ key, name: v.name })) };
+}
+
+// ---- Color-word lists ----
+let famMemo = null;
+export function familyLists() {
+  if (famMemo) return famMemo;
+  const { all } = db();
+  return (famMemo = FAMILIES.map((f) => ({ ...f, colors: all.filter((c) => f.test(c, c.ok)) })));
+}
+export const familyList = (slug) => familyLists().find((f) => `${f.slug}-paint-colors` === slug) || null;
+export const brandColors = (key) => db().raw[key]?.colors || null;
+export const totalCount = () => db().all.length;
+export { links };

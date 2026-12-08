@@ -5,14 +5,15 @@ import path from "node:path";
 import { deltaE2000, matchLabel, differenceNote, describe } from "./color-math.mjs";
 import { saturation, oklch, maxChroma, hexOf } from "./oklch.mjs";
 
-const DIR = path.join(process.cwd(), "data", "paint");
+// The site runs from site/, so it points PRIZMIO_DATA_DIR at the data folder.
+const dataDir = () => process.env.PRIZMIO_DATA_DIR || path.join(process.cwd(), "data", "paint");
 const BRANDS = ["sherwin-williams", "benjamin-moore", "behr", "farrow-ball"];
 let cache = null;
 export function load() {
   if (cache) return cache;
   cache = {};
   for (const key of BRANDS) {
-    const f = path.join(DIR, `${key}.json`);
+    const f = path.join(dataDir(), `${key}.json`);
     if (!fs.existsSync(f)) continue;
     const j = JSON.parse(fs.readFileSync(f, "utf8"));
     j.byCode = new Map(j.colors.map((c) => [c.code, c]));
