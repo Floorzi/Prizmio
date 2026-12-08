@@ -53,9 +53,15 @@ export function pickDeck(pools, lrv, sat, brands = [], warm = START.warm) {
   return DECK.map((d) => {
     const mine = brands.length ? pools.get(d.fam).filter((p) => brands.includes(p.c.brandKey)) : pools.get(d.fam);
     const inLim = mine.filter((p) => p.ok), from = inLim.length ? inLim : mine;
+    // A family cannot follow a slider past its own range (no purple is 100% saturated, no white is
+    // LRV 20). Past that point the target stops at the family's limit, so the chip holds still
+    // instead of chasing the last point of one number at the cost of everything else.
+    let l0 = Infinity, l1 = -Infinity, s0 = Infinity, s1 = -Infinity;
+    for (const p of from) { if (p.l < l0) l0 = p.l; if (p.l > l1) l1 = p.l; if (p.s < s0) s0 = p.s; if (p.s > s1) s1 = p.s; }
+    const tl = Math.min(l1, Math.max(l0, lrv)), ts = Math.min(s1, Math.max(s0, sat));
     let best = null, bd = Infinity;
     for (const p of from) {
-      const dl = (p.l - lrv) / 100, ds = (p.s - sat) / 100, dw = (p.w - warm) / 100;
+      const dl = (p.l - tl) / 100, ds = (p.s - ts) / 100, dw = (p.w - warm) / 100;
       // hue means little on a nearly gray member of a color family, so warmth counts for less there
       const dist = dl * dl + ds * ds + 1.2 * dw * dw * (d.warm ? Math.min(1, p.s / 30) : 1);
       if (dist < bd) { bd = dist; best = p; }
