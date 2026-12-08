@@ -32,6 +32,8 @@ if (sold) {
   const items = {};
   for (const key of BR) for (const [k, v] of Object.entries(sold[key]?.map || {})) { const [slug, code] = k.split("|"); items[`${slug}-${codeSlug(code)}`] = v[1]; }
   const affFile = path.join(dir, "affiliate.json"), aff = fs.existsSync(affFile) ? JSON.parse(fs.readFileSync(affFile, "utf8")) : {};
-  fs.writeFileSync(path.join(here, "..", "public", "samples.json"), JSON.stringify({ track: aff.samplize || "", items }));
+  // the tracking link goes out only in the live prizmio.com build (see trackingOn in page-data.mjs)
+  const trackingOn = process.env.VERCEL_ENV === "production" || process.env.PRIZMIO_TRACK === "1";
+  fs.writeFileSync(path.join(here, "..", "public", "samples.json"), JSON.stringify({ track: trackingOn ? aff.samplize || "" : "", items }));
   console.log("samples.json", Object.keys(items).length, "items");
 }
