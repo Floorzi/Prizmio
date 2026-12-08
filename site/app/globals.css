@@ -349,7 +349,8 @@ body:has(.dock) .foot { padding-bottom: 110px; }
 
 /* ---------- Tool pickers ---------- */
 .tool { min-height: min(100svh, 900px); display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3vw, 36px); padding: 110px var(--pad) 60px; }
-.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 900px; }
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 170px)); gap: 12px; }
+@media (max-width: 640px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .slot { position: relative; aspect-ratio: 5 / 6; border-radius: 3px; border: 1px dashed color-mix(in srgb, currentColor 46%, transparent); display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; font-weight: 700; background: var(--c, transparent); color: var(--i, inherit); }
 .slot.full { border: 0; box-shadow: var(--shadow); }
 .slot small { font-weight: 500; opacity: .8; }
