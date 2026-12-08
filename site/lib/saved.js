@@ -31,13 +31,13 @@ export const swatchOf = (c) => {
 };
 export const useSaved = () => useSyncExternalStore(subscribe, snapshot, () => NONE);
 export const isSaved = (id) => snapshot().some((c) => c.id === id);
-// Newest first. Returns true when the swatch was added, false when it was taken out, and "full"
+// In the order they were saved, newest last, beside the drawer's + chip. Returns true when the swatch was added, false when it was taken out, and "full"
 // when there was no room (nothing changes; the drawer opens to say so).
 export function toggleSaved(sw) {
   const cur = snapshot();
   if (cur.some((c) => c.id === sw.id)) { write(cur.filter((c) => c.id !== sw.id)); return false; }
   if (cur.length >= MAX) return "full";
-  write([sw, ...cur]);
+  write([...cur, sw]);
   return true;
 }
 export const removeSaved = (id) => write(snapshot().filter((c) => c.id !== id));

@@ -57,7 +57,7 @@ export default function Tray() {
   const [hold, setHold] = useState(null), [dragId, setDragId] = useState(null), [ghost, setGhost] = useState(null), [split, setSplit] = useState({ ids: [], side: "left" });
   const [toast, setToast] = useState(null), [hint, setHint] = useState(false);
   const panel = useRef(null), drag = useRef(null), row = useRef(null), dg = useRef(null), flipFrom = useRef(null), quiet = useRef(0), toastTimer = useRef(0), ghostRef = useRef(null);
-  const n = saved.length, last = saved[0], full = n >= MAX;
+  const n = saved.length, last = saved[n - 1], full = n >= MAX, grew = useRef(0);
   const say = (t, ms = 5000) => { clearTimeout(toastTimer.current); setToast(t); toastTimer.current = setTimeout(() => setToast(null), ms); };
 
   // A chip was saved somewhere on the page: fly a small chip from there into the drawer handle.
@@ -130,6 +130,8 @@ export default function Tray() {
     el.addEventListener("touchmove", stop, { passive: false });
     return () => el.removeEventListener("touchmove", stop);
   }, [n > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A color was added: bring the end of the row, with the new chip and the +, into view.
+  useEffect(() => { if (n > grew.current && row.current) row.current.scrollTo({ left: row.current.scrollWidth, behavior: grew.current ? "smooth" : "auto" }); grew.current = n; }, [n, open]);
   // After a reorder, slide the other chips to their new places.
   useLayoutEffect(() => {
     const from = flipFrom.current; flipFrom.current = null;
@@ -324,7 +326,7 @@ export default function Tray() {
             <i className="grab" />
             <div className="row">
               <b className="disp">My Swatches</b><span key={bump} className="count">{n}</span>
-              <div className="minis" aria-hidden="true">{saved.slice(0, 9).map((c) => <i key={c.id} style={{ "--c": c.hex }} />)}</div>
+              <div className="minis" aria-hidden="true">{saved.slice(-9).map((c) => <i key={c.id} style={{ "--c": c.hex }} />)}</div>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
             </div>
           </div>

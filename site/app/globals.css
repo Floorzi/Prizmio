@@ -150,9 +150,9 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
 .fan[aria-pressed="true"] { --lift: calc(var(--w) * -.19); }
 /* Under the deck: sliders and brand, the two buttons, then search. Stacked by default so the
    buttons always have their own row; on a wide screen the buttons move out to the two ends. */
-.herofoot { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "bars bars" "shop all" "search search"; gap: 12px; align-items: center; }
-.herofoot .btn { min-height: 50px; padding: 0 22px; font-size: 16px; min-width: 0; grid-area: shop; justify-self: start; max-width: 100%; transition: transform .12s var(--ease), background .2s, color .2s, border-color .2s; }
-.herofoot .btn.main { grid-area: all; justify-self: end; }
+.herofoot { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "bars bars" "shop all" "search search"; gap: 12px; align-items: center; width: 100%; max-width: 760px; margin-inline: auto; }
+.herofoot .btn { min-height: 50px; padding: 0 22px; font-size: 16px; min-width: 0; grid-area: shop; justify-self: stretch; transition: transform .12s var(--ease), background .2s, color .2s, border-color .2s; }
+.herofoot .btn.main { grid-area: all; }
 .herofoot .btn span { overflow: hidden; text-overflow: ellipsis; }
 .herofoot .glass { grid-area: search; width: 100%; max-width: 760px; margin-inline: auto; }
 .herofoot .glass .search input { height: 56px; }
@@ -189,8 +189,9 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
 .accpanel button[aria-selected="true"] { background: rgba(255,255,255,.14); }
 .accpanel button[aria-selected="true"] i { opacity: 1; }
 @media (min-width: 1280px) {
-  .herofoot { grid-template-columns: minmax(0, 1fr) minmax(0, 700px) minmax(0, 1fr); grid-template-areas: "shop bars all" ". search ."; gap: 14px 24px; }
-  .herofoot .btn { min-height: 54px; padding: 0 28px; }
+  .herofoot { grid-template-columns: minmax(0, 1fr) minmax(0, 700px) minmax(0, 1fr); grid-template-areas: "shop bars all" ". search ."; gap: 14px 24px; max-width: none; }
+  .herofoot .btn { min-height: 54px; padding: 0 28px; justify-self: start; max-width: 100%; }
+  .herofoot .btn.main { justify-self: end; }
 }
 /* A wide but short screen (a small laptop): the two sliders share a row to leave the deck room. */
 @media (min-width: 1280px) and (max-height: 780px) {
