@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import FitText from "./FitText.jsx";
 import Search from "./Search.jsx";
@@ -8,22 +9,38 @@ import { ink, fl, BRANDS } from "../lib/ids.js";
 import { loadIndex } from "../lib/index-client.js";
 import { deckPools, pickDeck, START } from "../lib/deck.js";
 import { oklch } from "../../engine/color.mjs";
+import { featuredSpecs } from "../lib/specs.js";
 
 // The home page hero: a painted wall, an edge-to-edge headline and a fan deck in front of it.
-// One chip per color family. The two sliders set the LRV and saturation every chip aims for, the
+// One chip per color family. The three sliders set the LRV, saturation and warmth every chip aims for, the
 // brand row narrows the paints to one or more brands, and each family shows its closest paint. Pick a chip
 // and the whole wall is repainted, and the two buttons follow it: that paint on the left, the
 // whole family on the right. The whole hero fits one screen, so nothing here needs a scroll.
+const HOME_KEY = "prizmio:home";
 const TIPS = {
   LRV: "Light Reflectance Value: how much light a paint reflects, from 0 (black) to 100 (white).",
   Saturation: "How strong the color is, from gray at 0 to vivid at 100.",
+  Warmth: "Cooler to the left, warmer to the right. On whites, grays and blacks this is the undertone.",
 };
 export default function HeroDeck({ colors }) {
-  const [fam, setFam] = useState(START.fam), [lrv, setLrv] = useState(START.lrv), [sat, setSat] = useState(START.sat), [brands, setBrands] = useState([]), [pools, setPools] = useState(null), [open, setOpen] = useState(false), [tip, setTip] = useState(null);
+  const [fam, setFam] = useState(START.fam), [lrv, setLrv] = useState(START.lrv), [sat, setSat] = useState(START.sat), [warm, setWarm] = useState(START.warm), [brands, setBrands] = useState([]), [pools, setPools] = useState(null), [open, setOpen] = useState(false), [tip, setTip] = useState(null);
   const acc = useRef(null);
   useEffect(() => { loadIndex().then((ix) => setPools(deckPools(ix.list))).catch(() => {}); }, []);
-  const deck = useMemo(() => (pools ? pickDeck(pools, lrv, sat, brands) : colors), [pools, lrv, sat, brands, colors]);
+  // The page is remembered for the visit: go to a color's page and come back, and the sliders,
+  // the brands and the chip in front are as they were left. (Reset puts back the opening state.)
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(HOME_KEY) || "null");
+      if (v) { setLrv(v.lrv); setSat(v.sat); setWarm(v.warm); setBrands(Array.isArray(v.brands) ? v.brands : []); setFam(v.fam); }
+    } catch {}
+    restored.current = true;
+  }, []);
+  useEffect(() => { if (restored.current) try { sessionStorage.setItem(HOME_KEY, JSON.stringify({ lrv, sat, warm, brands, fam })); } catch {} }, [lrv, sat, warm, brands, fam]);
+  const deck = useMemo(() => (pools ? pickDeck(pools, lrv, sat, brands, warm) : colors), [pools, lrv, sat, brands, warm, colors]);
   const i = Math.max(0, deck.findIndex((x) => x.fam === fam));
+  const router = useRouter();
+  const [peek, setPeek] = useState(null), press = useRef(null);
   const stage = useRef(null), c = deck[i], pink = ink(c.hex), hue = oklch(c.hex).h.toFixed(0);
   useEffect(() => { document.documentElement.style.setProperty("--hero-ink", pink); return () => document.documentElement.style.removeProperty("--hero-ink"); }, [pink]);
   useEffect(() => {
@@ -45,6 +62,45 @@ export default function HeroDeck({ colors }) {
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
+  // Press and hold a chip: a larger preview with its numbers, for as long as it is held. Slide
+  // the finger across the fan and the preview moves to whichever chip is under it. Letting go
+  // after a drag brings the last chip to the front; a hold that never moved changes nothing.
+  const famAt = (x, y) => document.elementsFromPoint(x, y).find((el) => el.classList?.contains("fan"))?.dataset.fam;
+  const fanDown = (x) => (e) => {
+    if (e.button || e.target.closest(".save")) return;
+    const p = (press.current = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, held: false, el: e.currentTarget, fam: x.fam, start: x.fam });
+    p.lift = () => {
+      if (press.current !== p || p.held) return;
+      clearTimeout(p.timer); p.held = true;
+      try { p.el.setPointerCapture(p.pid); } catch {}
+      try { navigator.vibrate?.(8); } catch {}
+      setPeek({ fam: x.fam, x: p.x0, y: p.y0 });
+    };
+    p.timer = setTimeout(p.lift, e.pointerType === "mouse" ? 380 : 260);
+  };
+  const fanMove = (e) => {
+    const p = press.current; if (!p || e.pointerId !== p.pid) return;
+    // a drag need not wait out the hold: it starts the preview at once
+    if (!p.held) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 8) return; p.lift(); }
+    const f = famAt(e.clientX, e.clientY);
+    if (f) { if (f !== p.fam) p.dragged = true; p.fam = f; }
+    setPeek({ fam: p.fam, x: e.clientX, y: e.clientY });
+  };
+  const fanUp = (e) => {
+    const p = press.current; if (!p || (e && e.pointerId !== p.pid)) return;
+    clearTimeout(p.timer); press.current = null;
+    // let go after dragging across the fan: the last chip under the finger comes to the front
+    if (p.held && p.dragged && e?.type === "pointerup") setFam(p.fam);
+    if (p.held) { setPeek(null); skipClick.current = true; setTimeout(() => { skipClick.current = false; }, 350); }
+  };
+  const skipClick = useRef(false);
+  // A tap on another chip brings it to the front and paints the wall. A tap on the chip already
+  // in front opens that color's page.
+  const pickFan = (x, front) => { if (front) router.push(`/${x.brandKey}/${x.slug}`); else setFam(x.fam); };
+  const pc = peek && deck.find((x) => x.fam === peek.fam);
+  // Reset shows only once something has been moved off the page's opening state.
+  const changed = lrv !== START.lrv || sat !== START.sat || warm !== START.warm || brands.length > 0 || fam !== START.fam;
+  const reset = () => { setLrv(START.lrv); setSat(START.sat); setWarm(START.warm); setBrands([]); setFam(START.fam); setOpen(false); };
   const n = deck.length, spread = 96 / (n - 1);
   // Any number of brands can be on at once. None on, or all of them on, both mean every brand.
   const toggle = (key) => pools && setBrands((cur) => {
@@ -82,8 +138,9 @@ export default function HeroDeck({ colors }) {
         {corners("wd")}
         <div className="deck">
           {deck.map((x, k) => (
-            <div key={x.fam} role="button" tabIndex={0} className="fan" aria-pressed={k === i} aria-label={`${x.fam}: paint the wall ${x.n}`}
-              onClick={() => setFam(x.fam)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFam(x.fam); } }}
+            <div key={x.fam} data-fam={x.fam} data-peek={peek?.fam === x.fam || undefined} role="button" tabIndex={0} className="fan" aria-pressed={k === i} aria-label={k === i ? `${x.n}, ${x.fam}. Open this color` : `${x.fam}: paint the wall ${x.n}`}
+              onPointerDown={fanDown(x)} onPointerMove={fanMove} onPointerUp={fanUp} onPointerCancel={fanUp} onContextMenu={(e) => e.preventDefault()}
+              onClick={() => { if (!skipClick.current) pickFan(x, k === i); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickFan(x, k === i); } }}
               style={{ "--c": x.hex, "--a": (k - (n - 1) / 2) * spread + "deg", "--z": (k === i ? 40 : 10 - Math.abs(k - (n - 1) / 2) * 6) + "px", zIndex: k === i ? 20 : 10 - Math.abs(k - i) }}>
               <span>{x.fam}<small>{x.n}</small></span><u />
               {k === i && <SaveButton c={x} />}
@@ -91,13 +148,22 @@ export default function HeroDeck({ colors }) {
           ))}
         </div>
       </div>
+      {pc && (
+        // held: a larger look at the chip with its numbers, gone the moment it is let go
+        <div className="holdcard fanhold wall" style={{ "--paint": pc.hex, "--pink": ink(pc.hex), "--x": peek.x + "px", "--y": peek.y - 34 + "px" }} aria-hidden="true">
+          <p>{pc.brand}</p>
+          <h3 className="disp">{pc.n}</h3>
+          <dl>{featuredSpecs(pc).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      )}
       <div className="herofoot onpaint">
         <div className="bars">
           {bar("LRV", lrv, setLrv, "linear-gradient(90deg, #111, #fff)")}
           {bar("Saturation", sat, setSat, `linear-gradient(90deg, oklch(0.66 0 0), oklch(0.66 0.21 ${hue}))`)}
-          <div className="bar brand"><span>Brand</span>
-            <div className="seg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
-            <div className="acc" ref={acc}>
+          {bar("Warmth", warm, setWarm, "linear-gradient(90deg, #6fa3d6, #d8d8d4 50%, #e7a04e)")}
+          <div className={"bar brand" + (changed ? " dirty" : "")}><span>Brand</span>
+            <div className="brandseg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
+            <div className="brandmenu" ref={acc}>
               <button type="button" className="acchead" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
                 <span>{chosen}</span><i />
               </button>
@@ -109,9 +175,10 @@ export default function HeroDeck({ colors }) {
                 ))}
               </div>
             </div>
+            {changed && <button type="button" className="reset" onClick={reset}>Reset</button>}
           </div>
         </div>
-        <Link className="btn o" href={`/${c.brandKey}/${c.slug}`}><span>Shop {c.n}</span></Link>
+        <Link className="btn o" href={`/${c.brandKey}/${c.slug}`} data-long={c.n.length > 22 ? "2" : c.n.length > 14 ? "1" : undefined}><span>Shop {c.n}</span></Link>
         <Link className="btn main" href={c.famHref}>Shop All {c.plural}</Link>
         <div className="glass"><Search up placeholder="Search colors" /></div>
       </div>

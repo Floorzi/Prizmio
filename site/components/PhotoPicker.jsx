@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadIndex } from "../lib/index-client.js";
 import { hexToLab, deltaE2000, matchLabel, toLinear, toSrgb } from "../../engine/color.mjs";
 import { BRANDS, ink } from "../lib/ids.js";
+import { takePhoto } from "../lib/photo.js";
 
 const hex2 = (rgb) => "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
 // Average a small patch in linear light, so the result is the color a camera actually recorded there.
@@ -39,6 +40,12 @@ export default function PhotoPicker() {
     const v = sample(c.getContext("2d", { willReadFrequently: true }), x, y, Math.max(3, Math.round(c.width / 160)));
     if (mode === "white") { setWhite(v); setMode("pick"); } else { setLin(v); setPt({ x: (x / c.width) * 100, y: (y / c.height) * 100 }); }
   };
+  // a photo chosen in the header's camera menu arrives here
+  useEffect(() => {
+    const give = () => { const f = takePhoto("match"); if (f) load(f); };
+    give(); window.addEventListener("prizmio:photo", give);
+    return () => window.removeEventListener("prizmio:photo", give);
+  }, []);
   const drag = (e) => { if (e.buttons || e.pointerType === "touch") tap(e); };
 
   // White balance: scale each channel so the thing you marked as white comes out neutral.

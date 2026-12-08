@@ -51,7 +51,7 @@ export function Footer() {
       <div className="wrap">
         <div className="cols">
           {col("Brands", [["/sherwin-williams", "Sherwin-Williams"], ["/benjamin-moore", "Benjamin Moore"], ["/behr", "Behr"], ["/farrow-ball", "Farrow & Ball"]])}
-          {col("Tools", [["/compare", "Compare colors"], ["/match", "Match across brands"], ["/palette", "Build a palette"], ["/pick", "Pick a color from a photo"]])}
+          {col("Tools", [["/compare", "Compare colors"], ["/match", "Match across brands"], ["/palette", "Build a palette"], ["/pick", "Match My Photo"]])}
           {col("Colors", [["/white-paint-colors", "White"], ["/greige-paint-colors", "Greige"], ["/sage-green-paint-colors", "Sage green"], ["/navy-blue-paint-colors", "Navy blue"], ["/colors", "Every color list"]])}
         </div>
         <p>Screens vary, so order a sample before you buy. A match is the closest color by our calculation, not the same formula. Some links earn a commission. Color names belong to their brands.</p>

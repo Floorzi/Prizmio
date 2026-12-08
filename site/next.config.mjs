@@ -3,11 +3,17 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 // The color engine and the paint data live one folder up and are shared with the phone app.
 const root = path.join(here, "..");
+const PAINT = process.env.PRIZMIO_PAINT_API || (process.env.VERCEL ? "" : "http://localhost:3005");
 export default {
   turbopack: { root },
   outputFileTracingRoot: root,
   outputFileTracingIncludes: { "/**": ["../data/paint/*.json"] },
   poweredByHeader: false,
+  // Paint My Photo needs the wall-finding model, which runs on its own computer. Its address is
+  // PRIZMIO_PAINT_API; off Vercel it defaults to the local test server (node web/serve.mjs).
+  // Without one the camera menu leaves Paint My Photo out.
+  env: { NEXT_PUBLIC_PAINT: PAINT ? "1" : "0" },
+  async rewrites() { return PAINT ? [{ source: "/paint-api/:path*", destination: PAINT + "/api/:path*" }] : []; },
   // The live site has one address. Anyone who reaches the production build through one of the
   // host's own .vercel.app names is sent on to prizmio.com: affiliate links are registered to
   // that address only, so they must never be shown anywhere else.

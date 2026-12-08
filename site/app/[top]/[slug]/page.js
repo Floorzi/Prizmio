@@ -90,7 +90,7 @@ export default async function Page({ params }) {
           </div>
         </div>
       </header>
-      <nav className="subnav" aria-label="On this page"><div className="wrap"><i /><a href="#color">Color</a><a href="#compare">Compare</a>{d.matches.length > 0 && <a href="#matches">Other brands</a>}<a href="#pairings">Pairings</a><a href="#calculator">Calculator</a><a href="#specs">Specs</a><a href="#buy">Buy</a></div></nav>
+      <nav className="subnav" aria-label="On this page"><div className="wrap"><a href="#color">Color</a><a href="#compare">Compare</a><a href="#pairings">Pairings</a><a href="#specs">Specs</a><a href="#buy">Buy</a></div></nav>
 
       <section className="sec" id="color">
         <div className="wrap">
@@ -140,20 +140,13 @@ export default async function Page({ params }) {
       <section className="sec" id="pairings">
         <div className="wrap">
           <div className="sechead"><h2 className="title">Pairings</h2></div>
-          <Pairings c={c} whites={d.whites} darkest={d.strip.length ? d.strip[d.strip.length - 1].hex : null} />
+          <Pairings c={c} whites={d.whites} />
           {d.coord.length > 0 && (
             <>
               <h3 className="sub title">Coordinating colors from {c.brand}</h3>
-              <div className="chips" style={{ maxWidth: 760 }}>{d.coord.map((x) => <Chip key={x.code} c={x} sub={`${x.code} · LRV ${fl(x.lrv)}`} />)}</div>
+              <div className="chips coordrow" style={{ "--n": d.coord.length }}>{d.coord.map((x) => <Chip key={x.code} c={x} sub={`${x.code} · LRV ${fl(x.lrv)}`} />)}</div>
             </>
           )}
-        </div>
-      </section>
-
-      <section className="sec" id="calculator">
-        <div className="wrap">
-          <div className="sechead"><h2 className="title">How much paint</h2></div>
-          <Calculator />
         </div>
       </section>
 
@@ -174,14 +167,17 @@ export default async function Page({ params }) {
 
       <section className="sec" id="buy">
         <div className="wrap">
+          <div className="sechead"><h2 className="title">Buy</h2></div>
           <div className="buy">
             <div className="sw" style={{ background: c.hex }} />
             <div>
-              <h2 className="title">{c.n}</h2>
+              <h3 className="title">{c.n}</h3>
               <p className="mut">{[c.brand, c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</p>
               <Cta name={c.n} hex={c.hex} sample={c.sample} shop={c.shop} store={c.store} c={c} />
             </div>
           </div>
+          <h3 className="sub title">How much paint</h3>
+          <Calculator />
         </div>
       </section>
       <AfterHero><Dock c={c} /></AfterHero>
