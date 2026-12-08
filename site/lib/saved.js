@@ -42,3 +42,9 @@ export function toggleSaved(sw) {
 }
 export const removeSaved = (id) => write(snapshot().filter((c) => c.id !== id));
 export const clearSaved = () => write(NONE);
+// The visitor dragged the chips into a new order: ids, first to last.
+export function reorderSaved(ids) {
+  const cur = snapshot(), by = new Map(cur.map((c) => [c.id, c]));
+  const next = ids.map((id) => by.get(id)).filter(Boolean);
+  if (next.length === cur.length) write(next);
+}

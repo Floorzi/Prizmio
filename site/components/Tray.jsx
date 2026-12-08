@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { MAX, clearSaved, removeSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { MAX, clearSaved, removeSaved, reorderSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
 import { loadIndex } from "../lib/index-client.js";
-import { hexToLab, deltaE2000 } from "../../engine/color.mjs";
+import { hexToLab, deltaE2000, saturation } from "../../engine/color.mjs";
 import { ink } from "../lib/ids.js";
 
 const MAXPICK = 4;
@@ -35,13 +35,19 @@ function nearby(list, base, skip) {
 
 // The swatch drawer. It sits along the bottom edge of every page once a color has been saved,
 // closed down to its handle. Tap the handle or drag it to pull the drawer open, and the same to
-// push it shut. Inside, saved colors are real paint chips: tap chips to pick them up (four at
-// most) and they line up edge to edge in the strip at the top, the way you would hold samples
-// together. The outlined blank chip adds more: it offers four colors near the last one saved.
+// push it shut. Inside, saved colors are paint chips with a thin label: name and brand.
+//   - Tap a chip, or press and hold and let go, and it opens up over the drawer as that paint,
+//     with its numbers (LRV, saturation, RGB, hex) and the way to its page.
+//   - Press and hold, then drag, to move a chip next to another one. The order is kept.
+//   - The round bubble on a chip picks it for Compare, four at most.
+// The outlined blank chip adds more: it offers four colors near the last one saved.
+const inside = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
 export default function Tray() {
   const saved = useSaved(), path = usePathname(), router = useRouter();
-  const [open, setOpen] = useState(false), [pick, setPick] = useState([]), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null);
-  const panel = useRef(null), drag = useRef(null);
+  const [open, setOpen] = useState(false), [pick, setPick] = useState([]), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null), [lifted, setLifted] = useState(null), [peek, setPeek] = useState(null);
+  const panel = useRef(null), drag = useRef(null), grid = useRef(null), scroller = useRef(null), body = useRef(null), peekEl = useRef(null), dg = useRef(null), flipFrom = useRef(null), quiet = useRef(0);
   const n = saved.length, last = saved[0], full = n >= MAX;
 
   // A chip was saved somewhere on the page: fly a small chip from there into the drawer handle.
@@ -73,9 +79,31 @@ export default function Tray() {
   // Pages leave room for the closed drawer along their bottom edge.
   useEffect(() => { if (n) document.documentElement.dataset.tray = "1"; else delete document.documentElement.dataset.tray; }, [n]);
   useEffect(() => { setOpen(false); }, [path]);
-  // Opening the drawer picks up the newest few, so there is a comparison to look at straight away.
-  useEffect(() => { if (open) setPick(saved.slice(0, Math.min(MAXPICK, saved.length)).map((c) => c.id)); else setAdding(false); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setPick((p) => p.filter((id) => saved.some((c) => c.id === id))); if (!saved.length) setOpen(false); }, [saved]);
+  useEffect(() => { if (!open) { setAdding(false); setPeek(null); } }, [open]);
+  useEffect(() => { setPick((p) => p.filter((id) => saved.some((c) => c.id === id))); setPeek((k) => (k && saved.some((c) => c.id === k.id) ? k : null)); if (!saved.length) setOpen(false); }, [saved]);
+  // While a chip is lifted the list must not scroll under the finger.
+  useEffect(() => {
+    const el = grid.current; if (!el) return;
+    const hold = (e) => { if (dg.current?.lifted) e.preventDefault(); };
+    el.addEventListener("touchmove", hold, { passive: false });
+    return () => el.removeEventListener("touchmove", hold);
+  }, [n > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // After a reorder: keep the dragged chip under the finger, and slide the others to their new places.
+  useLayoutEffect(() => {
+    const d = dg.current, from = flipFrom.current; flipFrom.current = null;
+    if (d?.moved) place(d, d.px, d.py);
+    if (!from || !grid.current) return;
+    for (const el of grid.current.querySelectorAll(".traychip")) {
+      const was = from.get(el.dataset.id); if (!was || el === d?.el) continue;
+      const r = el.getBoundingClientRect(), dx = was.left - r.left, dy = was.top - r.top;
+      if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .7, .1, 1)" });
+    }
+  }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A chip opening up: it grows out of where the chip sits.
+  useLayoutEffect(() => {
+    if (!peek || !peekEl.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    peekEl.current.animate([{ clipPath: peek.from, opacity: 0.6 }, { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }], { duration: 440, easing: "cubic-bezier(.2, .7, .1, 1)" });
+  }, [peek]);
   useEffect(() => {
     if (!open) return;
     const esc = (e) => { if (e.key === "Escape") setOpen(false); };
@@ -141,10 +169,63 @@ export default function Tray() {
     setTimeout(() => document.addEventListener("visibilitychange", late), 1700);
   };
 
+  // ---- a chip under the finger: tap, hold, drag ----
+  function place(d, x, y) {
+    const g = grid.current.getBoundingClientRect();
+    d.px = x; d.py = y;
+    d.el.style.transform = `translate(${x - g.left - d.el.offsetLeft - d.gx}px, ${y - g.top - d.el.offsetTop - d.gy}px) scale(1.06) rotate(-1.5deg)`;
+  }
+  const lift = (d) => {
+    if (dg.current !== d || d.lifted) return;
+    d.lifted = true; clearTimeout(d.timer); setLifted(d.id);
+    try { d.el.setPointerCapture(d.pid); } catch {}
+    try { navigator.vibrate?.(8); } catch {}
+  };
+  const chipDown = (c) => (e) => {
+    if (e.button || e.target.closest("button, a")) return;
+    const el = e.currentTarget, r = el.getBoundingClientRect(), touch = e.pointerType !== "mouse";
+    const d = (dg.current = { id: c.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, lifted: false, moved: false, touch });
+    d.timer = setTimeout(() => lift(d), touch ? 260 : 380);
+  };
+  const chipMove = (e) => {
+    const d = dg.current; if (!d || e.pointerId !== d.pid) return;
+    const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 7;
+    if (!d.lifted) {
+      if (!far) return;
+      if (d.touch) { clearTimeout(d.timer); dg.current = null; return; } // the finger is scrolling the list
+      lift(d); // a mouse drags at once
+    }
+    if (far) d.moved = true;
+    if (!d.moved) return;
+    place(d, e.clientX, e.clientY);
+    const sc = scroller.current.getBoundingClientRect();
+    if (e.clientY < sc.top + 40) scroller.current.scrollTop -= 12; else if (e.clientY > sc.bottom - 40) scroller.current.scrollTop += 12;
+    if (performance.now() < quiet.current) return;
+    const over = [...grid.current.querySelectorAll(".traychip")].find((el) => el !== d.el && inside(el.getBoundingClientRect(), e.clientX, e.clientY));
+    if (!over) return;
+    const ids = saved.map((x) => x.id), from = ids.indexOf(d.id), to = ids.indexOf(over.dataset.id);
+    if (from < 0 || to < 0 || from === to) return;
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    flipFrom.current = new Map([...grid.current.querySelectorAll(".traychip")].map((el) => [el.dataset.id, el.getBoundingClientRect()]));
+    quiet.current = performance.now() + 240;
+    reorderSaved(ids);
+  };
+  const chipUp = (tapped) => (e) => {
+    const d = dg.current; if (!d || (e && e.pointerId !== d.pid)) return;
+    clearTimeout(d.timer); dg.current = null; setLifted(null);
+    d.el.style.transition = "transform .22s cubic-bezier(.2, .7, .1, 1)"; d.el.style.transform = "";
+    setTimeout(() => { d.el.style.transition = ""; }, 240);
+    if (tapped && !d.moved) openPeek(d.id, d.el); // a tap, or a hold let go where it was
+  };
+  const openPeek = (id, el) => {
+    const b = body.current.getBoundingClientRect(), r = el.getBoundingClientRect();
+    setPeek({ id, from: `inset(${r.top - b.top}px ${b.right - r.right}px ${b.bottom - r.bottom}px ${r.left - b.left}px round 3px)` });
+  };
+
   if (!n) return null;
-  const toggle = (id) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-MAXPICK)));
-  const held = pick.map((id) => saved.find((c) => c.id === id)).filter(Boolean);
-  const add = (c, e) => { const sw = swatchOf(c); if (sw && toggleSaved(sw)) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: null } })); };
+  const toggle = (id) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAXPICK ? [...p, id] : p));
+  const add = (c) => { const sw = swatchOf(c); if (sw && toggleSaved(sw) === true) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: null } })); };
+  const pc = peek && saved.find((c) => c.id === peek.id);
   return (
     <div className={"tray" + (open ? " open" : "")}>
       <div className="trayscrim" onClick={() => setOpen(false)} />
@@ -158,13 +239,8 @@ export default function Tray() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
           </div>
         </div>
-        <div className="traybody" inert={!open}>
-          <div className={"sidebyside" + (held.length ? "" : " none")} aria-label="Side by side">
-            {held.length ? held.map((c) => (
-              <div key={c.id} style={{ background: c.hex, color: ink(c.hex) }}><b>{c.n}</b><span>{c.lrv == null ? c.code : "LRV " + c.lrv}</span></div>
-            )) : <p>Tap swatches to hold them side by side</p>}
-          </div>
-          <div className="trayscroll">
+        <div className="traybody" ref={body} inert={!open}>
+          <div className="trayscroll" ref={scroller}>
             {adding && (
               <div className="ideas">
                 <p>Near {last.n}</p>
@@ -180,7 +256,7 @@ export default function Tray() {
                 </div>
               </div>
             )}
-            <div className="traychips">
+            <div className="traychips" ref={grid} data-maxed={pick.length >= MAXPICK || undefined}>
               {full ? (
                 // Full: the blank chip sends what is saved to Samplize, where more can be added.
                 <button type="button" className="addchip more" disabled={!items.length} onClick={order}>
@@ -191,13 +267,17 @@ export default function Tray() {
                 <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
               )}
               {saved.map((c) => {
-                const at = pick.indexOf(c.id);
+                const on = pick.includes(c.id);
                 return (
-                  <div key={c.id} className="chip traychip" data-on={at >= 0 || undefined}>
-                    <button type="button" className="face" style={{ "--c": c.hex }} aria-pressed={at >= 0} aria-label={`${at >= 0 ? "Put down" : "Pick up"} ${c.n}`} onClick={() => toggle(c.id)}>
-                      {at >= 0 && <i style={{ color: ink(c.hex) }}>{at + 1}</i>}
-                    </button>
-                    <Link className="lbl" href={`/${c.brandKey}/${c.slug}`}><b>{c.n}</b><span>{c.brand}</span><span>{[c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</span></Link>
+                  <div key={c.id} data-id={c.id} className="chip traychip" data-lift={lifted === c.id || undefined} role="button" tabIndex={0} aria-label={`${c.n}, ${c.brand}. Tap for details, hold and drag to move.`}
+                    onPointerDown={chipDown(c)} onPointerMove={chipMove} onPointerUp={chipUp(true)} onPointerCancel={chipUp(false)} onContextMenu={(e) => e.preventDefault()}
+                    onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) openPeek(c.id, e.currentTarget); }}>
+                    <div className="face" style={{ "--c": c.hex, color: ink(c.hex) }}>
+                      <button type="button" className="bub" aria-pressed={on} aria-label={on ? `Take ${c.n} out of Compare` : `Compare ${c.n}`} onClick={() => toggle(c.id)}>
+                        {on && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 12.5 4 4L18.5 8" /></svg>}
+                      </button>
+                    </div>
+                    <div className="lbl"><b>{c.n}</b><span>{c.brand}</span></div>
                     <button type="button" className="trayx" aria-label={`Remove ${c.n}`} onClick={() => removeSaved(c.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
                   </div>
                 );
@@ -208,11 +288,29 @@ export default function Tray() {
             <button type="button" className="btn trayorder" disabled={!items.length} onClick={order}>
               {items.length ? `Order ${items.length === n ? "all " : ""}${items.length} ${items.length === 1 ? "sample" : "samples"}` : "Order samples"}
             </button>
-            <button type="button" className="trayclear" onClick={clearSaved}>Clear</button>
-            <button type="button" className="btn traycompare" disabled={held.length < 2} onClick={() => router.push(`/compare/${held.map((c) => c.id).join("-vs-")}`)}>
-              {held.length < 2 ? "Pick two to compare" : `Compare ${held.length} side by side`}
-            </button>
+            <button type="button" className="trayclear" onClick={clearSaved}>Clear All</button>
+            <button type="button" className="btn traycompare" disabled={pick.length < 2} onClick={() => router.push(`/compare/${pick.join("-vs-")}`)}>Compare</button>
           </div>
+          {pc && (
+            // The chip opened up: the drawer becomes that paint, with its numbers.
+            <div className="traypeek wall" ref={peekEl} style={{ "--paint": pc.hex, "--pink": ink(pc.hex) }} role="dialog" aria-label={pc.n} onClick={() => setPeek(null)}>
+              <button type="button" className="iconbtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+              <div className="pkhead">
+                <p>{pc.brand}{pc.code ? " · " + pc.code : ""}</p>
+                <h3 className="disp">{pc.n}</h3>
+              </div>
+              <dl>
+                <div><dt>LRV</dt><dd>{pc.lrv ?? "n/a"}</dd></div>
+                <div><dt>Saturation</dt><dd>{saturation(pc.hex).pct}%</dd></div>
+                <div><dt>RGB</dt><dd>{rgbOf(pc.hex).join(", ")}</dd></div>
+                <div><dt>Hex</dt><dd>{pc.hex.toUpperCase()}</dd></div>
+              </dl>
+              <div className="cta onpaint" onClick={(e) => e.stopPropagation()}>
+                <Link className="btn" href={`/${pc.brandKey}/${pc.slug}`}>See {pc.n}</Link>
+                <button type="button" className="btn o" onClick={() => removeSaved(pc.id)}>Remove</button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>
