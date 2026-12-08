@@ -55,9 +55,16 @@ What goes in them:
 
 - The 58 photos in `test-photos/`, the owner's photos, new photo-library photos
   (`scripts/stock/`), and held-out ADE20K and SUN RGB-D photos.
-- **Phone photos of real rooms**: the owner and their partner take 50 to 100 phone
-  photos of rooms in their own and friends' homes. These look like what users will
-  upload, which the datasets often do not (older cameras, smaller images).
+- **Phone photos.** Users upload phone photos, which the datasets often do not
+  look like (older cameras, smaller images). The owner's five Samsung phone photos
+  (`den`, `gallery`, `gray-wall`, `navy`, `window`, 4000x3000) go in the locked
+  test set with many taps each. The owner has no more for now, so find the rest
+  in the photo libraries: Openverse/Flickr and Commons keep camera details, so
+  keep photos taken on phones (Apple, Samsung, Google Pixel and so on) and fill
+  the phone share of both test sets from them (`scripts/stock/` does not record
+  the camera yet: read it from each downloaded file's details, and skip photos
+  that carry none rather than guessing). More phone photos from the owner
+  are welcome later but are not needed to start.
 - **A quota of hard rooms**, because rare failures decide a zero-error score: dark
   and evening rooms, lamp glow, sun patches, white walls next to white ceilings and
   trim, walls the same color as furniture, gallery walls, open plans, wallpaper and
@@ -126,7 +133,8 @@ The count of each kind decides the order of work and which training photos to ad
 
 - About 1,000 taps on real photos outlined to the same standard as the test sets
   (full SAM 3 draft, Claude check, hand fix): photo-library photos with a
-  commercial licence, the owner's photos, more phone photos.
+  commercial licence, phone-camera photos first. The owner's photos stay in
+  the test set, never in training.
 
 **Hard examples, every round.**
 
@@ -234,7 +242,8 @@ that.
 ## What the owner is asked to do (nothing else)
 
 - Create the ADE20K account (and ScanNet's access request, only if it is used).
-- Take the phone photos of real rooms and share them.
+- Nothing else for now. More phone photos of real rooms help whenever the owner
+  has them, but nothing waits on them.
 
 ## Standing rules for the session that picks this up
 
