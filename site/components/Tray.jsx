@@ -345,15 +345,6 @@ export default function Tray() {
               </div>
             )}
             <div className="trayrow" ref={row}>
-              {full ? (
-                // Full: the blank chip sends what is saved to Samplize, where more can be added.
-                <button type="button" className="addchip more" disabled={!items.length} onClick={order}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" /></svg>
-                  <span>Visit Samplize to Add More</span>
-                </button>
-              ) : (
-                <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
-              )}
               {saved.map((c) => (
                 <div key={c.id} data-id={c.id} className="chip traychip" data-away={dragId === c.id || undefined} data-held={hold?.id === c.id || undefined} data-in={split.ids.includes(c.id) || undefined} role="link" tabIndex={0}
                   aria-label={`${c.n}, ${c.brand}. Tap to open, hold to preview, hold and drag to move or compare.`}
@@ -364,6 +355,15 @@ export default function Tray() {
                   <button type="button" className="trayx" aria-label={`Remove ${c.n}`} onClick={() => removeSaved(c.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
                 </div>
               ))}
+              {full ? (
+                // Full: the blank chip sends what is saved to Samplize, where more can be added.
+                <button type="button" className="addchip more" disabled={!items.length} onClick={order}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" /></svg>
+                  <span>Visit Samplize to Add More</span>
+                </button>
+              ) : (
+                <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
+              )}
             </div>
             {hint && n > 1 && <p className="trayhint">Hold a swatch and drag it up to compare</p>}
             <div className="trayfoot">
