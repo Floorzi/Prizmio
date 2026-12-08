@@ -10,19 +10,20 @@ import { deckPools, pickDeck, START } from "../lib/deck.js";
 import { oklch } from "../../engine/color.mjs";
 
 // The home page hero: a painted wall, an edge-to-edge headline and a fan deck in front of it.
-// One chip per color family. The two sliders set the LRV and saturation every chip aims for, the
+// One chip per color family. The three sliders set the LRV, saturation and warmth every chip aims for, the
 // brand row narrows the paints to one or more brands, and each family shows its closest paint. Pick a chip
 // and the whole wall is repainted, and the two buttons follow it: that paint on the left, the
 // whole family on the right. The whole hero fits one screen, so nothing here needs a scroll.
 const TIPS = {
   LRV: "Light Reflectance Value: how much light a paint reflects, from 0 (black) to 100 (white).",
   Saturation: "How strong the color is, from gray at 0 to vivid at 100.",
+  Warmth: "Cooler to the left, warmer to the right. On whites, grays and blacks this is the undertone.",
 };
 export default function HeroDeck({ colors }) {
-  const [fam, setFam] = useState(START.fam), [lrv, setLrv] = useState(START.lrv), [sat, setSat] = useState(START.sat), [brands, setBrands] = useState([]), [pools, setPools] = useState(null), [open, setOpen] = useState(false), [tip, setTip] = useState(null);
+  const [fam, setFam] = useState(START.fam), [lrv, setLrv] = useState(START.lrv), [sat, setSat] = useState(START.sat), [warm, setWarm] = useState(START.warm), [brands, setBrands] = useState([]), [pools, setPools] = useState(null), [open, setOpen] = useState(false), [tip, setTip] = useState(null);
   const acc = useRef(null);
   useEffect(() => { loadIndex().then((ix) => setPools(deckPools(ix.list))).catch(() => {}); }, []);
-  const deck = useMemo(() => (pools ? pickDeck(pools, lrv, sat, brands) : colors), [pools, lrv, sat, brands, colors]);
+  const deck = useMemo(() => (pools ? pickDeck(pools, lrv, sat, brands, warm) : colors), [pools, lrv, sat, brands, warm, colors]);
   const i = Math.max(0, deck.findIndex((x) => x.fam === fam));
   const stage = useRef(null), c = deck[i], pink = ink(c.hex), hue = oklch(c.hex).h.toFixed(0);
   useEffect(() => { document.documentElement.style.setProperty("--hero-ink", pink); return () => document.documentElement.style.removeProperty("--hero-ink"); }, [pink]);
@@ -95,6 +96,7 @@ export default function HeroDeck({ colors }) {
         <div className="bars">
           {bar("LRV", lrv, setLrv, "linear-gradient(90deg, #111, #fff)")}
           {bar("Saturation", sat, setSat, `linear-gradient(90deg, oklch(0.66 0 0), oklch(0.66 0.21 ${hue}))`)}
+          {bar("Warmth", warm, setWarm, "linear-gradient(90deg, #6fa3d6, #d8d8d4 50%, #e7a04e)")}
           <div className="bar brand"><span>Brand</span>
             <div className="seg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
             <div className="acc" ref={acc}>

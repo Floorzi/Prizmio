@@ -193,11 +193,12 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
   .herofoot .btn { min-height: 54px; padding: 0 28px; justify-self: start; max-width: 100%; }
   .herofoot .btn.main { justify-self: end; }
 }
-/* A wide but short screen (a small laptop): the two sliders share a row to leave the deck room. */
-@media (min-width: 1280px) and (max-height: 780px) {
-  .bars { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+/* Three sliders. Stacked where there is height to spare. On a screen wider than a phone but not
+   tall, they sit side by side in one row, so the third slider costs the deck nothing. */
+@media (min-width: 701px) and (max-height: 960px) {
+  .bars { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 22px; }
   .bar.brand { grid-column: 1 / -1; }
-  .bars .bar:not(.brand) { grid-template-columns: auto minmax(0, 1fr) 30px; }
+  .bars .bar:not(.brand) { grid-template-columns: auto minmax(0, 1fr) 26px; gap: 10px; }
 }
 @media (max-width: 900px) {
   /* Phone: the spare height is shared out as breathing room between the menu, the paint's
@@ -210,7 +211,11 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
   .herofoot { gap: 10px; }
   .herofoot .btn { padding: 0 16px; font-size: 15px; }
   .bar { grid-template-columns: 78px minmax(0, 1fr) 30px; gap: 10px; }
-  .bar.brand { grid-template-columns: 78px minmax(0, 1fr); }
+  .bar.brand { grid-template-columns: 78px minmax(0, 1fr); margin-top: 3px; }
+  .bars { gap: 1px; }
+  .bar input { height: 24px; }
+  .bar input::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -6px; }
+  .bar input::-moz-range-thumb { width: 22px; height: 22px; }
 }
 
 /* ---------- Color wall (every color at once) ---------- */
@@ -454,17 +459,21 @@ body:has(.dock) .foot { padding-bottom: 110px; }
    to tap, so it keeps the full width: its cards are a little squatter, and the controls, buttons
    and search are slightly shorter. The paint's details keep both of their lines. */
 @media (max-width: 900px) and (max-height: 780px) {
-  .hero { padding-top: 64px; padding-bottom: 12px; min-height: 500px; }
-  .hero .corners.ph { height: 38px; margin-bottom: 6px; }
+  .hero { padding-top: 60px; padding-bottom: 10px; min-height: 500px; }
+  .hero .corners.ph { height: 37px; margin-bottom: 3px; }
   .stage { margin: 2px 0 0; }
   .deck { --ar: 2.3; --w: clamp(34px, min(190px, calc((100cqh - 76px) / var(--ar)), 26vw), 190px); bottom: max(40px, calc((100cqh - var(--h)) / 2 - 2px)); }
-  .bars { gap: 2px; }
-  .bar.brand { margin-top: 0; }
-  .acchead { height: 36px; }
-  .herofoot { gap: 8px; }
+  .bars { gap: 0; }
+  .bar.brand { margin-top: 2px; }
+  .bar input { height: 24px; }
+  .bar input::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -6px; }
+  .bar input::-moz-range-thumb { width: 22px; height: 22px; }
+  .bar { font-size: 13px; }
+  .acchead { height: 34px; }
+  .herofoot { gap: 7px; }
   .herofoot .btn { min-height: 44px; }
-  .herofoot .glass .search input { height: 46px; }
-  .herofoot .glass .search > svg { top: 13px; }
+  .herofoot .glass .search input { height: 44px; }
+  .herofoot .glass .search > svg { top: 12px; }
 }
 
 /* The home page is a single screen: no footer under the hero. */
