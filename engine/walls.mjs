@@ -66,7 +66,25 @@ export function wallAt(room, tap) {
     if (joined.has(k) || walls[k].score < MIN_SCORE) continue; let mine = 0, both = 0;
     for (let i = 0; i < n; i++) if (inS(k, i)) { mine++; if (inS(best, i)) both++; }
     if (!(mine && both / mine > 0.6)) continue;
-    if (lum && walls[k].logits[j] < 0 && cornerBetween(lum, walls[k].logits, walls[best].logits, W, H)) carve.push(k); else add(k);
+    // a bigger piece that also spills well beyond this wall is the room as a whole, not this wall again
+    let mineBest = 0; for (let i = 0; i < n; i++) if (inS(best, i)) mineBest++;
+    // a bigger piece that spills beyond this wall (the room as a whole) only adds the parts no other
+    // wall piece claims: what another piece calls its own is that other wall
+    if (mine - both > 0.1 * mineBest) {
+      // another wall: a piece reaching well outside both (a piece lying inside them is a bit of this wall)
+      const others = walls.map((f, m) => {
+        if (m === k || m === best || f.score < MIN_SCORE) return false;
+        let a = 0, outside = 0; for (let i = 0; i < n; i++) if (f.logits[i] > 0) { a++; if (!(walls[k].logits[i] > 0) && !(walls[best].logits[i] > 0)) outside++; }
+        return a > 0 && outside > 0.4 * a;
+      });
+      for (let i = 0; i < n; i++) {
+        if (!(walls[k].logits[i] > out[i])) continue;
+        if (walls.some((f, m) => others[m] && f.logits[i] > 0)) continue;
+        out[i] = walls[k].logits[i];
+      }
+      continue;
+    }
+    if (lum && walls[k].logits[j] < 0 && cornerBetween(lum, walls[k].logits, walls[best].logits, W, H, room.exclude)) carve.push(k); else add(k);
   }
   // pieces cut apart by the same window, door or curtain, in the same paint
   const comp = objectParts(room), cols = room.rgb ? walls.map((_, k) => paintOf(room.rgb, walls[k].logits, n)) : null;
@@ -77,7 +95,7 @@ export function wallAt(room, tap) {
       if (joined.has(k) || walls[k].score < MIN_SCORE) continue;
       const shared = [...joined].some((m) => [...touches[k].keys()].some((c) => touches[m].has(c) && Math.min(touches[k].get(c), touches[m].get(c)) >= 4));
       if (!shared) continue;
-      // pieces that meet each other directly are two walls meeting at a corner
+      // pieces that meet each other directly along an upright line are two walls meeting at a corner
       if ([...joined].some((m) => seam(walls[k].logits, walls[m].logits, W, H) >= 15)) continue;
       if (cols && ![...joined].some((m) => samePaint(cols[k], cols[m]))) continue;
       add(k); grew = true;
@@ -96,7 +114,7 @@ export function wallAt(room, tap) {
       if (!pk || !po || !similarPaint(pk, po) || pk[0] + pk[1] + pk[2] < 1.2 * (po[0] + po[1] + po[2])) continue;
       let ak = 0, ao = 0; for (let i = 0; i < n; i++) { if (walls[k].logits[i] > 0) ak++; if (out[i] > 0) ao++; }
       if (ak > 0.3 * ao) continue;
-      if (cornerAlong(lum, walls[k].logits, out, W, H)) { if (globalThis.process?.env?.PZ_DBG) console.log("adj", k, "corner line"); continue; }
+      if (cornerAlong(lum, walls[k].logits, out, W, H, room.exclude)) { if (globalThis.process?.env?.PZ_DBG) console.log("adj", k, "corner line"); continue; }
       add(k); grew = true;
     }
   }
@@ -119,7 +137,7 @@ export function wallAt(room, tap) {
 }
 // cells of piece a lying within 3 cells of piece b (two walls meeting at a corner run side by side)
 // is there a clear line in the photo along where piece k meets the rest of piece b?
-function cornerBetween(lum, k, b, W, H) {
+function cornerBetween(lum, k, b, W, H, ex) {
   const g = (i) => { const x = i % W; if (x < 1 || x >= W - 1 || i < W || i >= W * (H - 1)) return 0; return Math.hypot(lum[i + 1] - lum[i - 1], lum[i + W] - lum[i - W]); };
   let es = 0, ec = 0; const inner = [], pts = [];
   for (let i = W; i < W * (H - 1); i++) {
@@ -133,9 +151,13 @@ function cornerBetween(lum, k, b, W, H) {
   let sxx = 0, syy = 0, sxy = 0; for (const i of pts) { const dx = (i % W) - mx, dy = ((i / W) | 0) - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
   const tr = (sxx + syy) / pts.length, det = (sxx * syy - sxy * sxy) / (pts.length * pts.length), l1 = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det)), l2 = tr / 2 - Math.sqrt(Math.max(0, tr * tr / 4 - det));
   if (Math.sqrt(Math.max(0, l2)) > 0.12 * Math.sqrt(l1) || Math.sqrt(l1) * 3.4 < 0.2 * H) return false;
+  // corners stand upright in a photo (a rail or shelf line runs across), and are not a window's edge
+  const angle = Math.abs(0.5 * Math.atan2(2 * sxy, sxx - syy)); // 0 = horizontal, pi/2 = vertical
+  if (angle < (65 * Math.PI) / 180) return false;
+  if (ex) { let byObject = 0; for (const i of pts) { const x = i % W, y = (i / W) | 0; let hit = false; for (let d = -3; d <= 3 && !hit; d++) for (let e = -3; e <= 3 && !hit; e++) { const X = x + e, Y = y + d; if (X >= 0 && Y >= 0 && X < W && Y < H && ex[Y * W + X] > 0) hit = true; } if (hit) byObject++; } if (byObject > 0.4 * pts.length) return false; }
   inner.sort((p, q) => p - q);
   const base = inner[inner.length >> 1];
-  return es / ec > 2.5 * base + 4;
+  return es / ec > 2 * base + 1.5;
 }
 // a looser paint match: the same paint in quite different light (warmer near a lamp)
 function similarPaint(a, b) {
@@ -144,7 +166,7 @@ function similarPaint(a, b) {
   return d < 0.06 && ratio > 0.4 && ratio < 2.5;
 }
 // is there a long straight line in the photo where piece k runs alongside region b?
-function cornerAlong(lum, k, b, W, H) {
+function cornerAlong(lum, k, b, W, H, ex) {
   const g = (i) => { const x = i % W; if (x < 1 || x >= W - 1 || i < W || i >= W * (H - 1)) return 0; return Math.hypot(lum[i + 1] - lum[i - 1], lum[i + W] - lum[i - W]); };
   const pts = []; let es = 0; const inner = [];
   for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
@@ -162,7 +184,11 @@ function cornerAlong(lum, k, b, W, H) {
   let mx = 0, my = 0; for (const i of pts) { mx += i % W; my += (i / W) | 0; } mx /= pts.length; my /= pts.length;
   let sxx = 0, syy = 0, sxy = 0; for (const i of pts) { const dx = (i % W) - mx, dy = ((i / W) | 0) - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
   const tr = (sxx + syy) / pts.length, det = (sxx * syy - sxy * sxy) / (pts.length * pts.length), r = Math.sqrt(Math.max(0, tr * tr / 4 - det));
-  return Math.sqrt(Math.max(0, tr / 2 - r)) < 0.15 * Math.sqrt(tr / 2 + r); // a straight line: a corner
+  if (Math.sqrt(Math.max(0, tr / 2 - r)) >= 0.15 * Math.sqrt(tr / 2 + r)) return false; // not straight
+  const angle = Math.abs(0.5 * Math.atan2(2 * sxy, sxx - syy));
+  if (angle < (65 * Math.PI) / 180) return false; // across the wall: a rail or shelf, not a corner
+  if (ex) { let byObject = 0; for (const i of pts) { const x = i % W, y = (i / W) | 0; let hit = false; for (let d = -3; d <= 3 && !hit; d++) for (let e = -3; e <= 3 && !hit; e++) { const X = x + e, Y = y + d; if (X >= 0 && Y >= 0 && X < W && Y < H && ex[Y * W + X] > 0) hit = true; } if (hit) byObject++; } if (byObject > 0.4 * pts.length) return false; }
+  return true;
 }
 function seam(a, b, W, H) {
   let c = 0; const R = 3;

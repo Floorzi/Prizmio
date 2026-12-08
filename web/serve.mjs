@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import * as ort from "onnxruntime-node";
-import { tapSelect3 } from "../engine/select.mjs";
+import { tapSelect3, warmPhoto } from "../engine/select.mjs";
 import { estimateBase } from "../engine/recolor.mjs";
 import { createEsam3, SIZE as S3, wordsFromBuffer } from "../engine/esam3.mjs";
 import { analyseRoom } from "../engine/walls.mjs";
@@ -72,16 +72,20 @@ async function addPhoto(buf) {
   const { data, info } = await sharp(buf).rotate().resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true }).removeAlpha().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const sq3 = await sharp(data, { raw: info }).removeAlpha().resize(S3, S3, { fit: "fill" }).raw().toBuffer();
   const rgb = await sharp(data, { raw: info }).removeAlpha().resize(288, 288, { fit: "fill" }).raw().toBuffer(); // to tell paints apart
-  const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, room: null };
+  const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, room: null, walls: null };
   photos.set(p.id, p); fs.writeFileSync(path.join(LOG, p.id + ".jpg"), buf);
   while (photos.size > 6) photos.delete(photos.keys().next().value);
   // SAM 3 studies the room right away; the phone can show the photo meanwhile
+  // the walls come first (a tap can show its wall from them), then what must never be painted
+  let wallsReady; p.walls = new Promise((ok) => (wallsReady = ok));
   p.room = serial(async () => {
     const t1 = Date.now(); await s3.setImage(sq3);
-    const room = await analyseRoom(s3, { rgb });
+    const room = await analyseRoom(s3, { rgb, onProgress: (name, found) => { if (name === "wall") { wallsReady({ walls: found, exclude: null, rgb, width: found[0]?.width || 288, height: found[0]?.height || 288 }); console.log(`walls found in ${Date.now() - t1} ms`); } } });
     console.log(`room understood in ${Date.now() - t1} ms: ${room.walls.length} wall(s)`);
     return room;
-  }).catch((e) => { console.error(e); return null; });
+  }).catch((e) => { console.error(e); wallsReady(null); return null; });
+  // the model runs on its own threads, so this computer's main thread prepares the photo meanwhile
+  setTimeout(() => { const t2 = Date.now(); warmPhoto(p.rgba, p.width, p.height); console.log(`photo prepared in ${Date.now() - t2} ms`); }, 50);
   return { id: p.id, width: p.width, height: p.height, ms: Date.now() - t };
 }
 
@@ -103,12 +107,15 @@ async function tap(req, res) {
   };
   fs.appendFileSync(path.join(LOG, id + ".jsonl"), JSON.stringify({ at: new Date().toISOString(), taps: clean }) + "\n");
   const t0 = Date.now();
-  const room = await p.room;
-  if (!room || res.destroyed) { res.end(); return; }
-  // a quick look straight from SAM 3's mask, then the edge snapped to the photo
-  const pv = tapSelect3({ room, rgba: p.rgba, width: p.width, height: p.height, taps: clean, preview: true });
+  // a quick look from SAM 3's walls as soon as they are found, then the finished outline once
+  // everything that must never be painted is known too
+  const early = await p.walls;
+  if (!early || res.destroyed) { res.end(); return; }
+  const pv = tapSelect3({ room: early, rgba: p.rgba, width: p.width, height: p.height, taps: clean, preview: true });
   if (!pv.found) { send({ stage: "final", base: null, none: true, ms: Date.now() - t0 }, pv.coverage); res.end(); return; }
   send({ stage: "preview", base: estimateBase(p.rgba, pv.coverage), ms: Date.now() - t0 }, pv.coverage);
+  const room = await p.room;
+  if (!room) { res.end(); return; }
   await new Promise((r) => setImmediate(r));
   if (res.destroyed) return;
   const { coverage } = tapSelect3({ room, rgba: p.rgba, width: p.width, height: p.height, taps: clean });

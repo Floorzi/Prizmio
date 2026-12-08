@@ -7,6 +7,8 @@
 // coverage: 0..255 per pixel; blocked (optional): 1 where paint must never go (windows, art...).
 
 const GRAD = new WeakMap();
+// work out the photo's edges ahead of the first tap (while SAM 3 is still busy)
+export function warmEdges(rgba, W, H) { if (!GRAD.has(rgba)) GRAD.set(rgba, gradient(rgba, W, H)); }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export function straighten({ rgba, width: W, height: H, coverage, blocked, debug }) {

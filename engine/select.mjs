@@ -11,7 +11,7 @@
 // the extra 100 MB model and half second were not earning their keep, so it was removed.)
 import { toLinear } from "./color.mjs";
 import { resample, wallAt } from "./walls.mjs";
-import { straighten } from "./straighten.mjs";
+import { straighten, warmEdges } from "./straighten.mjs";
 const ENV = globalThis.process?.env ?? {}; // tuning knobs for the lab scripts; absent in a browser or app
 
 const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
@@ -570,6 +570,11 @@ function openGaps(logits, objects, room, w, h) {
     if (room.walls.some((f) => f.score >= 0.3 && f.logits[i] > 0)) continue; // another wall
     logits[i] = Math.max(logits[i], -0.5);
   }
+}
+// Everything about a photo a tap needs that does not depend on the tap, done ahead of time.
+export function warmPhoto(rgba, width, height) {
+  if (!PREP.has(rgba)) PREP.set(rgba, prepare(rgba, width, height));
+  warmEdges(rgba, width, height);
 }
 // Clear the never-paint patch the tap landed in (a combined look-up can mark a whole wall as "door").
 function dropUnderTap(ex, w, h, tap) {
