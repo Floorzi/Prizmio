@@ -1,0 +1,47 @@
+{
+ "id": "c016.t1",
+ "photo": "test-photos/suite/c016.jpg",
+ "draft": "tmp/yard/draft/c016.npz",
+ "wall": 2,
+ "taps": [
+  {
+   "tap": [
+    0.7,
+    0.3
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": [
+  {
+   "op": "poly",
+   "mode": "dc",
+   "pts": [
+    [
+     935,
+     180
+    ],
+    [
+     965,
+     180
+    ],
+    [
+     965,
+     370
+    ],
+    [
+     935,
+     370
+    ]
+   ]
+  },
+  {
+   "op": "fill",
+   "max": 300
+  },
+  {
+   "op": "speck",
+   "max": 300
+  }
+ ]
+}

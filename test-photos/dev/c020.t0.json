@@ -1,0 +1,65 @@
+{
+ "id": "c020.t0",
+ "photo": "test-photos/suite/c020.jpg",
+ "draft": "tmp/yard/draft/c020.npz",
+ "wall": 1,
+ "taps": [
+  {
+   "tap": [
+    0.55,
+    0.25
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": [
+  {
+   "op": "poly",
+   "mode": "sub",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     700,
+     0
+    ],
+    [
+     700,
+     128
+    ]
+   ]
+  },
+  {
+   "op": "poly",
+   "mode": "dc",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     700,
+     128
+    ],
+    [
+     700,
+     150
+    ],
+    [
+     0,
+     24
+    ]
+   ]
+  },
+  {
+   "op": "fill",
+   "max": 300
+  },
+  {
+   "op": "speck",
+   "max": 300
+  }
+ ]
+}

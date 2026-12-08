@@ -1,0 +1,40 @@
+{
+ "id": "c025.t0",
+ "photo": "test-photos/suite/c025.jpg",
+ "draft": "tmp/yard/draft/c025.npz",
+ "wall": 1,
+ "taps": [
+  {
+   "tap": [
+    0.42,
+    0.3
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": [
+  {
+   "op": "cut",
+   "a": [
+    283,
+    0
+   ],
+   "b": [
+    283,
+    768
+   ],
+   "keep": [
+    430,
+    180
+   ]
+  },
+  {
+   "op": "fill",
+   "max": 300
+  },
+  {
+   "op": "speck",
+   "max": 300
+  }
+ ]
+}

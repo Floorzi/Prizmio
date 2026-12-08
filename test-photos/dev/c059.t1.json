@@ -1,0 +1,47 @@
+{
+ "id": "c059.t1",
+ "photo": "test-photos/suite/c059.jpg",
+ "draft": "tmp/yard/draft/c059.npz",
+ "wall": 1,
+ "taps": [
+  {
+   "tap": [
+    0.2,
+    0.5
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": [
+  {
+   "op": "poly",
+   "mode": "dc",
+   "pts": [
+    [
+     225,
+     80
+    ],
+    [
+     385,
+     80
+    ],
+    [
+     385,
+     122
+    ],
+    [
+     225,
+     122
+    ]
+   ]
+  },
+  {
+   "op": "fill",
+   "max": 300
+  },
+  {
+   "op": "speck",
+   "max": 300
+  }
+ ]
+}

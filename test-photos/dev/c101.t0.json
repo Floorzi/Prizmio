@@ -1,0 +1,25 @@
+{
+ "id": "c101.t0",
+ "photo": "test-photos/suite/c101.jpg",
+ "draft": "tmp/yard/draft/c101.npz",
+ "wall": 1,
+ "taps": [
+  {
+   "tap": [
+    0.6,
+    0.3
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": [
+  {
+   "op": "fill",
+   "max": 300
+  },
+  {
+   "op": "speck",
+   "max": 300
+  }
+ ]
+}

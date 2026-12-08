@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "paint-mockup",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["mockup/serve.mjs"],
+      "port": 3004
+    }
+  ]
+}

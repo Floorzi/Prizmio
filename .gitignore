@@ -1,3 +1,5 @@
 models/
 node_modules/
 tmp/
+.venv/
+__pycache__/

@@ -1,0 +1,47 @@
+{
+ "id": "c024.t0",
+ "photo": "test-photos/suite/c024.jpg",
+ "draft": "tmp/yard/draft/c024.npz",
+ "wall": 1,
+ "taps": [
+  {
+   "tap": [
+    0.6,
+    0.2
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": [
+  {
+   "op": "poly",
+   "mode": "dc",
+   "pts": [
+    [
+     240,
+     0
+    ],
+    [
+     320,
+     0
+    ],
+    [
+     320,
+     36
+    ],
+    [
+     240,
+     36
+    ]
+   ]
+  },
+  {
+   "op": "fill",
+   "max": 300
+  },
+  {
+   "op": "speck",
+   "max": 300
+  }
+ ]
+}

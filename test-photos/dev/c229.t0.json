@@ -1,0 +1,16 @@
+{
+ "id": "c229.t0",
+ "photo": "test-photos/suite/c229.jpg",
+ "draft": "tmp/yard/draft/c229.npz",
+ "wall": 1,
+ "taps": [
+  {
+   "tap": [
+    0.6,
+    0.15
+   ],
+   "where": "owner"
+  }
+ ],
+ "ops": []
+}

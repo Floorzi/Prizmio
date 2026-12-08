@@ -196,6 +196,107 @@ that.
 - **Model weights:** they are under Meta's SAM License (`models/esam3/LICENSE`),
   and a fine-tuned decoder stays under it.
 
+## First experiment: one training round on ADE20K (2026-12-08)
+
+The owner asked for a short experiment before the full plan: build a small
+yardstick, score today's app, train one round on ADE20K only, score again. The
+owner then stopped the training work here. Result: **training on ADE20K alone
+does not improve the app.**
+
+### What was built
+
+- **Dev outlines:** `test-photos/dev/` holds 37 full wall outlines on 34 suite
+  photos (`set.json` lists them, 4 taps per wall, 148 taps).
+  - Drafted by full SAM 3 (text "wall", no tap point; a tap point made it worse),
+    then fixed by hand where grossly wrong. Seven were hand-fixed; the rest only
+    had holes filled and specks dropped.
+  - They are checked for gross mistakes only, **not** to the 2-pixel standard of
+    step 1. They are not the locked test set.
+  - Three hard walls sit in `test-photos/dev/aside/` (SAM 3 found no wall under
+    the tap, or the wall is ambiguous), so the set leans easy.
+  - The owner's own photos are not in it.
+- **Scorer:** `node scripts/yard-score.mjs test-photos/dev/set.json TAG`.
+  - `PATCH` and `BAND` set the pass rule; `MODEL` points at a folder with another
+    encoder and decoder.
+  - "Strict" is the plan's rule (25 px patch, 2 px band). "Gross" (150 px patch,
+    4 px band) is the fair one for outlines this rough.
+- **Training tools:** in `train/`.
+  - `yard_draft.py`, `yard_fix.py`, `yard_view.py`, `yard_specs.py`,
+    `yard_set.py` make and fix outlines.
+  - `ade_index.py` and `ade_walls.py` turn ADE20K into training examples:
+    9,622 indoor rooms, 25,659 walls, 34,087 never-paint things.
+  - `esam3_model.py` loads EfficientSAM3 in PyTorch, `esam3_export.py` writes a
+    trained decoder back to the ONNX file the app runs, `esam3_parity.py`
+    compares the two.
+  - `train_walls.py` trains the last stage only (encoders frozen).
+- **Untested:** `scripts/stock/stock-phone.mjs` (phone-camera photo collector)
+  was written but never run.
+
+### The run
+
+- 3 passes over the 9,622 rooms, batch 4, learning rate 1e-5, 43 minutes on the
+  RTX 5080. The whole experiment took about 1.5 hours.
+- On held-out ADE20K photos, overlap with the labels rose from 0.58 to 0.71 for
+  walls and 0.61 to 0.67 for never-paint things.
+
+### Scores on the dev set
+
+| | Today's model | Trained model |
+|---|---|---|
+| Clean, gross rule | 16 of 148 | 12 of 148 |
+| Clean, strict rule | 0 of 148 | 0 of 148 |
+| Clean, gross rule, confidence cutoff 0.2 | 16 of 148 | 15 of 148 |
+| Walls with a large mistake (over 20,000 px) | 14 of 37 | 7 of 37 |
+
+- All four taps on a wall almost always give the same result, so 148 taps are
+  really about 37 independent walls: 4 of 37 clean before, 3 of 37 after. That
+  is too few to separate two models this close.
+- The strict row says nothing yet: the outlines are not good enough for it.
+
+### Why the trained model did not score better
+
+Its raw wall shapes are cleaner: solid, crisp, a handful of confident answers
+per photo instead of 50 to 100 faint overlapping ones. Three things cancel that
+out:
+
+- **The app's confidence cutoff.** `engine/walls.mjs` ignores walls scored below
+  0.3 (`MIN_SCORE`). The trained model sometimes scores the whole wall below
+  that and a part of it above (c023: whole wall 0.24, left half 0.46), so only
+  the part is painted. Loosening the cutoff to 0.2 fixes c023 and c035
+  completely but only brings the trained model level with today's.
+- **Walls merged across a doorway.** On c075 the near wall around an opening and
+  the far wall behind it become one wall. ADE20K's labels often do the same.
+- **Walls missed outright.** On c031 white bathroom walls score too low to
+  count.
+
+### What this means for the plan
+
+- Training the last stage does move the model, and in a useful direction (fewer
+  big blunders), so the approach is not a dead end.
+- ADE20K alone teaches the wrong idea of "one wall", which is what the app most
+  needs right. More rounds on the same data would repeat that. Step 4's precise
+  layer (each flat wall labelled on its own) is needed, not optional.
+- The app's cutoffs and joining rules are tuned to today's model. Any new model
+  needs them retuned alongside before its score means anything.
+- Before any further round, the yardstick needs more walls and outlines checked
+  to the 2-pixel standard.
+
+### Lessons for whoever runs this next
+
+- Only one job on the graphics card at a time, and never fill the 16 GB. Two
+  jobs at once froze the PC; an overfilled card also runs about 30 times slower.
+- Give the owner a time estimate before any long run.
+- ONNX Runtime on the GPU needs `arena_extend_strategy=kSameAsRequested`,
+  `cudnn_conv_algo_search=HEURISTIC` and a memory limit (9 GB works for SAM 3),
+  or drafting crawls at 90 seconds per photo instead of about 4.
+- `onnxruntime-gpu` 1.32 needs CUDA 13: install torch from the cu130 index and
+  import torch first.
+- PyTorch and the app's ONNX files agree on 99.99% of mask pixels, but the
+  largest differences are above EfficientSAM3's published tolerances. Whether
+  GPU against CPU explains that was not checked.
+- The trained model (`tmp/train/r1/`) is not in git and is not worth keeping.
+  The app's model files were never changed.
+
 ## Where things are now
 
 - **Engine:** wall painting runs on EfficientSAM3 alone (commit `0700791`
