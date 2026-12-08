@@ -11,7 +11,7 @@
 // the extra 100 MB model and half second were not earning their keep, so it was removed.)
 import { toLinear } from "./color.mjs";
 import { resample, wallAt } from "./walls.mjs";
-import { straighten, warmEdges } from "./straighten.mjs";
+import { straighten, warmEdges, dropTrim } from "./straighten.mjs";
 const ENV = globalThis.process?.env ?? {}; // tuning knobs for the lab scripts; absent in a browser or app
 
 const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
@@ -378,8 +378,10 @@ export function selectWall({ rgba, width, height, sam, tap, debug, added, first,
     const ok = (i) => (near0.pal[i] || Math.hypot(near0.warm[i], near0.off[i]) <= 3.3 * near0.sigma) && Math.max(Math.abs(rgba[i * 4] - seed[0]), Math.abs(rgba[i * 4 + 1] - seed[1]), Math.abs(rgba[i * 4 + 2] - seed[2])) < 30;
     const i0 = sy * width + sx; if (!ok(i0)) continue;
     const seen = new Uint8Array(n), st = [i0], cells = []; seen[i0] = 1; const cap = 0.03 * n;
+    // only through what is not already surely this wall: the patch the person means is bounded by the
+    // wall already painted, not by the far side of the room
     while (st.length && cells.length <= cap) { const i = st.pop(), x = i % width, y = (i / width) | 0; cells.push(i);
-      for (const q of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, y > 0 ? i - width : -1, y < height - 1 ? i + width : -1]) if (q >= 0 && !seen[q] && ok(q)) { seen[q] = 1; st.push(q); } }
+      for (const q of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, y > 0 ? i - width : -1, y < height - 1 ? i + width : -1]) if (q >= 0 && !seen[q] && ev[q] < 0.5 && ok(q)) { seen[q] = 1; st.push(q); } }
     if (cells.length > cap) continue; // ran away: not a bounded patch, leave it to the model
     for (const i of cells) { ev[i] = 1; pocket[i] = 1; }
   }
@@ -551,12 +553,46 @@ export function tapSelect3({ room, rgba, width, height, taps, debug = {}, previe
   if (preview) return { coverage: previewWall({ rgba, width, height, sam }), found: true };
   if (!ENV.PZ_NOSELECT && !PREP.has(rgba)) PREP.set(rgba, prepare(rgba, width, height));
   let coverage = ENV.PZ_NOSELECT ? previewWall({ rgba, width, height, sam }) : selectWall({ rgba, width, height, sam, tap: taps[0], debug, added, objects, prep: PREP.get(rgba), first: taps.length > 1 ? first : null, addTaps: taps.slice(1).filter((t) => t.add !== false) });
-  if (!ENV.PZ_NOSTRAIGHT) {
-    let blocked = null;
-    if (objects) { const O = upsample(objects, w, h, width, height); blocked = new Uint8Array(width * height); for (let i = 0; i < blocked.length; i++) if (O[i] > -1) blocked[i] = 1; }
-    coverage = straighten({ rgba, width, height, coverage, blocked, debug });
-  }
+  let blocked = null;
+  if (objects) { const O = upsample(objects, w, h, width, height); blocked = new Uint8Array(width * height); for (let i = 0; i < blocked.length; i++) if (O[i] > -1) blocked[i] = 1; }
+  if (!ENV.PZ_NOSHADE) coverage = growShade({ rgba, width, height, coverage, Sv: upsample(logits, w, h, width, height), blocked });
+  if (!ENV.PZ_NOSTRAIGHT) coverage = straighten({ rgba, width, height, coverage, blocked, debug });
+  if (!ENV.PZ_NOTRIM) coverage = dropTrim({ rgba, width, height, coverage, debug });
   return { coverage, found: true };
+}
+// Wall in shade at the edge of the photo or in a corner: the model trails off ("probably not"), and
+// the colour is darker and warmer than the wall's average, so neither says yes. But it carries on
+// from painted wall with no line in between, the colour changing only gradually. Grown out from the
+// paint at half size, one small colour step at a time, only where the model hesitates rather than
+// says no, never over a named object, and never further than the colour of the paint it started from.
+function growShade({ rgba, width, height, coverage, Sv, blocked }) {
+  const p = 2, W = Math.ceil(width / p), H = Math.ceil(height / p), m = W * H, col = new Float32Array(m * 3), v = new Float32Array(m), cov = new Uint8Array(m), blk = new Uint8Array(m);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const j = y * W + x; let c = 0, inC = 0;
+    for (let b = 0; b < p; b++) for (let a = 0; a < p; a++) { const X = x * p + a, Y = y * p + b; if (X >= width || Y >= height) continue; const i = Y * width + X; for (let k = 0; k < 3; k++) col[j * 3 + k] += rgba[i * 4 + k]; v[j] += Sv[i]; if (coverage[i] > 127) inC++; if (blocked && blocked[i]) blk[j] = 1; c++; }
+    for (let k = 0; k < 3; k++) col[j * 3 + k] /= c; v[j] /= c; cov[j] = inC * 2 > c ? 1 : 0;
+  }
+  const seed = new Int32Array(m).fill(-1), st = [];
+  let wl = 0, wn = 0;
+  for (let j = 0; j < m; j++) if (cov[j]) { seed[j] = j; st.push(j); wl += col[j * 3] + col[j * 3 + 1] + col[j * 3 + 2]; wn++; }
+  wl /= Math.max(1, wn);
+  const STEP = 6, FAR = 40, add = [];
+  const d = (a, b) => Math.max(Math.abs(col[a * 3] - col[b * 3]), Math.abs(col[a * 3 + 1] - col[b * 3 + 1]), Math.abs(col[a * 3 + 2] - col[b * 3 + 2]));
+  // breadth first, so each new cell is judged against the nearest paint
+  for (let h0 = 0; h0 < st.length; h0++) {
+    const j = st[h0], x = j % W, y = (j / W) | 0;
+    for (const q of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, y > 0 ? j - W : -1, y < H - 1 ? j + W : -1]) {
+      if (q < 0 || seed[q] >= 0 || blk[q] || v[q] < -1.5) continue;
+      // in shade, not lit: lighter than the wall's usual colour is trim or a ceiling in the sun
+      const s = seed[j], lq = col[q * 3] + col[q * 3 + 1] + col[q * 3 + 2];
+      if (d(q, j) > STEP || d(q, s) > FAR || lq > wl + 15) continue;
+      seed[q] = s; st.push(q); add.push(q);
+    }
+  }
+  if (!add.length || add.length > 0.08 * m) return coverage; // a runaway means it found the ceiling, not a strip
+  const out = Uint8Array.from(coverage);
+  for (const j of add) { const x0 = (j % W) * p, y0 = ((j / W) | 0) * p; for (let b = 0; b < p; b++) for (let a = 0; a < p; a++) if (x0 + a < width && y0 + b < height) out[(y0 + b) * width + x0 + a] = 255; }
+  return out;
 }
 function openGaps(logits, objects, room, w, h) {
   const n = w * h, out = new Uint8Array(n), st = [];

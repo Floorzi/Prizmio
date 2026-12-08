@@ -6,7 +6,7 @@
 //   const cov2 = straighten({ rgba, width, height, coverage, blocked })
 // coverage: 0..255 per pixel; blocked (optional): 1 where paint must never go (windows, art...).
 
-const GRAD = new WeakMap();
+const GRAD = new WeakMap(), ENV_CROWN = !!globalThis.process?.env?.PZ_CROWN;
 // work out the photo's edges ahead of the first tap (while SAM 3 is still busy)
 export function warmEdges(rgba, W, H) { if (!GRAD.has(rgba)) GRAD.set(rgba, gradient(rgba, W, H)); }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -21,14 +21,20 @@ export function straighten({ rgba, width: W, height: H, coverage, blocked, debug
   const regions = [{ mask: fillHoles(largest(m, w, h), w, h), hole: false }];
   if (!regions[0].mask) return coverage;
   for (const hm of holes(regions[0].mask, m, w, h, (0.002 * w * h) | 0)) regions.push({ mask: hm, hole: true });
+  // other painted patches (a sliver of wall the person added by tapping) are not this outline's
+  // business: only paint belonging to the main region (or just outside its cells) is ever taken away
+  const own = new Uint8Array(w * h), R0 = regions[0].mask;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (R0[y * w + x]) for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < w && Y < h) own[Y * w + X] = 1; }
+  const mine = (x, y) => own[Math.min(h - 1, (y / S) | 0) * w + Math.min(w - 1, (x / S) | 0)];
   let snapped = 0;
   for (const r of regions) {
     const res = snapRegion(r.mask, w, h, S, g, W, H, diag, r.hole ? 0.03 : 0.08);
     if (!res) continue; snapped += res.count;
     const { pts, lines, reach } = res, band = reach * 1.6, inPoly = insideTest(pts);
+    if (debug && !r.hole) debug.poly = pts.map((p) => p.map(Math.round).join(",")).join(" ");
     // pixels near a snapped edge follow the new straight outline
     for (const L of lines) {
-      if (!L || L.corner) continue;
+      if (!L || L.corner || L.fixed) continue;
       // the wall's colour along this edge, from the painted side: new paint only goes on that colour
       const cs = [0, 0, 0], cq = [0, 0, 0]; let cn = 0;
       forBand(W, H, L, band, (i) => { if (out[i] > 200) { for (let c = 0; c < 3; c++) { const v = rgba[i * 4 + c]; cs[c] += v; cq[c] += v * v; } cn++; } });
@@ -37,7 +43,7 @@ export function straighten({ rgba, width: W, height: H, coverage, blocked, debug
       forBand(W, H, L, band, (i, x, y) => {
         const ins = inPoly(x + 0.5, y);
         const paint = r.hole ? !ins : ins;
-        if (!paint) out[i] = 0;
+        if (!paint) { if (r.hole || mine(x, y)) out[i] = 0; }
         else if (out[i] < 128 && !(blocked && blocked[i]) && !r.hole && like(i)) out[i] = 255;
         // an object hole is only ever made cleaner by taking paint away, never by adding it
       });
@@ -45,6 +51,94 @@ export function straighten({ rgba, width: W, height: H, coverage, blocked, debug
   }
   if (debug) debug.lines = snapped;
   return out;
+}
+
+// Baseboards and crown molding. Trim is often close to the wall's colour (white trim, a white-ish
+// wall), and SAM 3 counts it as wall. What gives it away is where it sits and its edge: a band
+// along the bottom (or top) of the painted area, a few percent of the photo tall, with one long
+// straight line across the top of it (the shadow line where trim meets wall), lighter or less
+// colourful than the wall above. Each such band is taken out of the paint.
+export function dropTrim({ rgba, width: W, height: H, coverage, debug }) {
+  if (!GRAD.has(rgba)) GRAD.set(rgba, gradient(rgba, W, H));
+  const g = GRAD.get(rgba), out = Uint8Array.from(coverage), step = Math.max(1, Math.round(W / 300));
+  const hmin = Math.max(3, Math.round(0.006 * H)), hmax = Math.round(0.07 * H), found = [];
+  for (const dir of ENV_CROWN ? [1, -1] : [1]) { // 1: baseboard (band below the line), -1: crown (band above it; off: it took lit wall by the ceiling)
+    const cand = [];
+    for (let x = 2; x < W - 2; x += step) {
+      // the painted area's last row in this column (bottom for a baseboard, top for crown)
+      let yb = -1;
+      if (dir === 1) { for (let y = H - 3; y > H * 0.45; y--) if (out[y * W + x] > 127) { if (out[(y + 1) * W + x] < 128 && out[(y + 2) * W + x] < 128) yb = y; break; } }
+      else { for (let y = 2; y < H * 0.4; y++) if (out[y * W + x] > 127) { if (out[(y - 1) * W + x] < 128 && out[(y - 2) * W + x] < 128) yb = y; break; } }
+      if (yb < 0) continue;
+      // every clear edge across the column inside that reach (the strongest may be a chair's shadow)
+      const es = [];
+      for (let k = hmin; k <= hmax; k++) {
+        const y = yb - dir * k; if (y < 1 || y >= H - 1 || out[y * W + x] < 128) break;
+        es.push({ y, e: (Math.abs(g.gy[y * W + x - 1]) + Math.abs(g.gy[y * W + x]) + Math.abs(g.gy[y * W + x + 1])) / 3 });
+      }
+      for (let k = 0; k < es.length; k++) { const e = es[k].e; if (e > 4 * g.med && (k === 0 || e >= es[k - 1].e) && (k === es.length - 1 || e > es[k + 1].e)) cand.push({ x, y: es[k].y, yb }); }
+    }
+    if (debug) (debug.trimCand ??= []).push(dir + ":" + cand.length + " " + cand.filter((c, k) => k % 4 === 0).map((c) => c.x + "/" + c.y + "/" + c.yb).join(" "));
+    // one straight line through as many of those edges as possible, tilted up to 8 degrees
+    const used = new Uint8Array(cand.length);
+    for (let round = 0; round < 5; round++) {
+      let top = null;
+      for (let a = -8; a <= 8; a += 0.5) {
+        const t = Math.tan((a * Math.PI) / 180), bins = new Map();
+        for (let k = 0; k < cand.length; k++) if (!used[k]) { const b = Math.round((cand[k].y - t * cand[k].x) / 2); for (const q of [b - 1, b, b + 1]) bins.set(q, (bins.get(q) || 0) + (q === b ? 2 : 1)); }
+        for (const [b, v] of bins) { const s = v - Math.abs(a) * 0.15; if (!top || s > top.s) top = { s, t, c: b * 2 }; } // level lines win ties
+      }
+      if (!top) break;
+      const all = []; for (let k = 0; k < cand.length; k++) if (!used[k] && Math.abs(cand[k].y - (top.c + top.t * cand[k].x)) <= 2.5) all.push(k);
+      if (!all.length) break;
+      // the longest unbroken stretch along that line (trim is continuous; scattered hits are not trim)
+      let sup = [], run = [all[0]];
+      for (let q = 1; q <= all.length; q++) {
+        if (q < all.length && cand[all[q]].x - cand[all[q - 1]].x <= 4 * step) run.push(all[q]);
+        else { if (run.length > sup.length) sup = run; if (q < all.length) run = [all[q]]; }
+      }
+      for (const k of sup) used[k] = 1;
+      if (debug) (debug.trimCand ??= []).push("round " + round + " t=" + top.t.toFixed(3) + " c=" + top.c + " sup=" + sup.length + " x=" + cand[sup[0]].x + ".." + cand[sup[sup.length - 1]].x);
+      if (sup.length * step < 0.05 * W) { if (sup.length < 3) break; continue; }
+      // refit through the stretch itself
+      { let mx = 0, my = 0; for (const k of sup) { mx += cand[k].x; my += cand[k].y; } mx /= sup.length; my /= sup.length; let sxy = 0, sxx = 0; for (const k of sup) { sxy += (cand[k].x - mx) * (cand[k].y - my); sxx += (cand[k].x - mx) ** 2; } const t = sxx ? sxy / sxx : 0; top = { t, c: my - t * mx }; }
+      const x0 = cand[sup[0]].x, x1 = cand[sup[sup.length - 1]].x, inSpan = cand.filter((c) => c.x >= x0 && c.x <= x1).length;
+      if (sup.length < 0.6 * inSpan) continue;
+      // wall just past the line vs the band: the band has to look like trim, not like more wall
+      const ly = (x) => top.c + top.t * x, wall = [0, 0, 0, 0], band = [0, 0, 0, 0];
+      for (const k of sup) { const { x, yb } = cand[k], y0 = ly(x);
+        for (let d = 3; d < Math.max(6, 0.03 * H); d++) { const y = Math.round(y0 - dir * d); if (y < 0 || y >= H || out[y * W + x] < 128) break; const i = (y * W + x) * 4; wall[0] += rgba[i]; wall[1] += rgba[i + 1]; wall[2] += rgba[i + 2]; wall[3]++; }
+        for (let y = Math.round(y0 + dir * 3); dir === 1 ? y <= yb - 1 : y >= yb + 1; y += dir) { const i = (y * W + x) * 4; band[0] += rgba[i]; band[1] += rgba[i + 1]; band[2] += rgba[i + 2]; band[3]++; } }
+      if (wall[3] < 20 || band[3] < 10) continue;
+      const mw = wall.slice(0, 3).map((v) => v / wall[3]), mb = band.slice(0, 3).map((v) => v / band[3]);
+      const lum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], sat = (c) => (Math.max(...c) - Math.min(...c)) / (Math.max(...c) + 1);
+      const dl = lum(mb) - lum(mw), ds = sat(mb) - sat(mw), dist = Math.hypot(mb[0] - mw[0], mb[1] - mw[1], mb[2] - mw[2]);
+      // trim is one even band of constant height with a crisp line on top; lit wall is uneven
+      let hs = 0, hq = 0, bl = 0, bq = 0, bn = 0, sharp = 0;
+      for (const k of sup) { const { x, yb } = cand[k], y0 = ly(x), hh = dir * (yb - y0); hs += hh; hq += hh * hh;
+        for (let y = Math.round(y0 + dir * 3); dir === 1 ? y <= yb - 2 : y >= yb + 2; y += dir) { const i = (y * W + x) * 4, L = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2]; bl += L; bq += L * L; bn++; }
+        const yi = Math.round(y0), on = Math.abs(g.gy[yi * W + x]), off = (Math.abs(g.gy[(yi - 4 * dir) * W + x] || 0) + Math.abs(g.gy[(yi + 4 * dir) * W + x] || 0)) / 2; sharp += on / (off + g.med); }
+      const hm = hs / sup.length, hsd = Math.sqrt(Math.max(0, hq / sup.length - hm * hm)) / H, bsd = bn ? Math.sqrt(Math.max(0, bq / bn - (bl / bn) ** 2)) : 99; sharp /= sup.length;
+      const trimLike = dl > 6 && ds < -0.015 && bsd < 14 && hsd < 0.004 && ly((x0 + x1) / 2) > 0.5 * H; // the floor line under trim is as straight as its top
+      if (debug) (debug.trim ??= []).push({ dir, H, x0, x1, y: Math.round(ly((x0 + x1) / 2)), n: sup.length, dl: +dl.toFixed(1), ds: +ds.toFixed(3), dist: +dist.toFixed(1), h: +(hm / H).toFixed(3), hsd: +hsd.toFixed(4), bsd: +bsd.toFixed(1), sharp: +sharp.toFixed(2), trimLike });
+      if (!trimLike) continue;
+      found.push(1);
+      // take the band out: every column across the line's run whose painted area ends inside the band
+      for (let x = Math.max(0, x0 - step); x <= Math.min(W - 1, x1 + step); x++) {
+        const y0 = ly(x);
+        for (let k = 0; k <= hmax + 2; k++) {
+          const y = Math.round(y0) + dir * k; if (y < 0 || y >= H) break;
+          const i = y * W + x; if (out[i] < 128 && k > 1) { // reached the end of the paint: only now is it a band
+            for (let q = 0; q < k; q++) { const yy = Math.round(y0) + dir * q, keep = q === 0 ? clamp(dir * (y0 - yy) + 0.5, 0, 1) : 0; out[yy * W + x] = Math.min(out[yy * W + x], Math.round(255 * keep)); }
+            break;
+          }
+          if (out[i] < 128) break; // the paint stops at the line itself: nothing to take
+          if (k === hmax + 2) break; // painted all the way: wall continues below, leave it
+        }
+      }
+    }
+  }
+  return found.length ? out : coverage;
 }
 
 function snapRegion(mask, w, h, S, g, W, H, diag, minFrac) {
@@ -57,6 +151,9 @@ function snapRegion(mask, w, h, S, g, W, H, diag, minFrac) {
   for (let i = 0; i < n; i++) {
     const a = poly[i], b = poly[(i + 1) % n], ax = a[0] * S, ay = a[1] * S, bx = b[0] * S, by = b[1] * S;
     if (Math.hypot(bx - ax, by - ay) < minLen || !straightRun(outline, a, b, eps * 1.2)) { lines.push(null); continue; }
+    // a run along the photo's own edge is where the picture stops, not a wall edge: never moved
+    const onEdge = (u, v) => (u <= 1 && v <= 1) || (u >= w - 2 && v >= w - 2);
+    if (onEdge(a[0], b[0]) || (a[1] <= 1 && b[1] <= 1) || (a[1] >= h - 2 && b[1] >= h - 2)) { const L = Math.hypot(bx - ax, by - ay); lines.push({ x: (ax + bx) / 2, y: (ay + by) / 2, dx: (bx - ax) / L, dy: (by - ay) / L, len: L, fixed: true }); continue; }
     // the photo's own line where there is one; otherwise the straight line the outline itself runs
     // along (a soft ceiling edge is still straight), so the edge never wobbles
     const L = fitLine(g, W, H, ax, ay, bx, by, reach) || leastSquares(outline, a, b, S); lines.push(L); if (L) count++;
