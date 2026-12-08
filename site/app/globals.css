@@ -62,7 +62,7 @@ button { cursor: pointer; }
 .hdr.away { transform: translateY(-100%); }
 .hdr .wrap { height: 100%; display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); }
 .logo { display: inline-flex; align-items: center; gap: 9px; font-size: 26px; font-stretch: 62%; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; text-decoration: none; line-height: 1; }
-.logo svg { width: 22px; height: 22px; }
+.logo svg { width: 30px; height: 30px; flex: none; }
 .hdr nav { display: flex; gap: clamp(14px, 2.2vw, 30px); margin-left: auto; }
 .hdr nav a { font-weight: 600; font-size: 15px; text-decoration: none; padding: 8px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .25s var(--ease); }
 .hdr nav a:hover, .hdr nav a[aria-current="page"] { background-size: 100% 1px; }
