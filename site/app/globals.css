@@ -623,10 +623,19 @@ html[data-tray] .dock { bottom: calc(var(--peek) + 12px); }
 .pane { position: relative; min-width: 0; display: flex; flex-direction: column; padding: clamp(52px, 9vh, 96px) clamp(12px, 2vw, 28px) 20px; pointer-events: auto; animation: pane .42s var(--ease); overflow: hidden; }
 @keyframes pane { from { opacity: 0; transform: scale(.96); } }
 .pane > .iconbtn { position: absolute; right: 6px; top: 8px; color: inherit; cursor: pointer; }
-.pinfo p { margin: 0; font-size: 13px; font-weight: 600; opacity: .8; }
+.pinfo p { margin: 0; font-size: 13px; font-weight: 600; opacity: .8; overflow-wrap: anywhere; }
+/* the featured specs, one to a row: the label, then its value (under it when the pane is narrow) */
+.pinfo dl { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); display: grid; gap: 8px; }
+.pinfo dl div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.pinfo dt { flex: none; font-size: 11.5px; font-weight: 600; opacity: .75; }
+.pinfo dd { margin: 0; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmpstage.n3 .pinfo dd, .cmpstage.n4 .pinfo dd { font-size: 12.5px; }
+/* in a narrow pane every spec stacks the same way: label, then value under it */
+.pane { container-type: inline-size; }
+@container (max-width: 200px) { .pinfo dl div { flex-direction: column; align-items: flex-start; row-gap: 1px; } }
 .pinfo h3 { margin: 4px 0 6px; font-size: clamp(22px, 5.4vw, 64px); line-height: .94; overflow-wrap: anywhere; hyphens: auto; }
 .cmpstage.n3 .pinfo h3 { font-size: clamp(18px, 4.2vw, 52px); }
-.cmpstage.n4 .pinfo h3 { font-size: clamp(18px, 3.4vw, 44px); }
+.cmpstage.n4 .pinfo h3 { font-size: clamp(14px, 3.4vw, 44px); }
 .pane.ghost { opacity: .88; box-shadow: inset 0 0 0 3px #fff; animation: none; }
 .pane.empty { align-items: center; justify-content: center; padding: 20px; background: rgba(12,12,12,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); pointer-events: none; animation: none; }
 .pane.empty span { max-width: 9em; font-size: 15px; font-weight: 600; text-align: center; line-height: 1.3; }
@@ -645,11 +654,14 @@ body:has(.tray.open) .stagebar { bottom: 300px; }
   .trayhandle b { font-size: 18px; }
   .trayrow > * { width: 88px; }
   .ideas > div { gap: 6px; }
-  .cmpstage.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
-  .cmpstage.n4 .pane { padding-top: 56px; }
-  .cmpstage.n4 .pane:nth-child(n+3) { padding-top: 20px; }
+  .pane { padding-inline: 10px; }
+  .cmpstage.n4 .pane { padding-inline: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .traypanel, .traychip, .idea, .ideas, .minis i, .pane, .holdcard, .traytoast, .save[aria-pressed="true"], .trayhandle .count { animation: none; transition: none; } }
 .strip .saverow > button:first-child { padding-right: 58px; }
 .nmlink { color: inherit; text-decoration: none; }
 .nmlink:hover b { text-decoration: underline; text-underline-offset: 3px; }
+/* In a 3 or 4 way comparison the brand and the name each keep room for two lines, so the specs
+   start level across the panes however the names wrap. */
+.cmpstage.n3 .pinfo p, .cmpstage.n4 .pinfo p { line-height: 1.3; min-height: 2.6em; }
+.cmpstage.n3 .pinfo h3, .cmpstage.n4 .pinfo h3 { min-height: 1.88em; }

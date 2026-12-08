@@ -4,7 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX, addSaved, clearSaved, removeSaved, reorderSaved, restoreSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
 import { loadIndex } from "../lib/index-client.js";
-import { hexToLab, deltaE2000, saturation } from "../../engine/color.mjs";
+import { hexToLab, deltaE2000 } from "../../engine/color.mjs";
+import { featuredSpecs } from "../lib/specs.js";
 import { ink } from "../lib/ids.js";
 
 const MAXSPLIT = 4, HINT_KEY = "prizmio:split-seen";
@@ -32,13 +33,9 @@ function nearby(list, base, skip) {
     return best && { step: s.key, c: best };
   }).filter(Boolean);
 }
-const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const narrow = () => window.innerWidth < 700;
 // Where a dragged chip would land among the panes: `count` is how many panes there will be.
-function slotAt(x, y, count, W, H) {
-  if (count === 4 && narrow()) return (y < H / 2 ? 0 : 2) + (x < W / 2 ? 0 : 1);
-  return Math.max(0, Math.min(count - 1, Math.floor((x / W) * count)));
-}
+// The panes always stand side by side as columns, so nothing ends up behind the drawer.
+const slotAt = (x, count, W) => Math.max(0, Math.min(count - 1, Math.floor((x / W) * count)));
 
 // My Swatches: the drawer of saved colors, docked along the bottom edge of every page once a
 // color has been saved. Tap its handle or drag it to open and shut it. It stays small when
@@ -48,7 +45,8 @@ function slotAt(x, y, count, W, H) {
 //   - Hold, then drag along the row: move the chip next to another one. The order is kept.
 //   - Hold, then drag up onto the page: compare. The first chip takes the left or right half of
 //     the screen, the next takes the other half, and a third and fourth squeeze in wherever
-//     they are dropped. A fifth replaces the pane it is dropped on.
+//     they are dropped, always as columns. A fifth replaces the pane it is dropped on.
+// Wherever a color's numbers are shown they are the featured specs (lib/specs.js).
 // The outlined blank chip offers four colors near the last one saved. Share makes a link that
 // opens the same swatches on another device. Clear All can be undone for a few seconds.
 export default function Tray() {
@@ -225,10 +223,10 @@ export default function Tray() {
     if (e.clientY < top - 6) {
       // over the page: show where it would land in the comparison
       if (split.ids.includes(d.id)) return showGhost(null);
-      const count = split.ids.length, W = window.innerWidth, H = top;
+      const count = split.ids.length, W = window.innerWidth;
       if (count === 0) return showGhost({ id: d.id, index: 0, side: e.clientX < W / 2 ? "left" : "right" });
-      if (count >= MAXSPLIT) return showGhost({ id: d.id, index: slotAt(e.clientX, e.clientY, count, W, H), replace: true });
-      return showGhost({ id: d.id, index: slotAt(e.clientX, e.clientY, count + 1, W, H) });
+      if (count >= MAXSPLIT) return showGhost({ id: d.id, index: slotAt(e.clientX, count, W), replace: true });
+      return showGhost({ id: d.id, index: slotAt(e.clientX, count + 1, W) });
     }
     showGhost(null);
     // along the row: reorder
@@ -304,7 +302,7 @@ export default function Tray() {
                 <div className="pinfo">
                   <p>{c.brand}</p>
                   <h3 className="disp">{c.n}</h3>
-                  <p className="nums">{[c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</p>
+                  <dl>{featuredSpecs(c).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                 </div>
               </div>
             );
@@ -381,14 +379,9 @@ export default function Tray() {
       {hc && (
         // held: a larger look at the chip with its numbers, gone the moment it is let go
         <div className="holdcard wall" style={{ "--paint": hc.hex, "--pink": ink(hc.hex), "--x": hold.x + "px", "--y": hold.y + "px" }} aria-hidden="true">
-          <p>{hc.brand}{hc.code ? " · " + hc.code : ""}</p>
+          <p>{hc.brand}</p>
           <h3 className="disp">{hc.n}</h3>
-          <dl>
-            <div><dt>LRV</dt><dd>{hc.lrv ?? "n/a"}</dd></div>
-            <div><dt>Saturation</dt><dd>{saturation(hc.hex).pct}%</dd></div>
-            <div><dt>RGB</dt><dd>{rgbOf(hc.hex).join(", ")}</dd></div>
-            <div><dt>Hex</dt><dd>{hc.hex.toUpperCase()}</dd></div>
-          </dl>
+          <dl>{featuredSpecs(hc).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       )}
       {toastEl}
