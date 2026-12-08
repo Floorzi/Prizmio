@@ -23,7 +23,12 @@ const affiliate = () => {
   const f = path.join(dataDir(), "affiliate.json");
   return (aff = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});
 };
-export const tracked = (store, url) => { const t = affiliate()[store]; return t && t.includes("{url}") ? t.replace("{url}", encodeURIComponent(url)) : url; };
+// Tracked links may only be served from prizmio.com, the one address registered with CJ. So they
+// are switched on only in the live production build, where next.config.mjs also sends every
+// other address (the host's own .vercel.app names) on to prizmio.com. Preview builds and this
+// computer send plain links. PRIZMIO_TRACK=1 forces them on for a local test.
+export const trackingOn = () => process.env.VERCEL_ENV === "production" || process.env.PRIZMIO_TRACK === "1";
+export const tracked = (store, url) => { const t = trackingOn() && affiliate()[store]; return t && t.includes("{url}") ? t.replace("{url}", encodeURIComponent(url)) : url; };
 
 let cache = null;
 export function load() {
