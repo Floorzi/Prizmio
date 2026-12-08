@@ -572,6 +572,12 @@ html[data-tray] .dock { bottom: calc(var(--peek) + 12px); }
 .addchip:hover { border-color: #fff; background: rgba(255,255,255,.06); }
 .addchip[aria-expanded="true"] { border-style: solid; border-color: #fff; }
 .addchip[aria-expanded="true"] i { transform: rotate(45deg); background: rgba(255,255,255,.16); }
+/* full drawer: the blank chip becomes the way on to Samplize */
+.addchip.more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px; border-style: solid; border-color: rgba(255,255,255,.8); font: inherit; }
+.addchip.more::after { display: none; }
+.addchip.more svg { width: 34px; height: 34px; padding: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); }
+.addchip.more span { font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; }
+.addchip.more:disabled { opacity: .5; cursor: default; }
 /* the four colors it offers */
 .ideas { margin-bottom: 16px; padding: 12px; border-radius: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); animation: ideas .35s var(--ease); }
 @keyframes ideas { from { opacity: 0; transform: translateY(-8px); } }

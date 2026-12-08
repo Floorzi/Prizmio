@@ -11,7 +11,8 @@ export default function SaveButton({ c, className = "" }) {
   const tap = (e) => {
     e.preventDefault(); e.stopPropagation();
     const added = toggleSaved(sw);
-    if (added) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: e.currentTarget.getBoundingClientRect() } }));
+    if (added === "full") window.dispatchEvent(new CustomEvent("prizmio:full"));
+    else if (added) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: e.currentTarget.getBoundingClientRect() } }));
   };
   return (
     <button type="button" className={"save " + className} aria-pressed={on} aria-label={on ? `Remove ${sw.n} from My Swatches` : `Save ${sw.n} to My Swatches`} onClick={tap} onKeyDown={(e) => e.stopPropagation()}>

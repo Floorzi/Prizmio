@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { clearSaved, removeSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
+import { MAX, clearSaved, removeSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
 import { loadIndex } from "../lib/index-client.js";
 import { hexToLab, deltaE2000 } from "../../engine/color.mjs";
 import { ink } from "../lib/ids.js";
@@ -42,7 +42,7 @@ export default function Tray() {
   const saved = useSaved(), path = usePathname(), router = useRouter();
   const [open, setOpen] = useState(false), [pick, setPick] = useState([]), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null);
   const panel = useRef(null), drag = useRef(null);
-  const n = saved.length, last = saved[0];
+  const n = saved.length, last = saved[0], full = n >= MAX;
 
   // A chip was saved somewhere on the page: fly a small chip from there into the drawer handle.
   useEffect(() => {
@@ -64,8 +64,10 @@ export default function Tray() {
         ], { duration: 640, easing: "cubic-bezier(.3, .1, .2, 1)" }).onfinish = () => el.remove();
       });
     };
-    window.addEventListener("prizmio:saved", fly);
-    return () => window.removeEventListener("prizmio:saved", fly);
+    // a + was tapped with the drawer full: open it, where the blank chip now leads to Samplize
+    const isFull = () => setOpen(true);
+    window.addEventListener("prizmio:saved", fly); window.addEventListener("prizmio:full", isFull);
+    return () => { window.removeEventListener("prizmio:saved", fly); window.removeEventListener("prizmio:full", isFull); };
   }, []);
 
   // Pages leave room for the closed drawer along their bottom edge.
@@ -84,6 +86,7 @@ export default function Tray() {
   // The store's item numbers and the tracking link, fetched the first time the drawer opens so
   // the order button can act the instant it is tapped.
   useEffect(() => { if (open && !shop) fetch("/samples.json").then((r) => r.json()).then(setShop).catch(() => {}); }, [open, shop]);
+  useEffect(() => { if (full) setAdding(false); }, [full]);
   // The four colors near the last one saved, worked out when the blank chip is opened.
   useEffect(() => {
     if (!adding || !last) return;
@@ -178,7 +181,15 @@ export default function Tray() {
               </div>
             )}
             <div className="traychips">
-              <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
+              {full ? (
+                // Full: the blank chip sends what is saved to Samplize, where more can be added.
+                <button type="button" className="addchip more" disabled={!items.length} onClick={order}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" /></svg>
+                  <span>Visit Samplize to Add More</span>
+                </button>
+              ) : (
+                <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
+              )}
               {saved.map((c) => {
                 const at = pick.indexOf(c.id);
                 return (
