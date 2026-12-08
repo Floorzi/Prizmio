@@ -157,8 +157,8 @@ export default function HeroDeck({ colors }) {
           {bar("Saturation", sat, setSat, `linear-gradient(90deg, oklch(0.66 0 0), oklch(0.66 0.21 ${hue}))`)}
           {bar("Warmth", warm, setWarm, "linear-gradient(90deg, #6fa3d6, #d8d8d4 50%, #e7a04e)")}
           <div className={"bar brand" + (changed ? " dirty" : "")}><span>Brand</span>
-            <div className="seg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
-            <div className="acc" ref={acc}>
+            <div className="brandseg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
+            <div className="brandmenu" ref={acc}>
               <button type="button" className="acchead" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
                 <span>{chosen}</span><i />
               </button>

@@ -3,3 +3,4 @@ node_modules/
 public/colors.json
 shots/
 public/samples.json
+public/paint/

@@ -204,11 +204,13 @@ export default function Tray() {
   };
   const chipMove = (e) => {
     const d = dg.current; if (!d || e.pointerId !== d.pid) return;
-    const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 7;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0, far = Math.hypot(dx, dy) > (d.touch && !d.lifted ? 10 : 7);
     if (!d.lifted) {
       if (!far) return;
-      if (d.touch) { clearTimeout(d.timer); dg.current = null; return; } // the finger is scrolling the row
-      lift(d, false); // a mouse drags at once
+      // A finger moving sideways is scrolling the row. One moving up is pulling the chip out to
+      // compare, and need not wait out the hold first. A mouse drags at once.
+      if (d.touch && !(dy < 0 && Math.abs(dy) > Math.abs(dx))) { clearTimeout(d.timer); dg.current = null; return; }
+      lift(d, false);
     }
     if (!far && !d.moved) return;
     if (!d.moved) {

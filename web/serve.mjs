@@ -53,8 +53,9 @@ function colors() {
 
 // ---- the model ----
 // EfficientSAM3, the phone-sized SAM 3: recognises the walls and what must never be painted
-const E3 = path.join(root, "models", "esam3", "efficientsam3_ev_m_");
-const s3 = await createEsam3(ort, { encoder: await ort.InferenceSession.create(E3 + "image_encoder.onnx"), decoder: await ort.InferenceSession.create(E3 + "decoder.onnx"), words: wordsFromBuffer(ort, fs.readFileSync(path.join(root, "models", "esam3", "words.bin"))) });
+const MODELS = process.env.PRIZMIO_MODELS || path.join(root, "models");
+const E3 = path.join(MODELS, "esam3", "efficientsam3_ev_m_");
+const s3 = await createEsam3(ort, { encoder: await ort.InferenceSession.create(E3 + "image_encoder.onnx"), decoder: await ort.InferenceSession.create(E3 + "decoder.onnx"), words: wordsFromBuffer(ort, fs.readFileSync(path.join(MODELS, "esam3", "words.bin"))) });
 const photos = new Map(); // id -> { rgba, width, height, room }
 // One photo at a time through the model: a new photo waits for the previous one to finish.
 let queue = Promise.resolve();

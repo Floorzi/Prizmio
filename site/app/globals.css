@@ -70,12 +70,10 @@ button { cursor: pointer; }
 .hdr nav a:hover, .hdr nav a[aria-current="page"] { background-size: 100% 1px; }
 .iconbtn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; }
 .iconbtn svg { width: 22px; height: 22px; }
-.menubtn { display: none; }
 @media (max-width: 820px) {
   .hdr { height: 56px; }
   .hdr nav { display: none; }
   .hdr .sbtn { margin-left: auto; }
-  .menubtn { display: grid; }
 }
 .sheet { position: fixed; z-index: 60; inset: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding: 12px var(--pad) 32px; overflow: auto; animation: sheet .28s var(--ease); }
 @keyframes sheet { from { opacity: 0; transform: translateY(-10px); } }
@@ -172,12 +170,12 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
 .tip span { position: absolute; z-index: 30; left: 0; bottom: calc(100% + 10px); width: min(280px, 76vw); padding: 10px 12px; border-radius: 4px; background: #111; color: #fff; font-size: 13px; font-weight: 500; line-height: 1.4; text-align: left; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
 .tip:hover span, .tip:focus-visible span, .tip.on span { opacity: 1; visibility: visible; transform: none; }
 .bar.brand { grid-template-columns: 92px minmax(0, 1fr); margin-top: 2px; }
-.seg { display: flex; border: 1px solid color-mix(in srgb, var(--pink) 45%, transparent); border-radius: 4px; overflow: hidden; }
-.seg button { flex: 1 1 auto; min-height: 34px; padding: 0 10px; border: 0; border-left: 1px solid color-mix(in srgb, var(--pink) 28%, transparent); background: none; color: inherit; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
-.seg button:first-child { border-left: 0; }
-.seg button[aria-pressed="true"] { background: var(--pink); color: var(--paint); }
+.brandseg { display: flex; border: 1px solid color-mix(in srgb, var(--pink) 45%, transparent); border-radius: 4px; overflow: hidden; }
+.brandseg button { flex: 1 1 auto; min-height: 34px; padding: 0 10px; border: 0; border-left: 1px solid color-mix(in srgb, var(--pink) 28%, transparent); background: none; color: inherit; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.brandseg button:first-child { border-left: 0; }
+.brandseg button[aria-pressed="true"] { background: var(--pink); color: var(--paint); }
 /* Phone brand picker: one row that opens upward into a panel of full brand names. */
-.acc { display: none; position: relative; }
+.brandmenu { display: none; position: relative; }
 .acchead { display: grid; grid-template-columns: minmax(0, 1fr) 14px; gap: 12px; align-items: center; width: 100%; height: 40px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--pink) 45%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--pink) 10%, transparent); color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
 .acchead span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .acchead i { position: relative; width: 14px; height: 14px; transition: transform .3s var(--ease); }
@@ -456,7 +454,7 @@ body:has(.dock) .foot { padding-bottom: 110px; }
 .acc .near { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; text-decoration: none; }
 .acc .near i { width: 28px; height: 28px; border-radius: 2px; flex: none; }
 
-@media (max-width: 700px) { .seg { display: none; } .acc { display: block; } }
+@media (max-width: 700px) { .brandseg { display: none; } .brandmenu { display: block; } }
 /* A short phone screen (an iPhone with its browser bars showing). The fan has to stay big enough
    to tap, so it keeps the full width: its cards are a little squatter, and the controls, buttons
    and search are slightly shorter. The paint's details keep both of their lines. */
@@ -709,13 +707,11 @@ body:has(.tray.open) .stagebar { bottom: 300px; }
 .backbtn { flex: none; color: inherit; margin-left: -18px; margin-right: calc(-8px - var(--hgap)); transition: background .2s, transform .2s var(--ease); }
 .backbtn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .backbtn:active { transform: translateX(-2px); }
-.hdr .sbtn { margin-right: -15px; }
+.hdr .cam { margin-left: calc(-1 * var(--hgap)); margin-right: -11px; }
 /* the search icon sits one link-space after the last link, like the links sit from each other */
 @media (min-width: 821px) { .hdr nav ~ .sbtn { margin-left: calc(clamp(14px, 2.2vw, 30px) - var(--hgap) - 11px); } }
 @media (max-width: 820px) {
   .logo svg { height: 32px; }
-  .hdr .sbtn { margin-right: 0; }
-  .hdr .menubtn { margin-left: calc(-1 * var(--hgap)); margin-right: -15px; }
 }
 /* A row of buttons with a + stays one row. The + keeps its size and the buttons share what is
    left: on a narrow screen they lose some side padding, and a long label ("Shop at
@@ -768,3 +764,76 @@ body:has(.tray.open) .stagebar { bottom: 300px; }
   .after .dock { transform: translateY(24px); }
   .after.on .dock { transform: none; }
 }
+
+/* ---------- Pairings: one flow ---------- */
+/* The room on one side, the two choices on the other, the finished palette across the bottom.
+   On a phone they stack in that order, and the room and the scheme choices fit one screen. */
+.prs { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(22px, 3.6vw, 52px) clamp(24px, 4vw, 56px); align-items: start; }
+.prs-room { position: sticky; top: 84px; }
+.prs-room .seg { margin-bottom: 12px; }
+.prs-room svg { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: var(--shadow); }
+.prs-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; min-width: 0; }
+.prs-pick > * { min-width: 0; }
+.prs h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 20px; font-weight: 700; }
+.prs h3 i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font-style: normal; font-size: 13px; font-weight: 700; }
+/* each scheme is drawn as the wall with its three accents standing on it */
+.prs-schemes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.prs-scheme { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prs-mini { display: flex; align-items: flex-end; gap: 4px; aspect-ratio: 1; padding: 9px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.28); transition: transform .25s var(--ease), box-shadow .2s; }
+.prs-mini i { flex: 1; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.prs-mini i:nth-child(1) { height: 62%; } .prs-mini i:nth-child(2) { height: 44%; } .prs-mini i:nth-child(3) { height: 28%; }
+.prs-scheme b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.prs-scheme:hover .prs-mini { transform: translateY(-3px); }
+.prs-scheme[aria-pressed="true"] .prs-mini { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.prs-scheme[aria-pressed="true"] b { font-weight: 800; }
+.prs-why { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.prs-why canvas { flex: none; }
+.prs-why p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--mut); }
+/* the whites, each with its name */
+.prs-whites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.prs-white { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prs-white span { display: block; height: 52px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.34); }
+.prs-white b { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.prs-white[aria-pressed="true"] span { box-shadow: inset 0 0 0 1px rgba(128,128,128,.34), 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.prs-white[aria-pressed="true"] b { font-weight: 800; }
+.prs-note { margin: 14px 0; font-size: 14px; color: var(--mut); }
+/* the finished palette: every color in the room, as one paint card */
+.prs-card { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow); }
+.prs-card > div { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 150px; padding: 12px; transition: background .35s var(--ease); }
+.prs-card small { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .75; }
+.prs-card b { font-size: 14px; line-height: 1.15; overflow-wrap: break-word; }
+.prs-go { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .prs { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .prs-room { position: static; }
+  .prs-pick { gap: 26px; }
+  .prs-schemes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+  .prs-mini { aspect-ratio: 3 / 2; }
+  .prs-card { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .prs-card > div { min-height: 104px; padding: 10px; }
+  .prs-card b { font-size: 12.5px; }
+}
+
+/* Colour page bar: five links, no swatch, never scrolls sideways */
+.subnav .wrap { overflow: visible; gap: clamp(14px, 4vw, 34px); }
+@media (max-width: 700px) { .subnav .wrap { justify-content: space-between; gap: 8px; } }
+.buy h3.title { font-size: clamp(28px, 4vw, 52px); margin: 0; }
+
+/* ---------- Camera menu ---------- */
+.cam { position: relative; flex: none; }
+.cambtn { color: inherit; cursor: pointer; transition: background .2s; }
+.cambtn:hover, .cambtn[aria-expanded="true"] { background: color-mix(in srgb, currentColor 14%, transparent); }
+.cammenu { position: absolute; right: 0; top: calc(100% + 10px); width: min(300px, calc(100vw - 2 * var(--pad))); padding: 8px; border-radius: 18px; color: #fff; background: rgba(18,18,20,.78); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 18px 50px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12); transform-origin: 100% 0; animation: cammenu .22s var(--ease); }
+@keyframes cammenu { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+.cammenu button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cammenu button:hover, .cammenu button:focus-visible { background: rgba(255,255,255,.12); }
+.cammenu button > svg { width: 24px; height: 24px; flex: none; }
+.cammenu button > .go { width: 18px; height: 18px; margin-left: auto; opacity: .5; }
+.cammenu b { font-size: 17px; font-weight: 700; }
+.cammenu .camback { min-height: 40px; gap: 6px; padding: 0 8px; margin-bottom: 4px; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
+.cammenu .camback svg { width: 18px; height: 18px; }
+/* Paint My Photo fills the screen under the header and sits above the swatch drawer */
+.paintframe { position: fixed; z-index: 45; inset: 64px 0 0 0; width: 100%; height: calc(100% - 64px); border: 0; background: #111; }
+@media (max-width: 820px) { .paintframe { top: 56px; height: calc(100% - 56px); } }
+body:has(.paintframe) .foot, body:has(.paintframe) .tray { display: none; }
+body:has(.paintframe) .hdr { transform: none; }
