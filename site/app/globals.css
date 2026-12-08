@@ -695,3 +695,8 @@ body:has(.tray.open) .stagebar { bottom: 300px; }
   .herofoot .btn[data-long="1"] { font-size: 13.5px; }
   .herofoot .btn[data-long="2"] { font-size: 12.5px; }
 }
+/* Hold to preview on the home fan: the chip under the finger lifts a little, and its preview rides
+   above the finger without leaving the top of the screen. */
+.fan { touch-action: none; -webkit-touch-callout: none; }
+.fan[data-peek] { --lift: calc(var(--w) * -.14); }
+.holdcard.fanhold { top: max(calc(var(--y) - 14px), 250px); transition: left .12s var(--ease), top .12s var(--ease); }
