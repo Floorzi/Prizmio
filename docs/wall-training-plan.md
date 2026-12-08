@@ -215,7 +215,8 @@ that.
     the SHA-256 values listed in the README). Training needs the PyTorch checkpoint
     from the original project (https://github.com/SimonZeng7108/efficientsam3,
     base model `Simon7108528/EfficientSAM3` on Hugging Face), then a re-export to
-    the same three ONNX files. `models/esam3/words.bin` is built by the engine.
+    the same three ONNX files. Rebuild `models/esam3/words.bin` with
+    `node scripts/esam3-words.mjs "$(cat scripts/esam3-words.txt)"`.
   - `models/sam3`: the full SAM 3 (Meta SAM License), used only for drafting
     outlines. Neither the training PC nor this laptop has the weights now, but it
     is a public download with no account or access request: download
