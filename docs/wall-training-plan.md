@@ -119,19 +119,12 @@ The count of each kind decides the order of work and which training photos to ad
 **Broad layer: teaches what a wall is and what is not a wall.**
 
 - ADE20K's indoor photos, plus SUN RGB-D and NYU Depth v2.
-- Each image needs one outline per wall before training:
+- Their wall labels cover all walls at once, so each image is split into separate
+  walls first:
   - SUN RGB-D and NYU come with real depth from a depth camera, so their walls
     split by flat plane reliably.
-  - ADE20K: use the full release (`ADE20K_2021_17_01`, 25,574 training and
-    2,000 validation images), not the 150-class Scene Parsing subset. The full
-    release stores every object as its own instance (the blue channel of each
-    `_seg.png`, plus a polygon per object in the image's `.json`), so separate
-    walls should already be separate instances. Confirm that on a sample of indoor
-    photos first; where one instance covers two walls, split it using corners and
-    estimated depth (`models/depth-anything-v2-small`), checked by eye. Load with
-    `utils/utils_ade20k.py` from https://github.com/CSAILVision/ADE20K (remove its
-    unused `ipdb` import). Held-out test photos come from the 2,000 validation
-    images.
+  - ADE20K walls are split using corners and estimated depth
+    (`models/depth-anything-v2-small`), checked by eye.
 - Hand tracing in these sets is rough at the edges. The broad layer teaches
   understanding, never edges, and these outlines are never used to judge
   pass or fail.
@@ -190,15 +183,8 @@ that.
 
 ## Licences, before anything is trained
 
-- **ADE20K:** download from https://ade20k.csail.mit.edu/request_data/ after
-  registering and being approved. The published terms
-  (https://ade20k.csail.mit.edu/terms) limit the images to non-commercial research
-  and education, and say MIT CSAIL does not own the images' copyright; the
-  annotations and code are under a BSD-3 licence. The owner says MIT CSAIL agreed
-  in writing to commercial use. Before training, save a copy of that email in
-  `docs/licences/` and check it covers training a commercial model on the images,
-  not only the annotations. If it does not, train the broad layer on SUN RGB-D,
-  NYU and the commercial-licence library photos instead, and tell the owner.
+- **ADE20K:** the owner says MIT CSAIL agreed in writing to commercial use (the
+  owner holds that email). Downloading needs a free account on the ADE20K site.
 - **Openverse and Commons photos:** train only on CC0, CC BY and CC BY-SA. Leave
   CC BY-ND out of training (6 of the current test photos are BY-ND; testing with
   them is fine). Keep every credit in `test-photos/credits-*.json`.
@@ -255,9 +241,7 @@ that.
 
 ## What the owner is asked to do (nothing else)
 
-- Register for ADE20K at https://ade20k.csail.mit.edu/request_data/ (approval is
-  manual) and forward MIT's written permission so it can be filed (and ScanNet's
-  access request, only if it is used).
+- Create the ADE20K account (and ScanNet's access request, only if it is used).
 - Nothing else for now. More phone photos of real rooms help whenever the owner
   has them, but nothing waits on them.
 
