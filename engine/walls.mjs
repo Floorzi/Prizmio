@@ -4,51 +4,203 @@
 // A tap then just picks walls from this; the outline is placed exactly by selectWall.
 // Each name costs one decoder run (about 3 s on the test laptop), so the list is kept to what goes
 // wrong most: windows, doors, art, shelves and furniture against the wall.
-export const EXCLUDE = ["window", "door", "picture frame", "shelf"]; // "furniture" spilled onto the wall behind it; colour already handles furniture
+// One combined look-up finds all of them at once (one decoder run instead of four)
+export const EXCLUDE = ["window. door. picture frame. shelf. curtain. lamp"];
 export const MIN_SCORE = 0.3;
+// a plain wall SAM 3 is only fairly sure about is still the wall the person tapped: weaker pieces
+// are kept, and used only when no sure piece covers the tap
+export const WALL_MIN = 0.1;
+export const SURFACES = null; // a ceiling/floor look-up made no difference once edges are straightened; saves a decoder run
 
 // s3: from createEsam3, photo already set; or any object with find(name, opts) (the test server
-// wraps each look-up so a tap can go first).
-export async function analyseRoom(s3, { exclude = EXCLUDE, onProgress } = {}) {
-  const walls = await s3.find("wall", { minScore: MIN_SCORE });
+// wraps each look-up so a tap can go first). rgb: the photo at 288 x 288 (RGB), to tell paints apart.
+export async function analyseRoom(s3, { exclude = EXCLUDE, onProgress, rgb } = {}) {
+  const walls = await s3.find("wall", { minScore: WALL_MIN });
   onProgress?.("wall", walls);
   let ex = null, w = 288, h = 288;
   for (const name of exclude) {
     const found = await s3.find(name, { minScore: MIN_SCORE });
+    const sure = walls.filter((f) => f.score >= MIN_SCORE);
     for (const f of found) {
+      // a "door" or "curtain" that is mostly a wall SAM 3 is sure of, is that wall (a combined
+      // look-up sometimes names a whole plain wall); real objects are holes in the wall pieces
+      let a = 0, onWall = 0;
+      for (let i = 0; i < f.logits.length; i++) if (f.logits[i] > 0) { a++; if (sure.some((s) => s.logits[i] > 0)) onWall++; }
+      if (a > f.logits.length * 0.05 && onWall / a > 0.5) continue; // only a big one: a frame on the wall is a real object
       w = f.width; h = f.height; ex ??= new Float32Array(w * h).fill(-20);
       for (let i = 0; i < ex.length; i++) if (f.logits[i] > ex[i]) ex[i] = f.logits[i];
     }
     onProgress?.(name, found);
   }
-  // where SAM 3 is surer it is looking at wall than at the object, it is wall (a "furniture" match
-  // often spills onto the wall behind the furniture)
-  if (ex) for (const f of walls) for (let i = 0; i < ex.length; i++) if (f.logits[i] > ex[i]) ex[i] = -20;
-  return { walls, exclude: ex, width: walls[0]?.width || w, height: walls[0]?.height || h };
+  // where SAM 3 is surer it is looking at wall than at the object, it is wall
+  if (ex) for (const f of walls) if (f.score >= MIN_SCORE) for (let i = 0; i < ex.length; i++) if (f.logits[i] > ex[i]) ex[i] = -20;
+  // the ceiling and floor: where a wall ends at the top and bottom is where these take over
+  let surfaces = null;
+  if (SURFACES) for (const f of await s3.find(SURFACES, { minScore: MIN_SCORE })) {
+    surfaces ??= new Float32Array(f.logits.length).fill(-20);
+    for (let i = 0; i < f.logits.length; i++) if (f.logits[i] > surfaces[i]) surfaces[i] = f.logits[i];
+  }
+  return { walls, exclude: ex, surfaces, rgb: rgb || null, width: walls[0]?.width || w, height: walls[0]?.height || h };
 }
 
-// The wall under a tap (x, y in 0..1): the wall instance most sure of that spot, joined with any
-// other wall instance SAM 3 split off the same surface (touching it along a long seam).
-// Returns logits on the 288 grid, or null when SAM 3 has no wall there.
+// The wall under a tap (x, y in 0..1). SAM 3 gives each flat wall its own piece, so a piece that
+// touches this one along a corner is the next wall and stays separate. Pieces of this wall that a
+// window, door or curtain cut apart are joined back: they touch the same window (or door, curtain)
+// and have the same paint. Returns logits on the 288 grid, or null when there is no wall there.
 export function wallAt(room, tap) {
-  const { walls, width: W, height: H } = room;
+  const { walls, width: W, height: H } = room, n = W * H;
   const j = Math.min(H - 1, Math.floor(tap.y * H)) * W + Math.min(W - 1, Math.floor(tap.x * W));
-  let best = -1, bv = 0;
-  walls.forEach((f, k) => { if (f.logits[j] > bv) { bv = f.logits[j]; best = k; } });
+  const pick = (min, at) => { let best = -1, bv = 0; walls.forEach((f, k) => { if (f.score >= min && f.logits[at] > bv) { bv = f.logits[at]; best = k; } }); return best; };
+  let best = pick(MIN_SCORE, j); if (best < 0) best = pick(0, j);
+  // a fingertip is not a pixel: if nothing is right under it, take the surest wall just beside it
+  if (best < 0) { let bv = 0; const tx = j % W, ty = (j / W) | 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const X = tx + dx, Y = ty + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; walls.forEach((f, k) => { const v = f.logits[Y * W + X]; if (f.score >= MIN_SCORE && v > bv) { bv = v; best = k; } }); } }
   if (best < 0) return null;
-  const out = Float32Array.from(walls[best].logits), inside = (k, i) => walls[k].logits[i] > 0;
+  const out = Float32Array.from(walls[best].logits), inS = (k, i) => walls[k].logits[i] > 0;
+  const joined = new Set([best]), add = (k) => { joined.add(k); for (let i = 0; i < n; i++) if (walls[k].logits[i] > out[i]) out[i] = walls[k].logits[i]; };
+  // A piece lying mostly on this one is either the same wall found twice (join it), or a wall SAM 3
+  // also lumped into this one, like the next wall round a corner: then a line runs between them in
+  // the photo (the corner), and that part is cut away.
+  const lum = room.rgb ? Float32Array.from({ length: n }, (_, i) => 0.299 * room.rgb[i * 3] + 0.587 * room.rgb[i * 3 + 1] + 0.114 * room.rgb[i * 3 + 2]) : null;
+  const carve = [];
   for (let k = 0; k < walls.length; k++) {
-    if (k === best) continue;
-    // seam: cells of one instance whose neighbour is in the other
-    let seam = 0, edge = 0;
-    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-      const i = y * W + x; if (!inside(best, i)) continue;
-      const n4 = [i - 1, i + 1, i - W, i + W];
-      if (n4.some((q) => !inside(best, q))) { edge++; if (n4.some((q) => inside(k, q))) seam++; }
+    if (joined.has(k) || walls[k].score < MIN_SCORE) continue; let mine = 0, both = 0;
+    for (let i = 0; i < n; i++) if (inS(k, i)) { mine++; if (inS(best, i)) both++; }
+    if (!(mine && both / mine > 0.6)) continue;
+    if (lum && walls[k].logits[j] < 0 && cornerBetween(lum, walls[k].logits, walls[best].logits, W, H)) carve.push(k); else add(k);
+  }
+  // pieces cut apart by the same window, door or curtain, in the same paint
+  const comp = objectParts(room), cols = room.rgb ? walls.map((_, k) => paintOf(room.rgb, walls[k].logits, n)) : null;
+  const touches = walls.map((f) => touchedParts(f.logits, comp, W, H));
+  for (let grew = !globalThis.process?.env?.PZ_NOBRIDGE; grew; ) {
+    grew = false;
+    for (let k = 0; k < walls.length; k++) {
+      if (joined.has(k) || walls[k].score < MIN_SCORE) continue;
+      const shared = [...joined].some((m) => [...touches[k].keys()].some((c) => touches[m].has(c) && Math.min(touches[k].get(c), touches[m].get(c)) >= 4));
+      if (!shared) continue;
+      // pieces that meet each other directly are two walls meeting at a corner
+      if ([...joined].some((m) => seam(walls[k].logits, walls[m].logits, W, H) >= 15)) continue;
+      if (cols && ![...joined].some((m) => samePaint(cols[k], cols[m]))) continue;
+      add(k); grew = true;
     }
-    if (edge && seam / edge > 0.15) for (let i = 0; i < out.length; i++) if (walls[k].logits[i] > out[i]) out[i] = walls[k].logits[i];
+  }
+  // A piece right next to this one with no corner line between them is the same wall in other
+  // light (a lamp's glow, a sunlit patch): it joins. Next to it with a straight line between them,
+  // it is the next wall.
+  if (lum && !globalThis.process?.env?.PZ_NOADJ) for (let grew = true; grew; ) {
+    grew = false;
+    for (let k = 0; k < walls.length; k++) {
+      if (joined.has(k) || carve.includes(k) || walls[k].score < MIN_SCORE || walls[k].logits[j] > 0) continue;
+      if (seam(walls[k].logits, out, W, H) < 15) { if (globalThis.process?.env?.PZ_DBG) console.log("adj", k, "no seam", seam(walls[k].logits, out, W, H)); continue; }
+      // only a patch of light: smaller than the wall and clearly brighter than it
+      const pk = cols && cols[k], po = cols && paintOf(room.rgb, out, n);
+      if (!pk || !po || !similarPaint(pk, po) || pk[0] + pk[1] + pk[2] < 1.2 * (po[0] + po[1] + po[2])) continue;
+      let ak = 0, ao = 0; for (let i = 0; i < n; i++) { if (walls[k].logits[i] > 0) ak++; if (out[i] > 0) ao++; }
+      if (ak > 0.3 * ao) continue;
+      if (cornerAlong(lum, walls[k].logits, out, W, H)) { if (globalThis.process?.env?.PZ_DBG) console.log("adj", k, "corner line"); continue; }
+      add(k); grew = true;
+    }
+  }
+  for (const k of carve) for (let i = 0; i < n; i++) if (walls[k].logits[i] > 0) out[i] = Math.min(out[i], -walls[k].logits[i]);
+  if (globalThis.process?.env?.PZ_NOCOMPETE) return out;
+  // Where this wall ends: SAM 3's mask is soft at the edges, so the wall is settled against what
+  // lies beyond it (the next wall, the ceiling or floor, an object): it reaches out to wherever it
+  // is the better answer, and gives way wherever something else is.
+  const ex = room.exclude, sf = globalThis.process?.env?.PZ_NOSURF ? null : room.surfaces;
+  for (let i = 0; i < n; i++) {
+    let comp = -20;
+    for (let k = 0; k < walls.length; k++) if (!joined.has(k) && walls[k].score >= MIN_SCORE && walls[k].logits[i] > comp) comp = walls[k].logits[i];
+    if (sf && sf[i] > comp) comp = sf[i];
+    if (ex && ex[i] > comp) comp = ex[i];
+    const p = out[i];
+    if (comp >= p) out[i] = Math.min(p, p - comp);
+    else if (p > -4 && comp > -2) out[i] = Math.max(p, Math.min(3, (p - comp) / 2)); // only a contested edge, never a hole an object left
   }
   return out;
+}
+// cells of piece a lying within 3 cells of piece b (two walls meeting at a corner run side by side)
+// is there a clear line in the photo along where piece k meets the rest of piece b?
+function cornerBetween(lum, k, b, W, H) {
+  const g = (i) => { const x = i % W; if (x < 1 || x >= W - 1 || i < W || i >= W * (H - 1)) return 0; return Math.hypot(lum[i + 1] - lum[i - 1], lum[i + W] - lum[i - W]); };
+  let es = 0, ec = 0; const inner = [], pts = [];
+  for (let i = W; i < W * (H - 1); i++) {
+    if (!(b[i] > 0)) continue;
+    if (k[i] > 0) { if ([i - 1, i + 1, i - W, i + W].some((q) => b[q] > 0 && !(k[q] > 0))) { es += Math.max(g(i), g(i - 1), g(i + 1), g(i - W), g(i + W)); ec++; pts.push(i); } }
+    else if (i % 7 === 0) inner.push(g(i));
+  }
+  if (ec < 8 || !inner.length) return false;
+  // a corner is one long straight line
+  let mx = 0, my = 0; for (const i of pts) { mx += i % W; my += (i / W) | 0; } mx /= pts.length; my /= pts.length;
+  let sxx = 0, syy = 0, sxy = 0; for (const i of pts) { const dx = (i % W) - mx, dy = ((i / W) | 0) - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const tr = (sxx + syy) / pts.length, det = (sxx * syy - sxy * sxy) / (pts.length * pts.length), l1 = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det)), l2 = tr / 2 - Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  if (Math.sqrt(Math.max(0, l2)) > 0.12 * Math.sqrt(l1) || Math.sqrt(l1) * 3.4 < 0.2 * H) return false;
+  inner.sort((p, q) => p - q);
+  const base = inner[inner.length >> 1];
+  return es / ec > 2.5 * base + 4;
+}
+// a looser paint match: the same paint in quite different light (warmer near a lamp)
+function similarPaint(a, b) {
+  if (!a || !b) return false; const sa = a[0] + a[1] + a[2] + 1, sb = b[0] + b[1] + b[2] + 1;
+  const d = Math.hypot(a[0] / sa - b[0] / sb, a[1] / sa - b[1] / sb, a[2] / sa - b[2] / sb), ratio = sa / sb;
+  return d < 0.06 && ratio > 0.4 && ratio < 2.5;
+}
+// is there a long straight line in the photo where piece k runs alongside region b?
+function cornerAlong(lum, k, b, W, H) {
+  const g = (i) => { const x = i % W; if (x < 1 || x >= W - 1 || i < W || i >= W * (H - 1)) return 0; return Math.hypot(lum[i + 1] - lum[i - 1], lum[i + W] - lum[i - W]); };
+  const pts = []; let es = 0; const inner = [];
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+    const i = y * W + x;
+    if (b[i] > 0 && !(k[i] > 0) && i % 7 === 0) inner.push(g(i));
+    if (!(k[i] > 0) || b[i] > 0) continue;
+    let near = false; for (let d = -2; d <= 2 && !near; d++) for (let e = -2; e <= 2 && !near; e++) if (b[(y + d) * W + x + e] > 0) near = true;
+    if (!near) continue;
+    let m = 0; for (let d = -2; d <= 2; d++) for (let e = -2; e <= 2; e++) m = Math.max(m, g((y + d) * W + x + e));
+    es += m; pts.push(i);
+  }
+  if (pts.length < 8 || !inner.length) return true; // too little to tell: keep them apart
+  inner.sort((p, q) => p - q);
+  if (es / pts.length < 2.5 * inner[inner.length >> 1] + 4) return false; // no line at all: same wall
+  let mx = 0, my = 0; for (const i of pts) { mx += i % W; my += (i / W) | 0; } mx /= pts.length; my /= pts.length;
+  let sxx = 0, syy = 0, sxy = 0; for (const i of pts) { const dx = (i % W) - mx, dy = ((i / W) | 0) - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const tr = (sxx + syy) / pts.length, det = (sxx * syy - sxy * sxy) / (pts.length * pts.length), r = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  return Math.sqrt(Math.max(0, tr / 2 - r)) < 0.15 * Math.sqrt(tr / 2 + r); // a straight line: a corner
+}
+function seam(a, b, W, H) {
+  let c = 0; const R = 3;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (!(a[i] > 0) || b[i] > 0) continue;
+    let hit = false;
+    for (let dy = -R; dy <= R && !hit; dy++) for (let dx = -R; dx <= R && !hit; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && b[Y * W + X] > 0) hit = true; }
+    if (hit) c++;
+  }
+  return c;
+}
+// connected never-paint objects (each window, door, curtain) on the 288 grid, labelled 1..n
+function objectParts(room) {
+  if (room._comp !== undefined) return room._comp;
+  const ex = room.exclude; if (!ex) return (room._comp = null);
+  const W = room.width, H = room.height, lab = new Int32Array(W * H); let next = 0;
+  for (let s = 0; s < lab.length; s++) {
+    if (!(ex[s] > 0) || lab[s]) continue; const st = [s]; lab[s] = ++next;
+    while (st.length) { const i = st.pop(), x = i % W; for (const q of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (q >= 0 && q < lab.length && ex[q] > 0 && !lab[q]) { lab[q] = next; st.push(q); } }
+  }
+  return (room._comp = lab);
+}
+// which objects a wall piece runs up against (within 2 cells), and along how many cells
+function touchedParts(logits, comp, W, H) {
+  const m = new Map(); if (!comp) return m;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (!(logits[i] > 0)) continue;
+    let c = 0; for (let dy = -2; dy <= 2 && !c; dy++) for (let dx = -2; dx <= 2 && !c; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) c = comp[Y * W + X]; }
+    if (c) m.set(c, (m.get(c) || 0) + 1);
+  }
+  return m;
+}
+function paintOf(rgb, logits, n) { let r = 0, g = 0, b = 0, c = 0; for (let i = 0; i < n; i++) if (logits[i] > 1) { r += rgb[i * 3]; g += rgb[i * 3 + 1]; b += rgb[i * 3 + 2]; c++; } return c ? [r / c, g / c, b / c] : null; }
+// same paint under different light: the same balance of red, green and blue, brightness may differ
+function samePaint(a, b) {
+  if (!a || !b) return false; const sa = a[0] + a[1] + a[2] + 1, sb = b[0] + b[1] + b[2] + 1;
+  const d = Math.hypot(a[0] / sa - b[0] / sb, a[1] / sa - b[1] / sb, a[2] / sa - b[2] / sb), ratio = sa / sb;
+  return d < 0.03 && ratio > 0.5 && ratio < 2;
 }
 
 // Resample a logit map from one grid to another (bilinear).

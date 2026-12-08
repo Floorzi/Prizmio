@@ -132,7 +132,8 @@ async function select(w, taps, record = true) {
     await readFrames(res, (head, mask) => {
       const cur = live(); if (!cur) return;
       cur.cov = mask; cur.base = head.base; uploadAll();
-      if (head.stage === "preview") status("Perfecting the edges");
+      if (head.none) status("No wall found there. Try the brush.", false);
+      else if (head.stage === "preview") status("Perfecting the edges");
       else status(`Done in ${(head.ms / 1000).toFixed(1)} s`, false);
     });
   } catch (e) {

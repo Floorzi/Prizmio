@@ -1,8 +1,9 @@
 // Prizmio photo painter, phone test build.
 //   node web/serve.mjs            then open the printed address on a phone on the same Wi-Fi
 // The page runs on the phone: photo, colors, the live repaint (WebGL) and the brush.
-// The two heavy steps run here on this computer, as they will run on the phone itself in the app:
-// studying the photo once (the model's image encoder) and turning a tap into a wall outline.
+// The AI step runs here on this computer, as it will run on the phone itself in the app: SAM 3
+// (EfficientSAM3) studies the photo once, finding every wall and everything that must never be
+// painted. A tap then just picks the wall under the finger and snaps its edge to the photo.
 import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,15 +13,13 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import * as ort from "onnxruntime-node";
-import { createSegmenter } from "../engine/segment.mjs";
-import { tapSelect } from "../engine/select.mjs";
+import { tapSelect3 } from "../engine/select.mjs";
 import { estimateBase } from "../engine/recolor.mjs";
 import { createEsam3, SIZE as S3, wordsFromBuffer } from "../engine/esam3.mjs";
 import { analyseRoom } from "../engine/walls.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PORT = +(process.env.PORT || 3005), MODEL = process.env.MODEL || "small", MAX = 1600;
-const DIR = path.join(root, "models", `sam2.1-hiera-${MODEL}`);
+const PORT = +(process.env.PORT || 3005), MAX = 1600;
 // every photo and tap tried on a phone is kept on this computer (tmp/ is never committed), so a
 // failure seen on the phone can be replayed exactly
 const LOG = path.join(root, "tmp", "web-sessions"); fs.mkdirSync(LOG, { recursive: true });
@@ -53,23 +52,13 @@ function colors() {
 }
 
 // ---- the model ----
-const seg = await createSegmenter(ort, await ort.InferenceSession.create(path.join(DIR, "vision_encoder.onnx")), await ort.InferenceSession.create(path.join(DIR, "prompt_encoder_mask_decoder.onnx")));
 // EfficientSAM3, the phone-sized SAM 3: recognises the walls and what must never be painted
 const E3 = path.join(root, "models", "esam3", "efficientsam3_ev_m_");
 const s3 = await createEsam3(ort, { encoder: await ort.InferenceSession.create(E3 + "image_encoder.onnx"), decoder: await ort.InferenceSession.create(E3 + "decoder.onnx"), words: wordsFromBuffer(ort, fs.readFileSync(path.join(root, "models", "esam3", "words.bin"))) });
-const photos = new Map(); // id -> { rgba, width, height, small, sq3, room }
-let studied = null; // the photo the model currently holds
-// The models do one thing at a time. Taps go ahead of the background room check, which is split
-// into one job per look-up, so a tap never waits more than one look-up (about 3 s on this laptop).
-const urgent = [], later = []; let busy = false;
-function job(fn, now = true) { return new Promise((ok, fail) => { (now ? urgent : later).push({ fn, ok, fail }); pump(); }); }
-async function pump() {
-  if (busy) return; const j = urgent.shift() || later.shift(); if (!j) return;
-  busy = true; try { j.ok(await j.fn()); } catch (e) { j.fail(e); } busy = false; pump();
-}
-const serial = (fn) => job(fn, true);
-let s3photo = null; // the photo SAM 3 currently holds
-async function study(p) { if (studied !== p.id) { await seg.setImage(p.small); studied = p.id; } }
+const photos = new Map(); // id -> { rgba, width, height, room }
+// One photo at a time through the model: a new photo waits for the previous one to finish.
+let queue = Promise.resolve();
+const serial = (fn) => (queue = queue.then(fn, fn));
 
 const body = (req, limit) => new Promise((ok, fail) => {
   const parts = []; let n = 0;
@@ -79,17 +68,20 @@ const body = (req, limit) => new Promise((ok, fail) => {
 const json = (res, code, obj) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(obj)); };
 
 async function addPhoto(buf) {
+  const t = Date.now();
   const { data, info } = await sharp(buf).rotate().resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true }).removeAlpha().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const small = await sharp(data, { raw: info }).resize(1024, 1024, { fit: "fill" }).raw().toBuffer();
   const sq3 = await sharp(data, { raw: info }).removeAlpha().resize(S3, S3, { fit: "fill" }).raw().toBuffer();
-  const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, small, sq3, room: null };
+  const rgb = await sharp(data, { raw: info }).removeAlpha().resize(288, 288, { fit: "fill" }).raw().toBuffer(); // to tell paints apart
+  const p = { id: crypto.randomBytes(6).toString("hex"), rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, room: null };
   photos.set(p.id, p); fs.writeFileSync(path.join(LOG, p.id + ".jpg"), buf);
   while (photos.size > 6) photos.delete(photos.keys().next().value);
-  const t = Date.now(); await serial(() => study(p));
-  // recognising the room runs right after, in the background; taps wait for it only for the final edges
-  const t1 = Date.now();
-  const find = (name, opts) => job(async () => { if (s3photo !== p.id) { await s3.setImage(p.sq3); s3photo = p.id; } return s3.find(name, opts); }, false);
-  p.room = analyseRoom({ find }).then((room) => { console.log(`room understood in ${Date.now() - t1} ms: ${room.walls.length} wall(s)`); return room; }).catch((e) => { console.error(e); return null; });
+  // SAM 3 studies the room right away; the phone can show the photo meanwhile
+  p.room = serial(async () => {
+    const t1 = Date.now(); await s3.setImage(sq3);
+    const room = await analyseRoom(s3, { rgb });
+    console.log(`room understood in ${Date.now() - t1} ms: ${room.walls.length} wall(s)`);
+    return room;
+  }).catch((e) => { console.error(e); return null; });
   return { id: p.id, width: p.width, height: p.height, ms: Date.now() - t };
 }
 
@@ -111,22 +103,16 @@ async function tap(req, res) {
   };
   fs.appendFileSync(path.join(LOG, id + ".jsonl"), JSON.stringify({ at: new Date().toISOString(), taps: clean }) + "\n");
   const t0 = Date.now();
-  // first look straight from the tap model, then the finished outline once the room is understood
-  await serial(async () => {
-    if (res.destroyed) return; // the phone moved on (a newer tap)
-    await study(p);
-    const pv = await seg.select([clean[0]]);
-    const { previewWall } = await import("../engine/select.mjs");
-    const cov = previewWall({ rgba: p.rgba, width: p.width, height: p.height, sam: pv[0] });
-    if (!res.destroyed) send({ stage: "preview", base: estimateBase(p.rgba, cov), ms: Date.now() - t0 }, cov);
-  });
   const room = await p.room;
-  await serial(async () => {
-    if (res.destroyed) return;
-    await study(p);
-    const { coverage } = await tapSelect({ seg, rgba: p.rgba, width: p.width, height: p.height, taps: clean, room });
-    if (!res.destroyed) send({ stage: "final", base: estimateBase(p.rgba, coverage), ms: Date.now() - t0 }, coverage);
-  });
+  if (!room || res.destroyed) { res.end(); return; }
+  // a quick look straight from SAM 3's mask, then the edge snapped to the photo
+  const pv = tapSelect3({ room, rgba: p.rgba, width: p.width, height: p.height, taps: clean, preview: true });
+  if (!pv.found) { send({ stage: "final", base: null, none: true, ms: Date.now() - t0 }, pv.coverage); res.end(); return; }
+  send({ stage: "preview", base: estimateBase(p.rgba, pv.coverage), ms: Date.now() - t0 }, pv.coverage);
+  await new Promise((r) => setImmediate(r));
+  if (res.destroyed) return;
+  const { coverage } = tapSelect3({ room, rgba: p.rgba, width: p.width, height: p.height, taps: clean });
+  send({ stage: "final", base: estimateBase(p.rgba, coverage), ms: Date.now() - t0 }, coverage);
   gz.end();
   console.log(`tap ${clean.length} point(s): ${Date.now() - t0} ms`);
 }
@@ -155,6 +141,6 @@ http.createServer(async (req, res) => {
   }
 }).listen(PORT, "0.0.0.0", () => {
   const ips = Object.values(os.networkInterfaces()).flat().filter((a) => a && a.family === "IPv4" && !a.internal).map((a) => a.address);
-  console.log(`Prizmio photo painter ready (${MODEL} model). On a phone on the same Wi-Fi open:`);
+  console.log("Prizmio photo painter ready (SAM 3). On a phone on the same Wi-Fi open:");
   for (const ip of ips) console.log(`  http://${ip}:${PORT}`);
 });

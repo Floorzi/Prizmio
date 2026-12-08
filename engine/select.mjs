@@ -10,7 +10,8 @@
 // (Depth was tried as a third source, to split wall from ceiling. The model already does that, and
 // the extra 100 MB model and half second were not earning their keep, so it was removed.)
 import { toLinear } from "./color.mjs";
-import { resample } from "./walls.mjs";
+import { resample, wallAt } from "./walls.mjs";
+import { straighten } from "./straighten.mjs";
 const ENV = globalThis.process?.env ?? {}; // tuning knobs for the lab scripts; absent in a browser or app
 
 const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
@@ -87,7 +88,7 @@ export function wallLikeness(prep, width, height, core, R = Math.max(8, Math.rou
   // field is smooth by construction, so it is built on a coarse grid and stretched back.
   let m1 = 0, m2 = 0, my = 0, cn = 0;
   for (let i = 0; i < n; i++) if (core[i]) { m1 += c1[i]; m2 += c2[i]; my += ly[i]; cn++; }
-  if (!cn) return { like: new Float32Array(n), hue: new Float32Array(n), dy: new Float32Array(n) };
+  if (!cn) { const z = () => new Float32Array(n); return { like: z(), hue: z(), dy: z(), warm: z(), off: z(), litLike: z(), strict: z(), sigma: 1 }; }
   m1 /= cn; m2 /= cn; my /= cn;
   const GQ = 4, gw = Math.ceil(width / GQ), gh = Math.ceil(height / GQ), gm = gw * gh, rq = Math.max(1, Math.round(R / GQ));
   const gW = new Float32Array(gm), g1 = new Float32Array(gm), g2 = new Float32Array(gm), gY = new Float32Array(gm), k = 1 / (GQ * GQ);
@@ -312,7 +313,9 @@ export function selectWall({ rgba, width, height, sam, tap, debug, added, first,
     // relit: the wall's own paint under warmer light, darker or much brighter (a sun patch, the glow
     // beside a gilt frame). Brighter and cooler is something else: white trim, a switch plate.
     const wv = near0.warm[i] / near0.sigma, ov = near0.off[i] / near0.sigma;
-    const relit = wv <= 0.9 || wv >= 5.5 || dy[i] <= -1.2 || dy[i] >= 2 || near0.warm[i] >= 0.35 ? 0 : Math.exp(-((ov / 2) ** 2)) * sstep(0.9, 1.4, wv) * (1 - sstep(0.25, 0.35, near0.warm[i])) * (1 - sstep(4, 5.5, wv)) * sstep(-1.2, -0.8, dy[i]) * (1 - sstep(1.6, 2, dy[i]));
+    let relit = wv <= 0.9 || wv >= 5.5 || dy[i] <= -1.2 || dy[i] >= 2 || near0.warm[i] >= 0.35 ? 0 : Math.exp(-((ov / 2) ** 2)) * sstep(0.9, 1.4, wv) * (1 - sstep(0.25, 0.35, near0.warm[i])) * (1 - sstep(4, 5.5, wv)) * sstep(-1.2, -0.8, dy[i]) * (1 - sstep(1.6, 2, dy[i]));
+    // where the model is sure it is wall, a lamp's glow on it may be much brighter and warmer still
+    if (v > 1 && !relit && wv > 0.9 && dy[i] > 0 && dy[i] < 4 && near0.warm[i] < 0.6) relit = Math.exp(-((ov / 3) ** 2)) * sstep(1, 2, v);
     const wl = Math.max(like[i], near.like[i], relit, v > -1 ? Math.max(near0.litLike[i], near.litLike[i]) : 0);
     // the surer the model, the more the color may drift (wall between frames picks up their color)
     if (v > 0) ev[i] = 2 * Math.pow(wl, 1 / (1 + v / 2)) - 1;
@@ -522,6 +525,59 @@ async function things(seg, sam) {
   }
   return out;
 }
+// The wall under a tap, found by SAM 3 alone (room = analyseRoom result, worked out once per photo).
+// SAM 3's wall mask is coarse (288 x 288), so its edge is then snapped to the photo's real edges.
+// No model runs here: a tap costs only the edge snapping.
+export function tapSelect3({ room, rgba, width, height, taps, debug = {}, preview = false }) {
+  const { width: w, height: h } = room;
+  const first = wallAt(room, taps[0]);
+  if (!first) return { coverage: new Uint8Array(width * height), found: false };
+  const logits = Float32Array.from(first); let added = null;
+  for (const t of taps.slice(1)) {
+    const m = wallAt(room, t); if (!m) continue;
+    if (t.add === false) { for (let i = 0; i < logits.length; i++) if (m[i] > 0) logits[i] = Math.min(logits[i], -m[i] - 2); }
+    else { added ??= new Float32Array(logits.length).fill(-9); for (let i = 0; i < logits.length; i++) { logits[i] = Math.max(logits[i], m[i]); added[i] = Math.max(added[i], m[i]); } }
+  }
+  let objects = null;
+  if (room.exclude) {
+    objects = Float32Array.from(room.exclude);
+    dropUnderTap(objects, w, h, taps[0]);
+    for (let i = 0; i < objects.length; i++) if (objects[i] > 0) logits[i] = Math.min(logits[i], -objects[i]);
+  }
+  // Gaps inside the wall that SAM 3 did not name as anything (a lamp's glow, a sun patch) are left
+  // for the colour step to decide: the wall's own paint under other light is painted, a thing is not.
+  if (ENV.PZ_GAPS) openGaps(logits, objects, room, w, h);
+  const sam = { logits, width: w, height: h };
+  if (preview) return { coverage: previewWall({ rgba, width, height, sam }), found: true };
+  if (!ENV.PZ_NOSELECT && !PREP.has(rgba)) PREP.set(rgba, prepare(rgba, width, height));
+  let coverage = ENV.PZ_NOSELECT ? previewWall({ rgba, width, height, sam }) : selectWall({ rgba, width, height, sam, tap: taps[0], debug, added, objects, prep: PREP.get(rgba), first: taps.length > 1 ? first : null, addTaps: taps.slice(1).filter((t) => t.add !== false) });
+  if (!ENV.PZ_NOSTRAIGHT) {
+    let blocked = null;
+    if (objects) { const O = upsample(objects, w, h, width, height); blocked = new Uint8Array(width * height); for (let i = 0; i < blocked.length; i++) if (O[i] > -1) blocked[i] = 1; }
+    coverage = straighten({ rgba, width, height, coverage, blocked, debug });
+  }
+  return { coverage, found: true };
+}
+function openGaps(logits, objects, room, w, h) {
+  const n = w * h, out = new Uint8Array(n), st = [];
+  // outside = not wall, reachable from the photo's border
+  const push = (i) => { if (!out[i] && !(logits[i] > 0)) { out[i] = 1; st.push(i); } };
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+  while (st.length) { const i = st.pop(), x = i % w; if (x > 0) push(i - 1); if (x < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < n - w) push(i + w); }
+  for (let i = 0; i < n; i++) {
+    if (out[i] || logits[i] > 0 || (objects && objects[i] > 0)) continue;
+    if (room.walls.some((f) => f.score >= 0.3 && f.logits[i] > 0)) continue; // another wall
+    logits[i] = Math.max(logits[i], -0.5);
+  }
+}
+// Clear the never-paint patch the tap landed in (a combined look-up can mark a whole wall as "door").
+function dropUnderTap(ex, w, h, tap) {
+  const s = Math.min(h - 1, Math.floor(tap.y * h)) * w + Math.min(w - 1, Math.floor(tap.x * w));
+  if (!(ex[s] > 0)) return;
+  const st = [s]; ex[s] = -9;
+  while (st.length) { const i = st.pop(), x = i % w; for (const q of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (q >= 0 && q < ex.length && ex[q] > 0) { ex[q] = -9; st.push(q); } }
+}
 const PREP = new WeakMap(); // per photo, so a second tap does not pay for it again
 // room: optional analyseRoom() result (engine/walls.mjs). Its exclusions (windows, frames, furniture)
 // are never painted, whatever the tap model thinks.
@@ -532,6 +588,7 @@ export async function tapSelect({ seg, rgba, width, height, taps, debug = {}, on
   let objects = await things(seg, sam);
   if (room?.exclude) {
     const ex = resample(room.exclude, room.width, room.height, sam.width, sam.height);
+    dropUnderTap(ex, sam.width, sam.height, taps[0]); // the person tapped it: it is wall, not an object
     objects ??= new Float32Array(ex.length).fill(-9);
     for (let i = 0; i < ex.length; i++) if (ex[i] > 0) { objects[i] = Math.max(objects[i], ex[i]); logits[i] = Math.min(logits[i], -ex[i]); }
   }
