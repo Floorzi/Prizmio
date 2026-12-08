@@ -15,7 +15,7 @@ export const DECK = [
   ["Green", "#4f8055", -1, { s: [18, 100] }], ["Blue", "#3f6ea5", 1, { s: [18, 100] }], ["Purple", "#6f5593", 1, { s: [15, 100] }], ["Pink", "#e3a0ae", 1, { s: [18, 100] }], ["Brown", "#6f4e37", -1, { s: [15, 100] }],
   ["Neutral", null, 0, { s: [0, 22] }], ["Black", null, 0, { s: [0, 10] }], ["White", null, 0, { l: [84, 100], s: [0, 12] }],
 ].map(([fam, at, warm, lim = {}]) => ({ fam, plural: fam + "s", famHref: `/${fam.toLowerCase()}-paint-colors`, hue: at ? oklch(at).h : null, warm, l: lim.l || [0, 100], s: lim.s || [0, 100] }));
-export const START = { lrv: 30, sat: 100, warm: 50, fam: "Blue" };
+export const START = { lrv: 25, sat: 100, warm: 50, fam: "Blue" };
 const HUE_REACH = 28;
 
 // colors: [{ family, hex, lrv, brandKey, ... }] -> one list per deck family. Each paint carries its
