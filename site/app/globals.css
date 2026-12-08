@@ -511,18 +511,17 @@ td .save.inline { display: inline-grid; }
 .saverow > button:first-child { width: 100%; padding-right: 58px; }
 .saverow > .save.inline { position: absolute; right: 14px; top: 50%; margin-top: -15px; }
 
-/* ---------- Swatch drawer ---------- */
+/* ---------- My Swatches: the drawer ---------- */
 /* Docked along the bottom edge once a color is saved. Closed, only its handle shows; pages keep
-   that much room free, and the one-screen home page gives it up from its own height. */
+   that much room free, and the one-screen home page gives it up from its own height. Open, it is
+   still small: one row of chips that scrolls sideways, and the buttons under it. */
 :root { --peek: 46px; }
 html[data-tray] body { padding-bottom: var(--peek); }
 html[data-tray] body:has(main > .hero) { padding-bottom: 0; }
 html[data-tray] .hero { border-bottom: var(--peek) solid transparent; }
 html[data-tray] .dock { bottom: calc(var(--peek) + 12px); }
 .tray { position: fixed; z-index: 70; inset: auto 0 0 0; height: 0; }
-.trayscrim { position: fixed; inset: 0; background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
-.tray.open .trayscrim { opacity: 1; pointer-events: auto; }
-.traypanel { position: fixed; right: 24px; bottom: 0; width: min(440px, calc(100vw - 48px)); height: min(80svh, 740px); display: flex; flex-direction: column; border-radius: 14px 14px 0 0; background: rgba(16,16,16,.86); color: #fff; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 -24px 60px -24px rgba(0,0,0,.7); transform: translateY(calc(100% - var(--peek))); transition: transform .5s var(--ease); animation: trayin .6s var(--ease); touch-action: none; }
+.traypanel { position: fixed; right: 24px; bottom: 0; width: min(460px, calc(100vw - 48px)); display: flex; flex-direction: column; border-radius: 14px 14px 0 0; background: rgba(16,16,16,.88); color: #fff; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 -24px 60px -24px rgba(0,0,0,.7); transform: translateY(calc(100% - var(--peek))); transition: transform .45s var(--ease); animation: trayin .6s var(--ease); }
 .tray.open .traypanel { transform: none; }
 @keyframes trayin { from { transform: translateY(100%); } }
 /* the handle: tap it or drag it */
@@ -541,89 +540,115 @@ html[data-tray] .dock { bottom: calc(var(--peek) + 12px); }
 .tray.open .minis { opacity: 0; }
 .trayhandle svg { width: 20px; height: 20px; flex: none; opacity: .8; transition: transform .45s var(--ease); }
 .tray.open .trayhandle svg { transform: rotate(180deg); }
-.traybody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); touch-action: auto; }
-.traybody { position: relative; }
-.trayscroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -8px; padding: 12px 8px 16px; scrollbar-width: none; overscroll-behavior: contain; }
-.trayscroll::-webkit-scrollbar { display: none; }
-.traychips { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; align-content: start; }
+.traybody { display: flex; flex-direction: column; padding: 4px 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
+/* the row of chips */
+.trayrow { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 10px 16px 12px; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding: 0 16px; }
+.trayrow::-webkit-scrollbar { display: none; }
+.trayrow > * { flex: none; width: 92px; }
 /* a saved chip: the color, and a thin white label with its name and brand */
-.traychip { overflow: visible; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; outline-offset: 3px; transition: box-shadow .2s var(--ease); }
-.traychip .face { position: relative; width: 100%; aspect-ratio: 1; border-radius: 3px 3px 0 0; background: var(--c); }
-.traychip .lbl { padding: 6px 8px 7px; gap: 0; }
-.traychip .lbl b { font-size: 12.5px; line-height: 1.2; }
-.traychip .lbl span { font-size: 11px; line-height: 1.25; }
-.traychip[data-lift] { z-index: 6; cursor: grabbing; box-shadow: 0 0 0 2px #fff, 0 28px 40px -14px rgba(0,0,0,.95); }
-/* the Compare bubble: empty until picked */
-.bub { position: absolute; left: 6px; top: 6px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; box-shadow: inset 0 0 0 2px currentColor; cursor: pointer; transition: transform .2s var(--ease), background .2s, opacity .2s; -webkit-tap-highlight-color: transparent; }
-.bub::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
-.bub svg { width: 15px; height: 15px; }
-.bub[aria-pressed="true"] { background: #fff; color: #0b0b0b; box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 2px 6px rgba(0,0,0,.35); animation: saved .4s var(--ease); }
-.bub:active { transform: scale(.88); }
-.traychips[data-maxed] .bub:not([aria-pressed="true"]) { opacity: .28; }
-.trayx { position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #2a2a2a; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.25); cursor: pointer; }
+.traychip { position: relative; overflow: visible; cursor: pointer; touch-action: pan-x; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; outline-offset: 3px; transition: opacity .2s, transform .2s var(--ease); }
+.traychip .face { width: 100%; aspect-ratio: 1; border-radius: 3px 3px 0 0; background: var(--c); }
+.traychip .lbl { padding: 5px 7px 6px; gap: 0; }
+.traychip .lbl b { font-size: 12px; line-height: 1.2; }
+.traychip .lbl span { font-size: 10.5px; line-height: 1.25; }
+.traychip[data-held] { transform: scale(.94); }
+.traychip[data-away] { opacity: .25; }
+.traychip[data-in] { box-shadow: 0 0 0 2px #fff, var(--shadow); }
+.trayx { position: absolute; right: -6px; top: -6px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #2a2a2a; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.25); cursor: pointer; }
 .trayx::before { content: ""; position: absolute; inset: -8px; }
-.trayx svg { width: 12px; height: 12px; }
-.traychip[data-lift] .trayx { opacity: 0; }
-/* a chip opened up: the drawer turns into that paint, with its numbers */
-.traypeek { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 0; cursor: pointer; overflow: hidden; }
-.traypeek > .iconbtn { position: absolute; right: 10px; top: 8px; color: inherit; cursor: pointer; }
-.traypeek .pkhead p { margin: 0 0 6px; font-size: 14px; font-weight: 600; opacity: .8; }
-.traypeek h3 { margin: 0; font-size: clamp(40px, 13vw, 76px); line-height: .92; overflow-wrap: anywhere; }
-.traypeek dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
-.traypeek dt { font-size: 12px; font-weight: 600; opacity: .75; }
-.traypeek dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.traypeek .cta { flex-wrap: nowrap; cursor: default; }
-.traypeek .cta .btn { flex: 1; min-width: 0; cursor: pointer; }
-.traypeek .cta .btn:first-child { flex: 2; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 48px; text-align: center; padding: 0 14px; }
+.trayx svg { width: 11px; height: 11px; }
+/* the copy of a chip that follows the finger while it is dragged */
+.dragchip { position: fixed; z-index: 95; left: 0; top: 0; pointer-events: none; opacity: 1 !important; box-shadow: 0 0 0 2px #fff, 0 30px 44px -14px rgba(0,0,0,.9); transition: none; }
+.dragchip .trayx { display: none; }
+/* held: a larger look at the chip with its numbers, for as long as it is held */
+.holdcard { position: fixed; z-index: 94; left: clamp(12px, calc(var(--x) - 115px), calc(100vw - 242px)); top: calc(var(--y) - 14px); width: 230px; padding: 16px 16px 14px; border-radius: 6px; transform: translateY(-100%); transform-origin: 50% 100%; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 34px 60px -18px rgba(0,0,0,.85); pointer-events: none; overflow: hidden; animation: holdin .22s var(--ease); }
+@keyframes holdin { from { opacity: 0; transform: translateY(-88%) scale(.6); } }
+.holdcard p { margin: 0 0 4px; font-size: 12px; font-weight: 600; opacity: .8; }
+.holdcard h3 { margin: 0 0 54px; font-size: 30px; line-height: .95; overflow-wrap: anywhere; }
+.holdcard dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.holdcard dt { font-size: 11px; font-weight: 600; opacity: .75; }
+.holdcard dd { margin: 1px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the blank chip: the outline of a swatch with a plus, which offers colors to add */
-.addchip { position: relative; min-height: 150px; padding: 0; border: 1.5px dashed rgba(255,255,255,.5); border-radius: 3px; background: none; color: #fff; cursor: pointer; transition: border-color .2s, background .2s; }
-.addchip::after { content: ""; position: absolute; left: 0; right: 0; top: 66%; border-top: 1.5px dashed rgba(255,255,255,.34); }
-.addchip i { position: absolute; left: 50%; top: 33%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); transition: transform .35s var(--ease), background .2s; }
-.addchip i::before, .addchip i::after { content: ""; position: absolute; left: 10px; right: 10px; top: 16px; height: 2px; background: currentColor; }
+.addchip { position: relative; align-self: stretch; padding: 0; border: 1.5px dashed rgba(255,255,255,.5); border-radius: 3px; background: none; color: #fff; cursor: pointer; transition: border-color .2s, background .2s; }
+.addchip::after { content: ""; position: absolute; left: 0; right: 0; top: 70%; border-top: 1.5px dashed rgba(255,255,255,.34); }
+.addchip i { position: absolute; left: 50%; top: 35%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); transition: transform .35s var(--ease), background .2s; }
+.addchip i::before, .addchip i::after { content: ""; position: absolute; left: 9px; right: 9px; top: 14px; height: 2px; background: currentColor; }
 .addchip i::after { transform: rotate(90deg); }
 .addchip:hover { border-color: #fff; background: rgba(255,255,255,.06); }
 .addchip[aria-expanded="true"] { border-style: solid; border-color: #fff; }
 .addchip[aria-expanded="true"] i { transform: rotate(45deg); background: rgba(255,255,255,.16); }
 /* full drawer: the blank chip becomes the way on to Samplize */
-.addchip.more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px; border-style: solid; border-color: rgba(255,255,255,.8); font: inherit; }
+.addchip.more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-style: solid; border-color: rgba(255,255,255,.8); font: inherit; }
 .addchip.more::after { display: none; }
-.addchip.more svg { width: 34px; height: 34px; padding: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); }
-.addchip.more span { font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; }
+.addchip.more svg { width: 28px; height: 28px; padding: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); }
+.addchip.more span { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; }
 .addchip.more:disabled { opacity: .5; cursor: default; }
 /* the four colors it offers */
-.ideas { margin-bottom: 16px; padding: 12px; border-radius: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); animation: ideas .35s var(--ease); }
-@keyframes ideas { from { opacity: 0; transform: translateY(-8px); } }
-.ideas p { margin: 0 0 10px; font-size: 13px; font-weight: 600; opacity: .75; }
-.ideas > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 96px; }
+.ideas { margin: 6px 16px 2px; padding: 10px 12px 12px; border-radius: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); animation: ideas .35s var(--ease); }
+@keyframes ideas { from { opacity: 0; transform: translateY(8px); } }
+.ideas p { margin: 0 0 8px; font-size: 13px; font-weight: 600; opacity: .75; }
+.ideas > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 80px; }
 .idea { padding: 0; border: 0; font: inherit; text-align: left; cursor: pointer; overflow: visible; background: none; box-shadow: none; color: #fff; animation: chipin .4s var(--ease) backwards; }
 .idea:nth-child(2) { animation-delay: .05s; } .idea:nth-child(3) { animation-delay: .1s; } .idea:nth-child(4) { animation-delay: .15s; }
 @keyframes chipin { from { opacity: 0; transform: translateY(14px); } }
-.idea em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 5px; }
-.idea .face { position: relative; display: block; aspect-ratio: 1; border-radius: 3px 3px 0 0; background: var(--c); }
-.idea .face i { position: absolute; right: 5px; bottom: 5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0b0b0b; font-style: normal; font-weight: 700; font-size: 15px; line-height: 1; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
-.idea .lbl { display: flex; flex-direction: column; padding: 6px 7px 7px; background: #fbfbfa; color: #0b0b0b; border-radius: 0 0 3px 3px; }
-.idea .lbl b { font-size: 11.5px; }
-.idea .lbl span { font-size: 10.5px; }
+.idea em { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
+.idea .face { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: 3px 3px 0 0; background: var(--c); }
+.idea .face i { position: absolute; right: 5px; bottom: 5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0b0b0b; font-style: normal; font-weight: 700; font-size: 14px; line-height: 1; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.idea .lbl { display: flex; flex-direction: column; padding: 5px 6px 6px; background: #fbfbfa; color: #0b0b0b; border-radius: 0 0 3px 3px; }
+.idea .lbl b { font-size: 11px; }
 .idea:active { transform: scale(.96); }
 .noidea { grid-column: 1 / -1; align-self: center; font-size: 13px; opacity: .7; }
-.trayfoot { flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; }
+.trayhint { margin: 0 16px 8px; font-size: 12.5px; opacity: .65; }
+/* the buttons under the row */
+.trayfoot { display: flex; gap: 8px; align-items: center; padding: 2px 16px 0; }
 .trayfoot .btn { min-height: 48px; font-size: 15px; cursor: pointer; }
-/* the order button is the one that earns: full width, solid white */
-.trayorder { flex: 1 0 100%; min-height: 54px !important; font-size: 16px !important; border-color: #fff; background: #fff; color: #0b0b0b; }
+.trayorder { flex: 1; min-width: 0; padding: 0 14px; border-color: #fff; background: #fff; color: #0b0b0b; }
 .trayorder:disabled { opacity: .5; cursor: default; }
-.traycompare { flex: 1; border-color: rgba(255,255,255,.55); background: transparent; color: #fff; }
-.traycompare:disabled { color: rgba(255,255,255,.55); border-color: rgba(255,255,255,.25); cursor: default; }
-.trayclear { height: 48px; padding: 0 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 3px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-/* phone: the drawer spans the bottom edge */
+.traysub { flex: none; height: 48px; padding: 0 13px; border: 1px solid rgba(255,255,255,.34); border-radius: 3px; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.traysub:hover { border-color: #fff; }
+/* a short message above the drawer: link copied, swatches added, cleared with Undo */
+.traytoast { position: fixed; z-index: 96; left: 50%; bottom: calc(var(--peek) + 16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 24px); padding: 10px 10px 10px 16px; border-radius: 6px; background: rgba(16,16,16,.92); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 18px 40px -14px rgba(0,0,0,.7); animation: toast .3s var(--ease); }
+.tray.open ~ .traytoast { bottom: 290px; }
+.traytoast span { padding: 6px 6px 6px 0; }
+.traytoast button { height: 34px; padding: 0 14px; border: 0; border-radius: 3px; background: #fff; color: #0b0b0b; font: inherit; font-weight: 700; cursor: pointer; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+/* ---------- Comparison built by dragging chips onto the page ---------- */
+/* One chip takes half the screen, a second the other half, a third and fourth squeeze in. */
+.cmpstage { position: fixed; z-index: 60; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); pointer-events: none; }
+.cmpstage.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cmpstage.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cmpstage.n1.right .pane:not(.empty) { order: 2; }
+.pane { position: relative; min-width: 0; display: flex; flex-direction: column; padding: clamp(52px, 9vh, 96px) clamp(12px, 2vw, 28px) 20px; pointer-events: auto; animation: pane .42s var(--ease); overflow: hidden; }
+@keyframes pane { from { opacity: 0; transform: scale(.96); } }
+.pane > .iconbtn { position: absolute; right: 6px; top: 8px; color: inherit; cursor: pointer; }
+.pinfo p { margin: 0; font-size: 13px; font-weight: 600; opacity: .8; }
+.pinfo h3 { margin: 4px 0 6px; font-size: clamp(22px, 5.4vw, 64px); line-height: .94; overflow-wrap: anywhere; hyphens: auto; }
+.cmpstage.n3 .pinfo h3 { font-size: clamp(18px, 4.2vw, 52px); }
+.cmpstage.n4 .pinfo h3 { font-size: clamp(18px, 3.4vw, 44px); }
+.pane.ghost { opacity: .88; box-shadow: inset 0 0 0 3px #fff; animation: none; }
+.pane.empty { align-items: center; justify-content: center; padding: 20px; background: rgba(12,12,12,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); pointer-events: none; animation: none; }
+.pane.empty span { max-width: 9em; font-size: 15px; font-weight: 600; text-align: center; line-height: 1.3; }
+.cmpstage.dragging .pane.empty { background: rgba(12,12,12,.62); box-shadow: inset 0 0 0 2px #fff; }
+/* its two buttons float just above the drawer, clear of the panes' own close buttons */
+.stagebar { position: absolute; left: 50%; bottom: calc(var(--peek) + 14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; transition: bottom .45s var(--ease); }
+body:has(.tray.open) .stagebar { bottom: 300px; }
+.stagebar .btn { border-color: #fff; background: #fff; color: #0b0b0b; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); }
+.stagebar .btn.o { background: rgba(16,16,16,.86); color: #fff; border-color: rgba(255,255,255,.5); }
+/* phone: the drawer spans the bottom edge, and four colors make a two by two */
 @media (max-width: 700px) {
   :root { --peek: 42px; }
-  .traypanel { left: 0; right: 0; width: auto; height: min(86svh, 720px); border-radius: 16px 16px 0 0; }
+  .traypanel { left: 0; right: 0; width: auto; border-radius: 16px 16px 0 0; }
   .trayhandle { padding-top: 5px; }
   .trayhandle .row { height: 32px; }
   .trayhandle b { font-size: 18px; }
+  .trayrow > * { width: 88px; }
   .ideas > div { gap: 6px; }
+  .cmpstage.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .cmpstage.n4 .pane { padding-top: 56px; }
+  .cmpstage.n4 .pane:nth-child(n+3) { padding-top: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .traypanel, .traychip, .idea, .ideas, .minis i, .bub, .save[aria-pressed="true"], .trayhandle .count { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .traypanel, .traychip, .idea, .ideas, .minis i, .pane, .holdcard, .traytoast, .save[aria-pressed="true"], .trayhandle .count { animation: none; transition: none; } }
 .strip .saverow > button:first-child { padding-right: 58px; }
 .nmlink { color: inherit; text-decoration: none; }
 .nmlink:hover b { text-decoration: underline; text-underline-offset: 3px; }

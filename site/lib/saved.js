@@ -42,6 +42,16 @@ export function toggleSaved(sw) {
 }
 export const removeSaved = (id) => write(snapshot().filter((c) => c.id !== id));
 export const clearSaved = () => write(NONE);
+// Put back what Clear All took (the undo).
+export const restoreSaved = (list) => write(list.slice(0, MAX));
+// Swatches arriving from a shared link: added after what is already here, while there is room.
+// Nothing already saved is ever dropped. Returns how many were added.
+export function addSaved(list) {
+  const cur = snapshot(), have = new Set(cur.map((c) => c.id)), fresh = [];
+  for (const c of list) { if (cur.length + fresh.length >= MAX) break; if (c && !have.has(c.id)) { have.add(c.id); fresh.push(c); } }
+  if (fresh.length) write([...cur, ...fresh]);
+  return fresh.length;
+}
 // The visitor dragged the chips into a new order: ids, first to last.
 export function reorderSaved(ids) {
   const cur = snapshot(), by = new Map(cur.map((c) => [c.id, c]));

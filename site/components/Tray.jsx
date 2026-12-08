@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MAX, clearSaved, removeSaved, reorderSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
+import { MAX, addSaved, clearSaved, removeSaved, reorderSaved, restoreSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
 import { loadIndex } from "../lib/index-client.js";
 import { hexToLab, deltaE2000, saturation } from "../../engine/color.mjs";
 import { ink } from "../lib/ids.js";
 
-const MAXPICK = 4;
+const MAXSPLIT = 4, HINT_KEY = "prizmio:split-seen";
 
 // Four colors one step away from a color, from the same brand: a shade lighter, a shade darker,
 // a little warmer and a little cooler. Each is the real paint nearest to that step.
@@ -32,23 +32,33 @@ function nearby(list, base, skip) {
     return best && { step: s.key, c: best };
   }).filter(Boolean);
 }
-
-// The swatch drawer. It sits along the bottom edge of every page once a color has been saved,
-// closed down to its handle. Tap the handle or drag it to pull the drawer open, and the same to
-// push it shut. Inside, saved colors are paint chips with a thin label: name and brand.
-//   - Tap a chip, or press and hold and let go, and it opens up over the drawer as that paint,
-//     with its numbers (LRV, saturation, RGB, hex) and the way to its page.
-//   - Press and hold, then drag, to move a chip next to another one. The order is kept.
-//   - The round bubble on a chip picks it for Compare, four at most.
-// The outlined blank chip adds more: it offers four colors near the last one saved.
-const inside = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const narrow = () => window.innerWidth < 700;
+// Where a dragged chip would land among the panes: `count` is how many panes there will be.
+function slotAt(x, y, count, W, H) {
+  if (count === 4 && narrow()) return (y < H / 2 ? 0 : 2) + (x < W / 2 ? 0 : 1);
+  return Math.max(0, Math.min(count - 1, Math.floor((x / W) * count)));
+}
 
+// My Swatches: the drawer of saved colors, docked along the bottom edge of every page once a
+// color has been saved. Tap its handle or drag it to open and shut it. It stays small when
+// open: one row of chips that scrolls sideways, with the buttons under it.
+//   - Tap a chip: go to that color's page.
+//   - Press and hold: a larger preview with the color's numbers, for as long as it is held.
+//   - Hold, then drag along the row: move the chip next to another one. The order is kept.
+//   - Hold, then drag up onto the page: compare. The first chip takes the left or right half of
+//     the screen, the next takes the other half, and a third and fourth squeeze in wherever
+//     they are dropped. A fifth replaces the pane it is dropped on.
+// The outlined blank chip offers four colors near the last one saved. Share makes a link that
+// opens the same swatches on another device. Clear All can be undone for a few seconds.
 export default function Tray() {
   const saved = useSaved(), path = usePathname(), router = useRouter();
-  const [open, setOpen] = useState(false), [pick, setPick] = useState([]), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null), [lifted, setLifted] = useState(null), [peek, setPeek] = useState(null);
-  const panel = useRef(null), drag = useRef(null), grid = useRef(null), scroller = useRef(null), body = useRef(null), peekEl = useRef(null), dg = useRef(null), flipFrom = useRef(null), quiet = useRef(0);
+  const [open, setOpen] = useState(false), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null);
+  const [hold, setHold] = useState(null), [dragId, setDragId] = useState(null), [ghost, setGhost] = useState(null), [split, setSplit] = useState({ ids: [], side: "left" });
+  const [toast, setToast] = useState(null), [hint, setHint] = useState(false);
+  const panel = useRef(null), drag = useRef(null), row = useRef(null), dg = useRef(null), flipFrom = useRef(null), quiet = useRef(0), toastTimer = useRef(0), ghostRef = useRef(null);
   const n = saved.length, last = saved[0], full = n >= MAX;
+  const say = (t, ms = 5000) => { clearTimeout(toastTimer.current); setToast(t); toastTimer.current = setTimeout(() => setToast(null), ms); };
 
   // A chip was saved somewhere on the page: fly a small chip from there into the drawer handle.
   useEffect(() => {
@@ -76,41 +86,32 @@ export default function Tray() {
     return () => { window.removeEventListener("prizmio:saved", fly); window.removeEventListener("prizmio:full", isFull); };
   }, []);
 
+  // A shared link (?swatches=id,id,...): put those colors in My Swatches and open the drawer.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("swatches");
+    if (!q) return;
+    try { setHint(!localStorage.getItem(HINT_KEY)); } catch {}
+    loadIndex().then((ix) => {
+      const want = q.split(",").slice(0, MAX).map((id) => ix.byId.get(id)).filter(Boolean).map(swatchOf).filter(Boolean);
+      const added = addSaved(want);
+      const url = new URL(window.location.href); url.searchParams.delete("swatches");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      if (want.length) { setOpen(true); say(added === want.length ? `${added} ${added === 1 ? "swatch" : "swatches"} added` : added ? `${added} of ${want.length} added. My Swatches is full` : "Those swatches are already here", 4000); }
+    }).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { try { setHint(!localStorage.getItem(HINT_KEY)); } catch {} }, []);
+
   // Pages leave room for the closed drawer along their bottom edge.
   useEffect(() => { if (n) document.documentElement.dataset.tray = "1"; else delete document.documentElement.dataset.tray; }, [n]);
-  useEffect(() => { setOpen(false); }, [path]);
-  useEffect(() => { if (!open) { setAdding(false); setPeek(null); } }, [open]);
-  useEffect(() => { setPick((p) => p.filter((id) => saved.some((c) => c.id === id))); setPeek((k) => (k && saved.some((c) => c.id === k.id) ? k : null)); if (!saved.length) setOpen(false); }, [saved]);
-  // While a chip is lifted the list must not scroll under the finger.
+  useEffect(() => { setOpen(false); setSplit({ ids: [], side: "left" }); }, [path]);
+  useEffect(() => { if (!open) setAdding(false); }, [open]);
+  useEffect(() => { setSplit((s) => ({ ...s, ids: s.ids.filter((id) => saved.some((c) => c.id === id)) })); if (!saved.length) setOpen(false); }, [saved]);
   useEffect(() => {
-    const el = grid.current; if (!el) return;
-    const hold = (e) => { if (dg.current?.lifted) e.preventDefault(); };
-    el.addEventListener("touchmove", hold, { passive: false });
-    return () => el.removeEventListener("touchmove", hold);
-  }, [n > 0]); // eslint-disable-line react-hooks/exhaustive-deps
-  // After a reorder: keep the dragged chip under the finger, and slide the others to their new places.
-  useLayoutEffect(() => {
-    const d = dg.current, from = flipFrom.current; flipFrom.current = null;
-    if (d?.moved) place(d, d.px, d.py);
-    if (!from || !grid.current) return;
-    for (const el of grid.current.querySelectorAll(".traychip")) {
-      const was = from.get(el.dataset.id); if (!was || el === d?.el) continue;
-      const r = el.getBoundingClientRect(), dx = was.left - r.left, dy = was.top - r.top;
-      if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .7, .1, 1)" });
-    }
-  }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A chip opening up: it grows out of where the chip sits.
-  useLayoutEffect(() => {
-    if (!peek || !peekEl.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    peekEl.current.animate([{ clipPath: peek.from, opacity: 0.6 }, { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }], { duration: 440, easing: "cubic-bezier(.2, .7, .1, 1)" });
-  }, [peek]);
-  useEffect(() => {
-    if (!open) return;
-    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    if (!open && !split.ids.length) return;
+    const esc = (e) => { if (e.key !== "Escape") return; if (split.ids.length) setSplit({ ids: [], side: "left" }); else setOpen(false); };
     document.addEventListener("keydown", esc);
-    const was = document.body.style.overflow; document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = was; };
-  }, [open]);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open, split.ids.length]);
   // The store's item numbers and the tracking link, fetched the first time the drawer opens so
   // the order button can act the instant it is tapped.
   useEffect(() => { if (open && !shop) fetch("/samples.json").then((r) => r.json()).then(setShop).catch(() => {}); }, [open, shop]);
@@ -122,6 +123,23 @@ export default function Tray() {
     loadIndex().then((ix) => { if (live) setIdeas({ for: last.id, list: nearby(ix.list, last, new Set(saved.map((c) => c.id))) }); });
     return () => { live = false; };
   }, [adding, last?.id, saved.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // While a chip is lifted the row must not scroll under the finger.
+  useEffect(() => {
+    const el = row.current; if (!el) return;
+    const stop = (e) => { if (dg.current?.lifted) e.preventDefault(); };
+    el.addEventListener("touchmove", stop, { passive: false });
+    return () => el.removeEventListener("touchmove", stop);
+  }, [n > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // After a reorder, slide the other chips to their new places.
+  useLayoutEffect(() => {
+    const from = flipFrom.current; flipFrom.current = null;
+    if (!from || !row.current) return;
+    for (const el of row.current.querySelectorAll(".traychip")) {
+      const was = from.get(el.dataset.id); if (!was) continue;
+      const dx = was.left - el.getBoundingClientRect().left;
+      if (dx) el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .7, .1, 1)" });
+    }
+  }, [saved]);
 
   // The handle: a tap toggles the drawer, a drag carries it and lets go wherever it is nearer.
   const down = (e) => {
@@ -142,7 +160,7 @@ export default function Tray() {
     drag.current = null;
     panel.current.style.transition = ""; panel.current.style.transform = "";
     if (!d.moved) setOpen((v) => !v);
-    else setOpen(Math.abs(d.dy) > 50 ? d.dy < 0 : d.pos < d.shut / 2);
+    else setOpen(Math.abs(d.dy) > 40 ? d.dy < 0 : d.pos < d.shut / 2);
   };
 
   // One tap sends every saved color to Samplize as a filled cart, in a new tab. It takes two
@@ -170,77 +188,147 @@ export default function Tray() {
   };
 
   // ---- a chip under the finger: tap, hold, drag ----
-  function place(d, x, y) {
-    const g = grid.current.getBoundingClientRect();
-    d.px = x; d.py = y;
-    d.el.style.transform = `translate(${x - g.left - d.el.offsetLeft - d.gx}px, ${y - g.top - d.el.offsetTop - d.gy}px) scale(1.06) rotate(-1.5deg)`;
-  }
-  const lift = (d) => {
+  const showGhost = (g) => { const a = ghostRef.current; if (a?.id === g?.id && a?.index === g?.index && a?.side === g?.side && a?.replace === g?.replace) return; ghostRef.current = g; setGhost(g); };
+  const lift = (d, preview) => {
     if (dg.current !== d || d.lifted) return;
-    d.lifted = true; clearTimeout(d.timer); setLifted(d.id);
+    d.lifted = true; clearTimeout(d.timer);
     try { d.el.setPointerCapture(d.pid); } catch {}
     try { navigator.vibrate?.(8); } catch {}
+    if (preview) { const r = d.el.getBoundingClientRect(); setHold({ id: d.id, x: r.left + r.width / 2, y: r.top }); }
   };
   const chipDown = (c) => (e) => {
     if (e.button || e.target.closest("button, a")) return;
     const el = e.currentTarget, r = el.getBoundingClientRect(), touch = e.pointerType !== "mouse";
-    const d = (dg.current = { id: c.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, lifted: false, moved: false, touch });
-    d.timer = setTimeout(() => lift(d), touch ? 260 : 380);
+    const d = (dg.current = { id: c.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, w: r.width, h: r.height, lifted: false, moved: false, touch });
+    d.timer = setTimeout(() => lift(d, true), touch ? 260 : 380);
   };
   const chipMove = (e) => {
     const d = dg.current; if (!d || e.pointerId !== d.pid) return;
     const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 7;
     if (!d.lifted) {
       if (!far) return;
-      if (d.touch) { clearTimeout(d.timer); dg.current = null; return; } // the finger is scrolling the list
-      lift(d); // a mouse drags at once
+      if (d.touch) { clearTimeout(d.timer); dg.current = null; return; } // the finger is scrolling the row
+      lift(d, false); // a mouse drags at once
     }
-    if (far) d.moved = true;
-    if (!d.moved) return;
-    place(d, e.clientX, e.clientY);
-    const sc = scroller.current.getBoundingClientRect();
-    if (e.clientY < sc.top + 40) scroller.current.scrollTop -= 12; else if (e.clientY > sc.bottom - 40) scroller.current.scrollTop += 12;
+    if (!far && !d.moved) return;
+    if (!d.moved) {
+      // the hold has become a drag: the preview goes, and a copy of the chip follows the finger
+      d.moved = true; setHold(null); setDragId(d.id);
+      const p = (d.proxy = d.el.cloneNode(true));
+      p.className = "chip traychip dragchip"; p.removeAttribute("data-id"); p.style.width = d.w + "px"; p.style.height = d.h + "px";
+      document.body.appendChild(p);
+    }
+    d.proxy.style.transform = `translate(${e.clientX - d.gx}px, ${e.clientY - d.gy}px) scale(1.08) rotate(-2deg)`;
+    const top = panel.current.getBoundingClientRect().top;
+    if (e.clientY < top - 6) {
+      // over the page: show where it would land in the comparison
+      if (split.ids.includes(d.id)) return showGhost(null);
+      const count = split.ids.length, W = window.innerWidth, H = top;
+      if (count === 0) return showGhost({ id: d.id, index: 0, side: e.clientX < W / 2 ? "left" : "right" });
+      if (count >= MAXSPLIT) return showGhost({ id: d.id, index: slotAt(e.clientX, e.clientY, count, W, H), replace: true });
+      return showGhost({ id: d.id, index: slotAt(e.clientX, e.clientY, count + 1, W, H) });
+    }
+    showGhost(null);
+    // along the row: reorder
+    const sc = row.current.getBoundingClientRect();
+    if (e.clientX < sc.left + 44) row.current.scrollLeft -= 10; else if (e.clientX > sc.right - 44) row.current.scrollLeft += 10;
     if (performance.now() < quiet.current) return;
-    const over = [...grid.current.querySelectorAll(".traychip")].find((el) => el !== d.el && inside(el.getBoundingClientRect(), e.clientX, e.clientY));
+    const over = [...row.current.querySelectorAll(".traychip")].find((el) => { if (el === d.el) return false; const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
     if (!over) return;
     const ids = saved.map((x) => x.id), from = ids.indexOf(d.id), to = ids.indexOf(over.dataset.id);
     if (from < 0 || to < 0 || from === to) return;
     ids.splice(to, 0, ids.splice(from, 1)[0]);
-    flipFrom.current = new Map([...grid.current.querySelectorAll(".traychip")].map((el) => [el.dataset.id, el.getBoundingClientRect()]));
+    flipFrom.current = new Map([...row.current.querySelectorAll(".traychip")].filter((el) => el !== d.el).map((el) => [el.dataset.id, el.getBoundingClientRect()]));
     quiet.current = performance.now() + 240;
     reorderSaved(ids);
   };
-  const chipUp = (tapped) => (e) => {
+  const chipUp = (ok) => (e) => {
     const d = dg.current; if (!d || (e && e.pointerId !== d.pid)) return;
-    clearTimeout(d.timer); dg.current = null; setLifted(null);
-    d.el.style.transition = "transform .22s cubic-bezier(.2, .7, .1, 1)"; d.el.style.transform = "";
-    setTimeout(() => { d.el.style.transition = ""; }, 240);
-    if (tapped && !d.moved) openPeek(d.id, d.el); // a tap, or a hold let go where it was
-  };
-  const openPeek = (id, el) => {
-    const b = body.current.getBoundingClientRect(), r = el.getBoundingClientRect();
-    setPeek({ id, from: `inset(${r.top - b.top}px ${b.right - r.right}px ${b.bottom - r.bottom}px ${r.left - b.left}px round 3px)` });
+    clearTimeout(d.timer); dg.current = null; setHold(null); setDragId(null);
+    d.proxy?.remove();
+    const g = ghostRef.current; ghostRef.current = null; setGhost(null);
+    if (!ok) return;
+    if (d.moved) {
+      if (!g) return;
+      // dropped on the page: into the comparison
+      setSplit((s) => {
+        if (!s.ids.length) return { ids: [g.id], side: g.side };
+        const ids = [...s.ids];
+        if (g.replace) ids[g.index] = g.id; else ids.splice(g.index, 0, g.id);
+        return { ids: ids.slice(0, MAXSPLIT), side: s.side };
+      });
+      try { localStorage.setItem(HINT_KEY, "1"); } catch {}
+      setHint(false);
+    } else if (!d.lifted) {
+      const c = saved.find((x) => x.id === d.id);
+      if (c) router.push(`/${c.brandKey}/${c.slug}`); // a tap goes to the color's page
+    }
   };
 
-  if (!n) return null;
-  const toggle = (id) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAXPICK ? [...p, id] : p));
+  const share = async () => {
+    const url = `${window.location.origin}/?swatches=${saved.map((c) => c.id).join(",")}`;
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "My Swatches on Prizmio", url }); return; }
+    } catch (err) { if (err?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); say("Link copied", 3000); } catch { say("Could not copy the link", 3000); }
+  };
+  const clearAll = () => { const kept = saved; clearSaved(); say({ undo: kept, text: `${kept.length} ${kept.length === 1 ? "swatch" : "swatches"} cleared` }, 7000); };
   const add = (c) => { const sw = swatchOf(c); if (sw && toggleSaved(sw) === true) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: null } })); };
-  const pc = peek && saved.find((c) => c.id === peek.id);
+  const closeSplit = () => setSplit({ ids: [], side: "left" });
+
+  const toastEl = toast && (
+    <div className="traytoast" role="status">
+      <span>{typeof toast === "string" ? toast : toast.text}</span>
+      {toast.undo && <button type="button" onClick={() => { restoreSaved(toast.undo); clearTimeout(toastTimer.current); setToast(null); setOpen(true); }}>Undo</button>}
+    </div>
+  );
+  if (!n) return toastEl || null;
+
+  // the comparison on the page, with the chip being dragged shown where it would land
+  const by = (id) => saved.find((c) => c.id === id);
+  const shown = ghost ? (split.ids.length ? (ghost.replace ? split.ids.map((id, i) => (i === ghost.index ? ghost.id : id)) : [...split.ids.slice(0, ghost.index), ghost.id, ...split.ids.slice(ghost.index)]) : [ghost.id]) : split.ids;
+  const side = shown.length === 1 ? (split.ids.length ? split.side : ghost.side) : null;
+  const hc = hold && by(hold.id);
   return (
-    <div className={"tray" + (open ? " open" : "")}>
-      <div className="trayscrim" onClick={() => setOpen(false)} />
-      <section className="traypanel" ref={panel} aria-label="My Swatches">
-        <div className="trayhandle" role="button" tabIndex={0} aria-expanded={open} aria-label={open ? "Close My Swatches" : `Open My Swatches: ${n}`}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}>
-          <i className="grab" />
-          <div className="row">
-            <b className="disp">My Swatches</b><span key={bump} className="count">{n}</span>
-            <div className="minis" aria-hidden="true">{saved.slice(0, 9).map((c) => <i key={c.id} style={{ "--c": c.hex }} />)}</div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
-          </div>
+    <>
+      {(shown.length > 0 || dragId) && (
+        <div className={`cmpstage n${shown.length}` + (side ? " " + side : "") + (dragId ? " dragging" : "")} aria-label="Comparison">
+          {shown.map((id) => {
+            const c = by(id); if (!c) return null;
+            const isGhost = ghost?.id === id;
+            return (
+              <div key={id} className={"pane wall" + (isGhost ? " ghost" : "")} style={{ "--paint": c.hex, "--pink": ink(c.hex) }}>
+                {!isGhost && <button type="button" className="iconbtn" aria-label={`Take ${c.n} out of the comparison`} onClick={() => setSplit((s) => ({ ...s, ids: s.ids.filter((x) => x !== id) }))}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>}
+                <div className="pinfo">
+                  <p>{c.brand}</p>
+                  <h3 className="disp">{c.n}</h3>
+                  <p className="nums">{[c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</p>
+                </div>
+              </div>
+            );
+          })}
+          {shown.length === 1 && <div className="pane empty"><span>Drag another swatch here</span></div>}
+          {shown.length === 0 && dragId && <><div className="pane empty"><span>Drop to compare</span></div><div className="pane empty"><span>Drop to compare</span></div></>}
+          {split.ids.length > 0 && !dragId && (
+            <div className="stagebar">
+              {split.ids.length > 1 && <Link className="btn sm" href={`/compare/${split.ids.join("-vs-")}`}>See full comparison</Link>}
+              <button type="button" className="btn sm o" onClick={closeSplit}>Close</button>
+            </div>
+          )}
         </div>
-        <div className="traybody" ref={body} inert={!open}>
-          <div className="trayscroll" ref={scroller}>
+      )}
+      <div className={"tray" + (open ? " open" : "")}>
+        <section className="traypanel" ref={panel} aria-label="My Swatches">
+          <div className="trayhandle" role="button" tabIndex={0} aria-expanded={open} aria-label={open ? "Close My Swatches" : `Open My Swatches: ${n}`}
+            onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}>
+            <i className="grab" />
+            <div className="row">
+              <b className="disp">My Swatches</b><span key={bump} className="count">{n}</span>
+              <div className="minis" aria-hidden="true">{saved.slice(0, 9).map((c) => <i key={c.id} style={{ "--c": c.hex }} />)}</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
+            </div>
+          </div>
+          <div className="traybody" inert={!open}>
             {adding && (
               <div className="ideas">
                 <p>Near {last.n}</p>
@@ -249,14 +337,14 @@ export default function Tray() {
                     <button key={c.id} type="button" className="chip idea" onClick={() => add(c)} aria-label={`Add ${c.n}, ${step.toLowerCase()}`}>
                       <em>{step}</em>
                       <span className="face" style={{ "--c": c.hex }}><i>+</i></span>
-                      <span className="lbl"><b>{c.n}</b><span>{c.lrv == null ? c.code : "LRV " + c.lrv}</span></span>
+                      <span className="lbl"><b>{c.n}</b></span>
                     </button>
                   ))}
                   {ideas?.for === last.id && !ideas.list.length && <span className="noidea">Nothing closer in {last.brand}</span>}
                 </div>
               </div>
             )}
-            <div className="traychips" ref={grid} data-maxed={pick.length >= MAXPICK || undefined}>
+            <div className="trayrow" ref={row}>
               {full ? (
                 // Full: the blank chip sends what is saved to Samplize, where more can be added.
                 <button type="button" className="addchip more" disabled={!items.length} onClick={order}>
@@ -266,53 +354,42 @@ export default function Tray() {
               ) : (
                 <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
               )}
-              {saved.map((c) => {
-                const on = pick.includes(c.id);
-                return (
-                  <div key={c.id} data-id={c.id} className="chip traychip" data-lift={lifted === c.id || undefined} role="button" tabIndex={0} aria-label={`${c.n}, ${c.brand}. Tap for details, hold and drag to move.`}
-                    onPointerDown={chipDown(c)} onPointerMove={chipMove} onPointerUp={chipUp(true)} onPointerCancel={chipUp(false)} onContextMenu={(e) => e.preventDefault()}
-                    onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) openPeek(c.id, e.currentTarget); }}>
-                    <div className="face" style={{ "--c": c.hex, color: ink(c.hex) }}>
-                      <button type="button" className="bub" aria-pressed={on} aria-label={on ? `Take ${c.n} out of Compare` : `Compare ${c.n}`} onClick={() => toggle(c.id)}>
-                        {on && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 12.5 4 4L18.5 8" /></svg>}
-                      </button>
-                    </div>
-                    <div className="lbl"><b>{c.n}</b><span>{c.brand}</span></div>
-                    <button type="button" className="trayx" aria-label={`Remove ${c.n}`} onClick={() => removeSaved(c.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
-                  </div>
-                );
-              })}
+              {saved.map((c) => (
+                <div key={c.id} data-id={c.id} className="chip traychip" data-away={dragId === c.id || undefined} data-held={hold?.id === c.id || undefined} data-in={split.ids.includes(c.id) || undefined} role="link" tabIndex={0}
+                  aria-label={`${c.n}, ${c.brand}. Tap to open, hold to preview, hold and drag to move or compare.`}
+                  onPointerDown={chipDown(c)} onPointerMove={chipMove} onPointerUp={chipUp(true)} onPointerCancel={chipUp(false)} onContextMenu={(e) => e.preventDefault()}
+                  onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) router.push(`/${c.brandKey}/${c.slug}`); }}>
+                  <div className="face" style={{ "--c": c.hex }} />
+                  <div className="lbl"><b>{c.n}</b><span>{c.brand}</span></div>
+                  <button type="button" className="trayx" aria-label={`Remove ${c.n}`} onClick={() => removeSaved(c.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
+                </div>
+              ))}
+            </div>
+            {hint && n > 1 && <p className="trayhint">Hold a swatch and drag it up to compare</p>}
+            <div className="trayfoot">
+              <button type="button" className="btn trayorder" disabled={!items.length} onClick={order}>
+                {items.length ? `Order ${items.length === n ? "all " : ""}${items.length} ${items.length === 1 ? "sample" : "samples"}` : "Order samples"}
+              </button>
+              <button type="button" className="traysub" onClick={share}>Share</button>
+              <button type="button" className="traysub" onClick={clearAll}>Clear All</button>
             </div>
           </div>
-          <div className="trayfoot">
-            <button type="button" className="btn trayorder" disabled={!items.length} onClick={order}>
-              {items.length ? `Order ${items.length === n ? "all " : ""}${items.length} ${items.length === 1 ? "sample" : "samples"}` : "Order samples"}
-            </button>
-            <button type="button" className="trayclear" onClick={clearSaved}>Clear All</button>
-            <button type="button" className="btn traycompare" disabled={pick.length < 2} onClick={() => router.push(`/compare/${pick.join("-vs-")}`)}>Compare</button>
-          </div>
-          {pc && (
-            // The chip opened up: the drawer becomes that paint, with its numbers.
-            <div className="traypeek wall" ref={peekEl} style={{ "--paint": pc.hex, "--pink": ink(pc.hex) }} role="dialog" aria-label={pc.n} onClick={() => setPeek(null)}>
-              <button type="button" className="iconbtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-              <div className="pkhead">
-                <p>{pc.brand}{pc.code ? " · " + pc.code : ""}</p>
-                <h3 className="disp">{pc.n}</h3>
-              </div>
-              <dl>
-                <div><dt>LRV</dt><dd>{pc.lrv ?? "n/a"}</dd></div>
-                <div><dt>Saturation</dt><dd>{saturation(pc.hex).pct}%</dd></div>
-                <div><dt>RGB</dt><dd>{rgbOf(pc.hex).join(", ")}</dd></div>
-                <div><dt>Hex</dt><dd>{pc.hex.toUpperCase()}</dd></div>
-              </dl>
-              <div className="cta onpaint" onClick={(e) => e.stopPropagation()}>
-                <Link className="btn" href={`/${pc.brandKey}/${pc.slug}`}>See {pc.n}</Link>
-                <button type="button" className="btn o" onClick={() => removeSaved(pc.id)}>Remove</button>
-              </div>
-            </div>
-          )}
+        </section>
+      </div>
+      {hc && (
+        // held: a larger look at the chip with its numbers, gone the moment it is let go
+        <div className="holdcard wall" style={{ "--paint": hc.hex, "--pink": ink(hc.hex), "--x": hold.x + "px", "--y": hold.y + "px" }} aria-hidden="true">
+          <p>{hc.brand}{hc.code ? " · " + hc.code : ""}</p>
+          <h3 className="disp">{hc.n}</h3>
+          <dl>
+            <div><dt>LRV</dt><dd>{hc.lrv ?? "n/a"}</dd></div>
+            <div><dt>Saturation</dt><dd>{saturation(hc.hex).pct}%</dd></div>
+            <div><dt>RGB</dt><dd>{rgbOf(hc.hex).join(", ")}</dd></div>
+            <div><dt>Hex</dt><dd>{hc.hex.toUpperCase()}</dd></div>
+          </dl>
         </div>
-      </section>
-    </div>
+      )}
+      {toastEl}
+    </>
   );
 }
