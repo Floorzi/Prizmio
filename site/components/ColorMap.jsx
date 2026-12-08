@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadIndex } from "../lib/index-client.js";
 import { hexToLab } from "../../engine/color.mjs";
 import { fl } from "../lib/ids.js";
+import SaveButton from "./SaveButton.jsx";
 
 // Every color in the brand as a dot: grays in the center, stronger colors further out.
 export default function ColorMap({ c }) {
@@ -74,6 +75,7 @@ export default function ColorMap({ c }) {
           <i className="sw" style={{ background: tip.hex }} />
           <span><b>{tip.n}</b><small>{tip.code} · LRV {fl(tip.lrv)}</small></span>
           {tip.code !== c.code && <Link className="btn sm o" href={`/compare/${c.id}-vs-${tip.id}`}>Compare</Link>}
+          <SaveButton key={tip.code} c={{ ...tip, brandKey: tip.brandKey || c.brandKey, brand: tip.brand || c.brand }} className="inline" />
         </div>
       </div>
       <canvas ref={cv} width="900" height="900" role="img" aria-label={`All ${c.brand} colors arranged by hue and strength`} onPointerMove={show} onPointerDown={show} />

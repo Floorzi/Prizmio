@@ -717,3 +717,21 @@ body:has(.tray.open) .stagebar { bottom: 300px; }
   .hdr .sbtn { margin-right: 0; }
   .hdr .menubtn { margin-left: calc(-1 * var(--hgap)); margin-right: -15px; }
 }
+/* A row of buttons with a + stays one row. The + keeps its size and the buttons share what is
+   left: on a narrow screen they lose some side padding, and a long label ("Shop at
+   Sherwin-Williams") wraps onto a second line inside its button before anything drops below. */
+.cta:has(> .save.inline) { flex-wrap: nowrap; align-items: center; }
+.cta:has(> .save.inline) > .btn { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: center; line-height: 1.12; text-wrap: balance; }
+.cta:has(> .save.inline) > .save { flex: none; }
+@media (max-width: 700px) {
+  .cta:has(> .save.inline) { gap: 8px; }
+  .cta:has(> .save.inline) > .btn { padding-inline: 14px; }
+  .cta:has(> .save.inline) > .btn.sm { padding-inline: 12px; }
+}
+/* the color map's readout: the + sits at the end of the same row as the color and Compare */
+.mtip .save.inline { width: 40px; height: 40px; margin-left: auto; }
+.mtip .btn + .save.inline { margin-left: 0; }
+.mtip > span { flex: 1 1 auto; min-width: 0; }
+.mtip b, .mtip small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtip .btn { flex: none; }
+.mtip .save.inline { margin-left: 0; }
