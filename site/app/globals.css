@@ -735,3 +735,36 @@ body:has(.tray.open) .stagebar { bottom: 300px; }
 .mtip b, .mtip small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mtip .btn { flex: none; }
 .mtip .save.inline { margin-left: 0; }
+
+/* ---------- Names are never cut short ---------- */
+/* Nowhere on the site does a color's name (or its brand) end in "…". Where there is not room for
+   it on one line it wraps onto the next, between words; a single word too long for its box is
+   hyphenated. The rules above that used to truncate are overridden here in one place. */
+.chip .lbl b, .chip .lbl span, .results b, .mtip b, .mtip small, .dock b {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto;
+}
+.chip .lbl b, .dock b, .mtip b { text-wrap: balance; }
+/* the save + sits on the color, only just touching the label, so it never covers the name */
+.chip > .save { margin-top: calc(120% - 24px); }
+.chips.dense .chip > .save { margin-top: calc(100% - 22px); }
+.phero .tilt .chip > .save { margin-top: calc(120% - 35px); }
+/* drawer chips: a little wider, so the longest single word in any name fits on a line */
+.trayrow > * { width: 96px; }
+.traychip .lbl b { font-size: 11.5px; }
+.idea .lbl b { font-size: 10.5px; }
+/* the floating bar on a color's page: the name gets every spare pixel and wraps instead of ending in "…" */
+.dock b { flex: 1 1 auto; min-width: 0; line-height: 1.12; }
+@media (max-width: 640px) {
+  .dock { gap: 8px; }
+  .dock i { width: 30px; height: 30px; }
+  .dock a { padding: 0 12px; }
+  .dock b { max-width: none; font-size: 13px; }
+}
+.dock b { flex: 0 1 auto; }
+/* on a phone the floating bar spans the screen, so a long name has room for two lines, not four */
+@media (max-width: 640px) {
+  .dock { left: 12px; right: 12px; max-width: none; transform: none; }
+  .dock b { flex: 1 1 auto; }
+  .after .dock { transform: translateY(24px); }
+  .after.on .dock { transform: none; }
+}
