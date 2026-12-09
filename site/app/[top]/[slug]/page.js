@@ -87,7 +87,7 @@ export default async function Page({ params }) {
         <FitText lines={nameLines(c.n)} maxVh={46} />
         <div className="pfoot">
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <p className="lead">{intro(c)}{c.description ? " " + c.description : ""}</p>
+            <p className="lead">{c.description || intro(c)}</p>
             <Cta name={c.n} hex={c.hex} sample={c.sample} shop={c.shop} store={c.store} c={c} />
           </div>
           <div className="facts">

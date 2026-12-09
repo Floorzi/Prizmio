@@ -7,6 +7,11 @@ import { saturation, oklch, maxChroma, hexOf } from "./oklch.mjs";
 
 // The site runs from site/, so it points PRIZMIO_DATA_DIR at the data folder.
 const dataDir = () => process.env.PRIZMIO_DATA_DIR || path.join(process.cwd(), "data", "paint");
+// Our own short description of each color (data/paint/descriptions.json, keyed "brand/slug").
+// A brand's own marketing text is never shown: a color with no line of ours falls back to the
+// one-line summary worked out from its numbers.
+let own;
+const ownWords = () => { if (own) return own; const f = path.join(dataDir(), "descriptions.json"); return (own = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {}); };
 const BRANDS = ["sherwin-williams", "benjamin-moore", "behr", "farrow-ball"];
 // What is shown is what can earn: only colors Samplize sells a sample of (data/paint/samplize.json,
 // rewritten on a schedule by sync-samplize.mjs). The brand files keep every color; a color that
@@ -148,7 +153,7 @@ export function pageData(brandKey, slug) {
       n: c.name, code: c.code, hex: c.hex, rgb: c.rgb, lrv: c.lrv, lrvSource: c.lrvSource, slug: c.slug,
       brand: B.brand, brandKey, family: c.family, undertone: c.undertone, saturation: c.saturation,
       brandFamily: c.brandFamily, brandFamilies: c.brandFamilies || [], familyShown: c.familyShown || c.brandFamily || c.family, familyIsCalculated: !c.brandFamily, familyOverridden: !!c.familyOverridden, interior: c.interior, exterior: c.exterior, collections: c.collections || [],
-      stripId: c.stripId, description: c.description || null, d: describe(c.hex), ...links(brandKey, c),
+      stripId: c.stripId, description: ownWords()[brandKey + "/" + c.slug] || null, d: describe(c.hex), ...links(brandKey, c),
       tone: c.lab.L >= 75 ? "light" : c.lab.L >= 40 ? "mid-tone" : "dark", satBar: saturation(c.hex), approximate: !!c.approximate, hexSource: c.hexSource || null, lean: lean(c), lrvBar: lrvBar(c.hex),
     },
     strip, coord: coord.map((x) => lite(x)), compare: cmp, matches,
