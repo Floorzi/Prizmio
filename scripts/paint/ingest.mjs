@@ -5,7 +5,7 @@
 // Benjamin Moore publishes one page per color, so that pull is slow and resumable.
 import fs from "node:fs";
 import path from "node:path";
-import { hexToLab, describe, computeLrv, deltaE2000 } from "./color-math.mjs";
+import { hexToLab, describe, computeLrv, deltaE2000, undertoneOf } from "./color-math.mjs";
 import { saturation, oklch } from "./oklch.mjs";
 
 const ROOT = process.cwd();
@@ -52,7 +52,7 @@ function derive(hex) {
   const d = describe(hex);
   return {
     lab: d.lab, chroma: d.chroma, hue: d.hue, saturation: saturation(hex).pct,
-    undertone: d.warmth > 3 ? "Warm" : d.warmth < -3 ? "Cool" : "None",
+    undertone: undertoneOf(hex),
     family: family(hex),
   };
 }
@@ -188,8 +188,10 @@ async function bm() {
   finish("Benjamin Moore", "benjamin-moore", colors, "https://www.benjaminmoore.com/sitemaps/colors.xml");
 }
 
-// Farrow & Ball does not publish hex or RGB. Values come from third-party references
-// (data/paint/cache/farrow-ball-raw.json) and are marked approximate.
+// Farrow & Ball does not publish hex, RGB or LRV. Samplize, which makes its samples from the real
+// paint, publishes a color for each one it sells: that is used first (owner, 2026-12-08). Colors
+// Samplize does not carry fall back to third-party references (data/paint/cache/farrow-ball-raw.json).
+// Samplize gives no LRV, so the LRV is calculated from its color. All of it is marked approximate.
 async function fb() {
   const raw = JSON.parse(fs.readFileSync(path.join(CACHE, "farrow-ball-raw.json"), "utf8"));
   const bad = new Set((raw.conflicts || []).filter((x) => x.type === "hex").map((x) => x.number));
@@ -207,18 +209,21 @@ async function fb() {
     const lrvSource = own != null ? "third-party reference (" + src + ")" : lrv === +c.lrv ? "third-party reference (" + c.lrvSource + ")" : "calculated from the reference color";
     return { src, hex: hex.toLowerCase(), lrv: +lrv.toFixed(1), lrvSource };
   };
-  const colors = raw.colors.map((c) => ({ c, p: choose(c) })).filter((x) => x.p).map(({ c, p }) => {
+  const szFile = path.join(CACHE, "farrow-ball-samplize.json");
+  const sz = fs.existsSync(szFile) ? JSON.parse(fs.readFileSync(szFile, "utf8")).hex : {};
+  const fromSamplize = (c, p) => { const h = sz[c.number]; return /^#[0-9a-f]{6}$/.test(h || "") ? { src: "samplize.com", hex: h, lrv: computeLrv(h), lrvSource: "calculated from Samplize's color", primary: true } : p; };
+  const colors = raw.colors.map((c) => ({ c, p: fromSamplize(c, choose(c)) })).filter((x) => x.p).map(({ c, p }) => {
     const hex = p.hex;
     return {
       name: c.name, code: c.number, slug: slug(c.name), hex, rgb: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
       lrv: p.lrv, lrvSource: p.lrvSource,
-      hexSource: p.src, approximate: true, sourcesDisagree: bad.has(c.number),
+      hexSource: p.src, approximate: true, sourcesDisagree: !p.primary && bad.has(c.number),
       brandFamily: null, collections: [], interior: true, exterior: true, strip: [], stripId: null, coordinating: [], similar: [],
       url: "https://www.farrow-ball.com/paint-colours/" + slug(c.name),
       ...derive(hex),
     };
   });
-  finish("Farrow & Ball", "farrow-ball", colors, "third-party references; see data/paint/cache/farrow-ball-raw.json");
+  finish("Farrow & Ball", "farrow-ball", colors, "samplize.com first, then third-party references; see data/paint/cache/");
 }
 
 const job = { sw, behr, bm, fb }[process.argv[2]];

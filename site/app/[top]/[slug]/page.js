@@ -20,12 +20,16 @@ export const revalidate = 86400;
 export const generateStaticParams = () => popular().map((c) => ({ top: c.brandKey, slug: c.slug }));
 
 const APPROX = "Farrow & Ball does not publish screen color values. Hex, RGB and LRV here are approximate.";
+const APPROX_SZ = "Farrow & Ball does not publish screen color values. This color is the one Samplize publishes for its sample of the real paint, and the LRV is calculated from it.";
 const PLAIN = ["Neutral", "White", "Black"];
 function intro(c) {
   const fam = c.family.toLowerCase(), ut = c.undertone.toLowerCase(), none = ut === "none";
   if (fam === "white" || fam === "black") return `A ${none ? "" : ut + " "}${fam}.`;
   return none ? `A ${c.tone} ${fam}.` : `A ${c.tone}, ${ut} ${fam}.`;
 }
+// One line on what the undertone is. A cool neutral with no green or blue in it is cool only
+// because it carries less yellow than most, so it is described that way.
+const undertoneLine = (c) => { const h = c.d.hue; return c.undertone === "None" ? "Close to a pure gray." : c.undertone === "Cool" && (h < 105 || h >= 330) ? "Less yellow than most whites and grays." : `A small amount of ${undertoneWord(c)}.`; };
 const undertoneWord = (c) => { const h = c.d.hue; return c.undertone === "Warm" ? (h >= 345 || h < 30 ? "red" : h < 70 ? "orange" : "yellow") : h < 190 ? "green" : h < 270 ? "blue" : "purple"; };
 const hsl = (rgb) => { const [r, g, b] = rgb.map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; } return `${Math.round(h)}°, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%`; };
 
@@ -46,7 +50,8 @@ export default async function Page({ params }) {
   const d = profile(top, slug);
   if (!d) notFound();
   const c = d.c, plain = PLAIN.includes(c.family), lpos = c.lrv == null ? 50 : c.lrv;
-  const lrvNote = [c.lrvSource && c.lrvSource !== "published" ? `Not published as an LRV. This value is ${c.lrvSource}.` : "", c.approximate ? APPROX : ""].filter(Boolean).join(" ");
+  const approx = c.hexSource === "samplize.com" ? APPROX_SZ : APPROX;
+  const lrvNote = c.hexSource === "samplize.com" ? APPROX_SZ : [c.lrvSource && c.lrvSource !== "published" ? `Not published as an LRV. This value is ${c.lrvSource}.` : "", c.approximate ? APPROX : ""].filter(Boolean).join(" ");
   const L0 = c.d.lab, neutral = labToHex(L0.L, 0, 0), strong = labToHex(L0.L, L0.a * 5, L0.b * 5);
   const best = d.matches[0], far = best && ["loosely related", "similar"].includes(best.label);
   const use = c.interior && c.exterior ? "Interior and exterior" : c.interior ? "Interior" : c.exterior ? "Exterior" : "";
@@ -63,9 +68,9 @@ export default async function Page({ params }) {
   const qa = [
     [`What is the LRV of ${c.n}?`, c.lrv == null ? `${c.brand} does not publish an LRV for ${c.n}.` : `${c.n} has an LRV of ${c.lrv}.${lrvNote ? " " + lrvNote : ""}`],
     plain
-      ? [`What undertone does ${c.n} have?`, c.undertone === "None" ? `${c.n} sits close to a pure gray, with no clear undertone.` : `${c.n} has a ${c.undertone.toLowerCase()} undertone: a small amount of ${undertoneWord(c)}.`]
+      ? [`What undertone does ${c.n} have?`, c.undertone === "None" ? `${c.n} sits close to a pure gray, with no clear undertone.` : `${c.n} has a ${c.undertone.toLowerCase()} undertone. ${undertoneLine(c)}`]
       : [`How strong a color is ${c.n}?`, `${c.n} is ${c.saturation}% saturated. ${c.lean || ""}`.trim()],
-    [`What is the hex code for ${c.n}?`, `${c.hex.toUpperCase()}, or RGB ${c.rgb.join(", ")}.${c.approximate ? " " + APPROX : ""}`],
+    [`What is the hex code for ${c.n}?`, `${c.hex.toUpperCase()}, or RGB ${c.rgb.join(", ")}.${c.approximate ? " " + approx : ""}`],
     byBrand.length > 0 && [`What is the closest color to ${c.n} in other brands?`, byBrand.map((m) => `${m.brand}: ${m.n} (${m.label})`).join(". ") + "."],
     d.whites.length > 0 && [`What white trim goes with ${c.n}?`, `${d.whites.filter((w) => w.pick).length ? c.brand + " pairs it with " + d.whites.filter((w) => w.pick).map((w) => w.n).join(" and ") + ". Other whites" : "Whites"} from ${c.brand} that work: ${d.whites.filter((w) => !w.pick).slice(0, 3).map((w) => w.n).join(", ")}.`],
   ].filter(Boolean);
@@ -104,7 +109,7 @@ export default async function Page({ params }) {
           </div>
           {plain ? (
             <div className="inst">
-              <div><h3>Undertone</h3><div className="bignum disp">{c.undertone}</div><p className="mut">{c.undertone === "None" ? "Close to a pure gray." : `A small amount of ${undertoneWord(c)}.`}</p></div>
+              <div><h3>Undertone</h3><div className="bignum disp">{c.undertone}</div><p className="mut">{undertoneLine(c)}</p></div>
               <div className="und">
                 {[[neutral, "Pure gray"], [c.hex, c.n], [strong, "Undertone, 5×"]].map(([h, t]) => <div key={t}><div className="sw" style={{ background: h }} /><p>{t}</p></div>)}
               </div>
@@ -160,7 +165,7 @@ export default async function Page({ params }) {
 
       <section className="sec" id="specs">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">Full specs</h2>{c.approximate && <p>{APPROX}</p>}</div>
+          <div className="sechead"><h2 className="title">Full specs</h2>{c.approximate && <p>{approx}</p>}</div>
           <div className="two">{table(specs.slice(0, half))}{table(specs.slice(half))}</div>
         </div>
       </section>
