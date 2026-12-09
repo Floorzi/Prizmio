@@ -62,10 +62,21 @@ export default function HeroDeck({ colors }) {
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
-  // Press and hold a chip: a larger preview with its numbers, for as long as it is held. Slide
-  // the finger across the fan and the preview moves to whichever chip is under it. Letting go
-  // after a drag brings the last chip to the front; a hold that never moved changes nothing.
-  const famAt = (x, y) => document.elementsFromPoint(x, y).find((el) => el.classList?.contains("fan"))?.dataset.fam;
+  // Press and hold a chip: that chip grows where it sits on the fan and shows its numbers, for
+  // as long as it is held. Slide the finger across the fan and the next chip grows instead.
+  // Letting go after a drag brings the last chip to the front; a hold that never moved changes
+  // nothing. The grown chip covers its neighbors, so the chip under the finger is read from the
+  // finger's angle around the fan's pivot, not from what is drawn there.
+  const famAt = (x, y) => {
+    const d = stage.current?.querySelector(".deck"); if (!d) return null;
+    const r = d.getBoundingClientRect(), h = d.firstElementChild?.offsetHeight || 0;
+    const dx = x - r.left, dy = r.top - h * 0.06 - y;
+    if (dy <= 0 && Math.abs(dx) < 4) return null;
+    const a = Math.atan2(dx, Math.max(dy, 1)) * 180 / Math.PI, m = deck.length;
+    return deck[Math.max(0, Math.min(m - 1, Math.round(a / (96 / (m - 1)) + (m - 1) / 2)))]?.fam;
+  };
+  // how much the held chip grows: enough to read on a small phone, never out of proportion
+  const grow = (el) => +Math.min(1.9, Math.max(1.35, 176 / (el.offsetWidth || 176))).toFixed(2);
   const fanDown = (x) => (e) => {
     if (e.button || e.target.closest(".save")) return;
     const p = (press.current = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, held: false, el: e.currentTarget, fam: x.fam, start: x.fam });
@@ -74,7 +85,7 @@ export default function HeroDeck({ colors }) {
       clearTimeout(p.timer); p.held = true;
       try { p.el.setPointerCapture(p.pid); } catch {}
       try { navigator.vibrate?.(8); } catch {}
-      setPeek({ fam: x.fam, x: p.x0, y: p.y0 });
+      setPeek({ fam: x.fam, s: grow(p.el) });
     };
     p.timer = setTimeout(p.lift, e.pointerType === "mouse" ? 380 : 260);
   };
@@ -84,7 +95,7 @@ export default function HeroDeck({ colors }) {
     if (!p.held) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 8) return; p.lift(); }
     const f = famAt(e.clientX, e.clientY);
     if (f) { if (f !== p.fam) p.dragged = true; p.fam = f; }
-    setPeek({ fam: p.fam, x: e.clientX, y: e.clientY });
+    setPeek((v) => (v && v.fam === p.fam ? v : { fam: p.fam, s: v?.s || grow(p.el) }));
   };
   const fanUp = (e) => {
     const p = press.current; if (!p || (e && e.pointerId !== p.pid)) return;
@@ -97,11 +108,12 @@ export default function HeroDeck({ colors }) {
   // A tap on another chip brings it to the front and paints the wall. A tap on the chip already
   // in front opens that color's page.
   const pickFan = (x, front) => { if (front) router.push(`/${x.brandKey}/${x.slug}`); else setFam(x.fam); };
-  const pc = peek && deck.find((x) => x.fam === peek.fam);
   // Reset shows only once something has been moved off the page's opening state.
   const changed = lrv !== START.lrv || sat !== START.sat || warm !== START.warm || brands.length > 0 || fam !== START.fam;
   const reset = () => { setLrv(START.lrv); setSat(START.sat); setWarm(START.warm); setBrands([]); setFam(START.fam); setOpen(false); };
   const n = deck.length, spread = 96 / (n - 1);
+  // a grown chip at the edge of the fan would lean off a narrow screen, so it stands nearly upright there
+  const tilt = typeof window !== "undefined" && window.innerWidth < 700 ? 7 : 30;
   // Any number of brands can be on at once. None on, or all of them on, both mean every brand.
   const toggle = (key) => pools && setBrands((cur) => {
     if (!key) return [];
@@ -141,21 +153,14 @@ export default function HeroDeck({ colors }) {
             <div key={x.fam} data-fam={x.fam} data-peek={peek?.fam === x.fam || undefined} role="button" tabIndex={0} className="fan" aria-pressed={k === i} aria-label={k === i ? `${x.n}, ${x.fam}. Open this color` : `${x.fam}: paint the wall ${x.n}`}
               onPointerDown={fanDown(x)} onPointerMove={fanMove} onPointerUp={fanUp} onPointerCancel={fanUp} onContextMenu={(e) => e.preventDefault()}
               onClick={() => { if (!skipClick.current) pickFan(x, k === i); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickFan(x, k === i); } }}
-              style={{ "--c": x.hex, "--a": (k - (n - 1) / 2) * spread + "deg", "--z": (k === i ? 40 : 10 - Math.abs(k - (n - 1) / 2) * 6) + "px", zIndex: k === i ? 20 : 10 - Math.abs(k - i) }}>
+              style={{ "--c": x.hex, "--a": (peek?.fam === x.fam ? Math.max(-tilt, Math.min(tilt, (k - (n - 1) / 2) * spread)) : (k - (n - 1) / 2) * spread) + "deg", "--z": (peek?.fam === x.fam ? 70 : k === i ? 40 : 10 - Math.abs(k - (n - 1) / 2) * 6) + "px", "--s": peek?.fam === x.fam ? peek.s : undefined, zIndex: peek?.fam === x.fam ? 30 : k === i ? 20 : 10 - Math.abs(k - i) }}>
               <span>{x.fam}<small>{x.n}</small></span><u />
+              {peek?.fam === x.fam && <dl className="fanspecs" style={{ color: ink(x.hex) }} aria-hidden="true">{featuredSpecs(x).map(([q, v]) => <div key={q}><dt>{q}</dt><dd>{v}</dd></div>)}</dl>}
               {k === i && <SaveButton c={x} />}
             </div>
           ))}
         </div>
       </div>
-      {pc && (
-        // held: a larger look at the chip with its numbers, gone the moment it is let go
-        <div className="holdcard fanhold wall" style={{ "--paint": pc.hex, "--pink": ink(pc.hex), "--x": peek.x + "px", "--y": peek.y - 34 + "px" }} aria-hidden="true">
-          <p>{pc.brand}</p>
-          <h3 className="disp">{pc.n}</h3>
-          <dl>{featuredSpecs(pc).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      )}
       <div className="herofoot onpaint">
         <div className="bars">
           {bar("LRV", lrv, setLrv, "linear-gradient(90deg, #111, #fff)")}
