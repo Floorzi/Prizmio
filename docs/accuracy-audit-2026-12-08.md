@@ -42,3 +42,13 @@ Could not be read by script (blocked): encycolorpedia.com, samplize.com, paintdb
 - Maths: correct.
 - Behind: undertone wording, cross-brand matches limited to sold colours, Farrow & Ball unverified.
 - Self-inflicted: the lighting effect on large backgrounds.
+
+## Fixes applied the same day
+
+- Large painted backgrounds are flat: the highlight and shadow are gone, so they show the exact published color. The sheen no longer crosses the color on the homepage fan or the color page chip.
+- Farrow & Ball: all 149 listed colors now use the color Samplize publishes for its sample (owner's decision). Samplize gives no LRV, so LRV is calculated from that color. The weekly Samplize sync refreshes them. Still marked approximate, since the brand itself publishes nothing.
+- Undertone: neutrals are judged against other neutrals instead of against pure gray; clear colors by hue. Agreement with the usual designer description went from 31 to 38 of 45, and to 16 of 17 against the other tool's wording. No listed color in either set is now labelled the opposite way. Changed on 1,171 colors across the full data.
+
+Not changed:
+- Cross-brand matches still come only from colors Samplize sells (the catalogue rule).
+- Color family overrides (26% of Sherwin-Williams, 15% of Benjamin Moore) are the existing owner-approved rule; reviewed, left as is.

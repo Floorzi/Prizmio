@@ -149,7 +149,7 @@ export function pageData(brandKey, slug) {
       brand: B.brand, brandKey, family: c.family, undertone: c.undertone, saturation: c.saturation,
       brandFamily: c.brandFamily, brandFamilies: c.brandFamilies || [], familyShown: c.familyShown || c.brandFamily || c.family, familyIsCalculated: !c.brandFamily, familyOverridden: !!c.familyOverridden, interior: c.interior, exterior: c.exterior, collections: c.collections || [],
       stripId: c.stripId, description: c.description || null, d: describe(c.hex), ...links(brandKey, c),
-      tone: c.lab.L >= 75 ? "light" : c.lab.L >= 40 ? "mid-tone" : "dark", satBar: saturation(c.hex), approximate: !!c.approximate, lean: lean(c), lrvBar: lrvBar(c.hex),
+      tone: c.lab.L >= 75 ? "light" : c.lab.L >= 40 ? "mid-tone" : "dark", satBar: saturation(c.hex), approximate: !!c.approximate, hexSource: c.hexSource || null, lean: lean(c), lrvBar: lrvBar(c.hex),
     },
     strip, coord: coord.map((x) => lite(x)), compare: cmp, matches,
     whites: picks.slice(0, 6).map((x) => lite(x, { pick: coord.includes(x) })),

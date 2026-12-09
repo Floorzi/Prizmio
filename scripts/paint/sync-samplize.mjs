@@ -45,7 +45,7 @@ async function catalog() {
 const products = await catalog();
 const before = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : null;
 const out = { updated: new Date().toISOString().slice(0, 10), products: products.length, brands: {} };
-const problems = [];
+const problems = [], fbHex = {};
 for (const [key, names] of Object.entries(VENDOR)) {
   // one color per product, titled "Name (CODE)"; kits and bundles are not single colors
   const singles = products.filter((p) => names.includes(p.vendor.toLowerCase()) && p.product_type === "Sample");
@@ -64,6 +64,8 @@ for (const [key, names] of Object.entries(VENDOR)) {
     // smallest sample first; a second size where there is one
     const vs = [...p.variants].sort((a, b) => +a.price - +b.price);
     map[`${c.slug}|${c.code}`] = [p.handle, vs[0].id, vs[1]?.id || 0];
+    // Farrow & Ball publishes no screen colors; Samplize's own is our first source for them
+    if (key === "farrow-ball") { const t = (Array.isArray(p.tags) ? p.tags : String(p.tags || "").split(", ")).find((x) => /^hex:#[0-9a-f]{6}$/i.test(x)); if (t) fbHex[c.code] = t.slice(4).toLowerCase(); }
   }
   const sold = Object.keys(map).length, was = before?.brands?.[key]?.sold;
   out.brands[key] = { ours: ours.length, sold, map };
@@ -80,4 +82,7 @@ if (problems.length && !force) {
 }
 const same = before && JSON.stringify(before.brands) === JSON.stringify(out.brands);
 if (same) console.log("No change since " + before.updated + ".");
-else { fs.writeFileSync(OUT, JSON.stringify(out)); console.log("Saved " + path.relative(process.cwd(), OUT)); }
+else {
+  fs.writeFileSync(OUT, JSON.stringify(out)); console.log("Saved " + path.relative(process.cwd(), OUT));
+  if (Object.keys(fbHex).length) fs.writeFileSync(path.join(dir, "cache", "farrow-ball-samplize.json"), JSON.stringify({ source: "https://samplize.com/products.json (the hex: tag on each product)", fetched: out.updated, hex: fbHex }, null, 0));
+}

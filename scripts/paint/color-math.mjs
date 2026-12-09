@@ -122,3 +122,20 @@ export function describe(hex) {
     value: Math.round(lab.L),
   };
 }
+
+// Undertone as a homeowner hears it: Warm, Cool or None.
+// A clear color is warm from red through yellow-green and cool from green through violet.
+// A white, gray or black is judged the way painters judge it, against other neutrals rather
+// than against a pure gray: almost every neutral paint carries a little yellow, so one with only
+// a trace of it, or with a green or blue cast, reads as cool beside the rest. Dark colors hold
+// less color for the same undertone, so the measure is scaled up as they get darker.
+export function undertoneOf(hex) {
+  const { L, a, b } = hexToLab(hex), chroma = Math.hypot(a, b);
+  if (chroma < 1.5) return "None";
+  const hue = (deg(Math.atan2(b, a)) + 360) % 360;
+  if (chroma >= 14) return hue < 115 || hue >= 330 ? "Warm" : "Cool";
+  // whites: so little color that the yellow alone decides it
+  if (L > 90) return b >= 2.7 ? "Warm" : b < 1.2 ? "Cool" : "None";
+  const w = (b + 0.5 * a) * (90 / Math.max(L, 25)) ** 0.7;
+  return w >= 3.7 ? "Warm" : w < 3.1 ? "Cool" : "None";
+}

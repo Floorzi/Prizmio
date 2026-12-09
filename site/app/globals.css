@@ -98,10 +98,10 @@ button { cursor: pointer; }
 .glass .search input::placeholder { color: color-mix(in srgb, var(--pink) 72%, transparent); }
 .glass .search > svg { top: 22px; color: var(--pink); opacity: .85; }
 
-/* ---------- Wall: a painted surface with light from the upper left ---------- */
+/* ---------- Wall: a painted surface. The color is shown flat, exactly as published: no highlight
+   and no shadow, which would show a different color in each corner. The grain is mid-gray in
+   soft light, which leaves every color unchanged. ---------- */
 .wall { position: relative; isolation: isolate; background: var(--paint); color: var(--pink); transition: background-color .7s var(--ease), color .4s; }
-.wall::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(110% 80% at 18% 0%, rgba(255,255,255,.13), transparent 58%), linear-gradient(200deg, transparent 52%, rgba(0,0,0,.2)); }
 .wall::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .corner { position: absolute; font-size: var(--t-small); font-weight: 600; line-height: 1.35; }
@@ -141,7 +141,7 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
 .fan { cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; position: absolute; left: calc(var(--w) / -2); bottom: 0; width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 5px; background: #fbfbfa; color: #0b0b0b; text-align: left; pointer-events: auto;
   transform-origin: 50% 94%; transform: rotate(var(--a)) translateZ(var(--z)) translateY(var(--lift, 0px)); transition: transform .5s var(--ease), box-shadow .3s;
   box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, -6px 0 14px -8px rgba(0,0,0,.45), 0 30px 50px -26px rgba(0,0,0,.7); }
-.fan::before { content: ""; position: absolute; inset: 6px 6px 31% 6px; border-radius: 2px; background: var(--c); }
+.fan::before { content: ""; z-index: 1; position: absolute; inset: 6px 6px 31% 6px; border-radius: 2px; background: var(--c); }
 .fan::after { content: ""; position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(calc(100deg + var(--sweep, 0deg)), transparent 30%, rgba(255,255,255,.26) 47%, transparent 62%); mix-blend-mode: soft-light; pointer-events: none; }
 .fan span { position: absolute; left: 8%; right: 6%; bottom: 14%; font-size: clamp(8px, calc(var(--w) * .085), 13px); line-height: 1.25; font-weight: 700; }
 .fan span small { display: block; font-weight: 500; font-size: .86em; opacity: .62; }
@@ -280,7 +280,7 @@ table.cmp td, table.cmp th { padding-right: 16px; }
 .phero .corner.tr { right: var(--pad); top: 84px; text-align: right; }
 .phero .tilt { position: absolute; right: clamp(16px, 9vw, 150px); top: clamp(120px, 20vh, 220px); width: clamp(150px, 19vw, 280px); z-index: 2; perspective: 900px; }
 .phero .tilt .chip { transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -10deg)) rotate(4deg); transition: transform .4s var(--ease); box-shadow: 0 2px 3px rgba(0,0,0,.2), 24px 50px 60px -30px rgba(0,0,0,.75); }
-.phero .tilt .chip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(calc(110deg + var(--sweep, 0deg)), transparent 30%, rgba(255,255,255,.16) 48%, transparent 64%); mix-blend-mode: soft-light; pointer-events: none; }
+/* (no sheen over the chip: it tinted the color) */
 .phero .tilt .chip { position: relative; }
 .phero .fit { position: relative; z-index: 1; }
 .pfoot { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px 48px; align-items: end; }
