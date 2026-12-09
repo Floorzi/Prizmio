@@ -75,8 +75,9 @@ export default function HeroDeck({ colors }) {
     const a = Math.atan2(dx, Math.max(dy, 1)) * 180 / Math.PI, m = deck.length;
     return deck[Math.max(0, Math.min(m - 1, Math.round(a / (96 / (m - 1)) + (m - 1) / 2)))]?.fam;
   };
-  // how much the held chip grows: enough to read on a small phone, never out of proportion
-  const grow = (el) => +Math.min(1.9, Math.max(1.35, 176 / (el.offsetWidth || 176))).toFixed(2);
+  // The size the held chip grows to: enough to read on a small phone, never out of proportion.
+  // It is a real size, not a zoom, so the chip's text is drawn sharp at the larger size.
+  const grow = (el) => { const w = el.offsetWidth || 176, k = Math.min(1.9, Math.max(1.35, 176 / w)); return { w: Math.round(w * k), h: Math.round(el.offsetHeight * k) }; };
   const fanDown = (x) => (e) => {
     if (e.button || e.target.closest(".save")) return;
     const p = (press.current = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, held: false, el: e.currentTarget, fam: x.fam, start: x.fam });
@@ -85,7 +86,7 @@ export default function HeroDeck({ colors }) {
       clearTimeout(p.timer); p.held = true;
       try { p.el.setPointerCapture(p.pid); } catch {}
       try { navigator.vibrate?.(8); } catch {}
-      setPeek({ fam: x.fam, s: grow(p.el) });
+      setPeek({ fam: x.fam, ...grow(p.el) });
     };
     p.timer = setTimeout(p.lift, e.pointerType === "mouse" ? 380 : 260);
   };
@@ -95,7 +96,7 @@ export default function HeroDeck({ colors }) {
     if (!p.held) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 8) return; p.lift(); }
     const f = famAt(e.clientX, e.clientY);
     if (f) { if (f !== p.fam) p.dragged = true; p.fam = f; }
-    setPeek((v) => (v && v.fam === p.fam ? v : { fam: p.fam, s: v?.s || grow(p.el) }));
+    setPeek((v) => (v && v.fam === p.fam ? v : { fam: p.fam, ...(v ? { w: v.w, h: v.h } : grow(p.el)) }));
   };
   const fanUp = (e) => {
     const p = press.current; if (!p || (e && e.pointerId !== p.pid)) return;
@@ -153,7 +154,7 @@ export default function HeroDeck({ colors }) {
             <div key={x.fam} data-fam={x.fam} data-peek={peek?.fam === x.fam || undefined} role="button" tabIndex={0} className="fan" aria-pressed={k === i} aria-label={k === i ? `${x.n}, ${x.fam}. Open this color` : `${x.fam}: paint the wall ${x.n}`}
               onPointerDown={fanDown(x)} onPointerMove={fanMove} onPointerUp={fanUp} onPointerCancel={fanUp} onContextMenu={(e) => e.preventDefault()}
               onClick={() => { if (!skipClick.current) pickFan(x, k === i); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickFan(x, k === i); } }}
-              style={{ "--c": x.hex, "--a": (peek?.fam === x.fam ? Math.max(-tilt, Math.min(tilt, (k - (n - 1) / 2) * spread)) : (k - (n - 1) / 2) * spread) + "deg", "--z": (peek?.fam === x.fam ? 70 : k === i ? 40 : 10 - Math.abs(k - (n - 1) / 2) * 6) + "px", "--s": peek?.fam === x.fam ? peek.s : undefined, zIndex: peek?.fam === x.fam ? 30 : k === i ? 20 : 10 - Math.abs(k - i) }}>
+              style={{ "--c": x.hex, "--a": (peek?.fam === x.fam ? Math.max(-tilt, Math.min(tilt, (k - (n - 1) / 2) * spread)) : (k - (n - 1) / 2) * spread) + "deg", "--z": (peek?.fam === x.fam ? 70 : k === i ? 40 : 10 - Math.abs(k - (n - 1) / 2) * 6) + "px", ...(peek?.fam === x.fam ? { "--w": peek.w + "px", "--h": peek.h + "px" } : null), zIndex: peek?.fam === x.fam ? 30 : k === i ? 20 : 10 - Math.abs(k - i) }}>
               <span>{x.fam}<small>{x.n}</small></span><u />
               {peek?.fam === x.fam && <dl className="fanspecs" style={{ color: ink(x.hex) }} aria-hidden="true">{featuredSpecs(x).map(([q, v]) => <div key={q}><dt>{q}</dt><dd>{v}</dd></div>)}</dl>}
               {k === i && <SaveButton c={x} />}
