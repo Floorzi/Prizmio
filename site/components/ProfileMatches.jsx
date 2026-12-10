@@ -16,7 +16,7 @@ export default function ProfileMatches({ c, matches }) {
             <i className="sw" style={{ background: x.hex }} />
             <span><Link className="nmlink" href={`/${x.brandKey}/${x.slug}`}><b>{x.n}</b></Link><small>{x.brand} · {x.code}</small></span>
             <span className="c3"><small>{x.label}</small><span className="bar"><u style={{ width: Math.max(8, 100 - x.dE * 30) + "%" }} /></span></span>
-            <span className="ml"><a className="tlink" href={x.sample} target="_blank" rel="sponsored noopener">Sample</a><a className="tlink" href={x.shop} target="_blank" rel="sponsored noopener" aria-label={`Shop ${x.n} at ${x.store}`}>Shop</a><SaveButton c={x} className="inline" /></span>
+            <span className="ml"><a className="tlink" href={x.sample} target="_blank" rel="sponsored noopener">Sample</a><a className="tlink" href={x.shop} target="_blank" rel="sponsored noopener" aria-label={`Buy ${x.n} at ${x.store}`}>Buy</a><SaveButton c={x} className="inline" /></span>
           </div>
         ))}
         <div className="cta" style={{ marginTop: 20 }}>

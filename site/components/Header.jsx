@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import Search from "./Search.jsx";
 import PhotoMenu from "./PhotoMenu.jsx";
 
 const LINKS = [["/compare", "Compare"], ["/match", "Match"], ["/palette", "Palette"]];
@@ -18,10 +17,26 @@ export const Mark = () => (
   </svg>
 );
 
+// ColorSphere's button: a small sphere striped round with the rainbow of the mark, the stripes
+// narrowing toward its edges as they turn away, lit from the upper left.
+const B = [2, 2.99, 5.77, 9.77, 14.23, 18.23, 21.01, 22], HUES = ["#c0392b", "#de6a25", "#e9a82c", "#8fa843", "#3f9486", "#4372b0", "#7a4c96"];
+const SphereIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="sphicon">
+    <defs>
+      <clipPath id="sph-c"><circle cx="12" cy="12" r="10" /></clipPath>
+      <radialGradient id="sph-l" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff" stopOpacity=".7" /><stop offset=".35" stopColor="#fff" stopOpacity="0" /><stop offset=".8" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".4" /></radialGradient>
+    </defs>
+    <g clipPath="url(#sph-c)">
+      {HUES.map((c, k) => <rect key={c} x={B[k]} y="2" width={B[k + 1] - B[k] + 0.05} height="20" fill={c} />)}
+      <circle cx="12" cy="12" r="10" fill="url(#sph-l)" />
+    </g>
+  </svg>
+);
+
 // Logo and links only. The bar slides away on the way down and returns the moment you scroll up.
 export default function Header() {
   const path = usePathname();
-  const [solid, setSolid] = useState(false), [away, setAway] = useState(false), [sheet, setSheet] = useState(null);
+  const [solid, setSolid] = useState(false), [away, setAway] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     const on = () => {
@@ -33,11 +48,8 @@ export default function Header() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [path]);
-  useEffect(() => { setSheet(null); }, [path]);
-  useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; }, [sheet]);
   return (
-    <>
-      <header className={"hdr" + (solid ? " solid" : "") + (away && !sheet ? " away" : "")}>
+    <header className={"hdr" + (solid ? " solid" : "") + (away ? " away" : "")}>
         <div className="wrap">
           {path !== "/" && (
             // every page but the home page: one tap back to the fan, which is as it was left
@@ -47,19 +59,9 @@ export default function Header() {
           )}
           <Link href="/" className="logo" aria-label="Prizmio home"><Mark />Prizmio</Link>
           <nav aria-label="Main">{LINKS.map(([h, t]) => <Link key={h} href={h} aria-current={path.startsWith(h) ? "page" : undefined}>{t}</Link>)}</nav>
-          <button className="iconbtn sbtn" aria-label="Search colors" onClick={() => setSheet("search")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg></button>
+          <Link href="/sphere" className="iconbtn sbtn" aria-label="ColorSphere" aria-current={path === "/sphere" ? "page" : undefined}><SphereIcon /></Link>
           <PhotoMenu />
         </div>
-      </header>
-      {sheet && (
-        <div className="sheet" role="dialog" aria-modal="true" aria-label="Search colors" onKeyDown={(e) => e.key === "Escape" && setSheet(null)}>
-          <div className="top">
-            <Link href="/" className="logo"><Mark />Prizmio</Link>
-            <button className="iconbtn" aria-label="Close" onClick={() => setSheet(null)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-          </div>
-          <Search autoFocus />
-        </div>
-      )}
-    </>
+    </header>
   );
 }

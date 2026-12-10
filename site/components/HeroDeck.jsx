@@ -184,8 +184,8 @@ export default function HeroDeck({ colors }) {
             {changed && <button type="button" className="reset" onClick={reset}>Reset</button>}
           </div>
         </div>
-        <Link className="btn o" href={`/${c.brandKey}/${c.slug}`} data-long={c.n.length > 22 ? "2" : c.n.length > 14 ? "1" : undefined}><span>Shop {c.n}</span></Link>
-        <Link className="btn main" href={c.famHref}>Shop All {c.plural}</Link>
+        <Link className="btn o" href={`/${c.brandKey}/${c.slug}`} data-long={c.n.length > 22 ? "2" : c.n.length > 14 ? "1" : undefined}><span>View {c.n}</span></Link>
+        <Link className="btn main" href={c.famHref}>View All {c.plural}</Link>
         <div className="glass"><Search up placeholder="Search colors" /></div>
       </div>
     </section>

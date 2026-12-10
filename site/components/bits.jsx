@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ink, fl } from "../lib/ids.js";
 import SaveButton from "./SaveButton.jsx";
+import BuyBar from "./BuyBar.jsx";
 
 export const hrefOf = (c) => `/${c.brandKey}/${c.slug}`;
 
@@ -17,24 +18,13 @@ export function Chip({ c, sub, href }) {
   );
 }
 
-export function Cta({ name, hex, sample, shop, store, sm, c }) {
-  const cls = sm ? " sm" : "";
-  return (
-    <div className="cta">
-      <a className={"btn" + cls} href={sample} target="_blank" rel="sponsored noopener" aria-label={`Order a sample of ${name}`}><i style={{ background: hex }} />Sample</a>
-      <a className={"btn o" + cls} href={shop} target="_blank" rel="sponsored noopener" aria-label={`Shop ${name} at ${store}`}>Shop at {store}</a>
-      {c && <SaveButton c={c} className="inline" />}
-    </div>
-  );
-}
+export const Cta = ({ c, sm }) => <BuyBar c={c} sample={c.sample} shop={c.shop} store={c.store} dot sm={sm} />;
 
 export function Dock({ c }) {
   return (
     <div className="dock" style={{ "--paint": c.hex }}>
       <i /><b>{c.n}</b><span>{[c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</span>
-      <a href={c.sample} target="_blank" rel="sponsored noopener">Sample</a>
-      <a className="s" href={c.shop} target="_blank" rel="sponsored noopener" title={c.store}>Shop</a>
-      <SaveButton c={c} className="inline" />
+      <BuyBar c={c} sample={c.sample} shop={c.shop} store={c.store} sm />
     </div>
   );
 }

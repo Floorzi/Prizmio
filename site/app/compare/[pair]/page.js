@@ -46,8 +46,8 @@ export default async function Page({ params }) {
               <tbody>
                 {rows.map(([k, f]) => <tr key={k}><th scope="row">{k}</th>{d.rows.map((r) => <td key={r.id}>{f(r)}</td>)}</tr>)}
                 <tr><th scope="row">Sample</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.sample} target="_blank" rel="sponsored noopener">Sample</a></td>)}</tr>
+                <tr><th scope="row">Buy</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.shop} target="_blank" rel="sponsored noopener" aria-label={`Buy ${r.n} at ${r.store}`}>Buy</a></td>)}</tr>
                 <tr><th scope="row">Save</th>{d.rows.map((r) => <td key={r.id}><SaveButton c={r} className="inline" /></td>)}</tr>
-                <tr><th scope="row">Shop</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.shop} target="_blank" rel="sponsored noopener">{r.store}</a></td>)}</tr>
               </tbody>
             </table>
           </div>
