@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { loadIndex } from "../lib/index-client.js";
-import { hexToLab, deltaE2000, matchLabel, toLinear, toSrgb } from "../../engine/color.mjs";
+import { hexToLab, deltaE2000, matchScore, scoreLabel, toLinear, toSrgb } from "../../engine/color.mjs";
+import BrandPicker from "./BrandPicker.jsx";
 import { BRANDS, ink } from "../lib/ids.js";
+import { Code } from "./Code.jsx";
 import { takePhoto } from "../lib/photo.js";
 
 const hex2 = (rgb) => "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
@@ -20,7 +22,7 @@ function sample(ctx, x, y, r) {
 export default function PhotoPicker() {
   const cv = useRef(null), file = useRef(null), raw = useRef(null);
   const [has, setHas] = useState(false), [over, setOver] = useState(false), [mode, setMode] = useState("pick");
-  const [pt, setPt] = useState(null), [lin, setLin] = useState(null), [white, setWhite] = useState(null), [list, setList] = useState(null), [brand, setBrand] = useState("all");
+  const [pt, setPt] = useState(null), [lin, setLin] = useState(null), [white, setWhite] = useState(null), [list, setList] = useState(null), [brands, setBrands] = useState([]);
   useEffect(() => { loadIndex().then((ix) => setList(ix.list.map((c) => ({ ...c, lab: hexToLab(c.hex) })))); }, []);
 
   const load = (f) => {
@@ -59,7 +61,7 @@ export default function PhotoPicker() {
   if (hex && list) {
     const L = hexToLab(hex);
     const scored = list.map((c) => ({ c, d: deltaE2000(L, c.lab) })).sort((a, b) => a.d - b.d);
-    groups = (brand === "all" ? [["all", "Closest in any brand"]] : [[brand, BRANDS.find((b) => b.key === brand).name]]).map(([k, t]) => ({ t, list: scored.filter((s) => k === "all" || s.c.brandKey === k).slice(0, 8) }));
+    groups = [{ t: brands.length ? BRANDS.filter((b) => brands.includes(b.key)).map((b) => b.name).join(", ") : "Closest in any brand", list: scored.filter((s) => !brands.length || brands.includes(s.c.brandKey)).slice(0, 8) }];
   }
   return (
     <div className="pick">
@@ -94,14 +96,14 @@ export default function PhotoPicker() {
               <span className="small" style={{ fontWeight: 600, opacity: 0.8 }}>{white ? "Light corrected" : "In the photo"}</span>
               <b className="disp" style={{ fontSize: 44 }}>{hex.toUpperCase()}</b>
             </div>
-            <div className="segscroll" style={{ margin: "18px 0 6px" }}><div className="seg">{[["all", "Any brand"], ...BRANDS.map((b) => [b.key, b.name])].map(([k, t]) => <button key={k} type="button" aria-pressed={brand === k} onClick={() => setBrand(k)}>{t}</button>)}</div></div>
+            <div style={{ margin: "18px 0 6px" }}><BrandPicker value={brands} onChange={setBrands} className="brandpick" label={false} /></div>
             {groups.map((g) => (
               <div key={g.t}>
                 {g.list.map(({ c, d }) => (
                   <Link key={c.id} href={c.href} className="mt" style={{ textDecoration: "none", gridTemplateColumns: "46px minmax(0,1fr) auto" }}>
                     <i className="sw" style={{ background: c.hex }} />
-                    <span><b>{c.n}</b><small>{c.brand} · {c.code}{c.lrv == null ? "" : " · LRV " + c.lrv}</small></span>
-                    <small>{matchLabel(d)}</small>
+                    <span><b>{c.n}</b><small>{c.brand} · <Code>{c.code}</Code>{c.lrv == null ? "" : <> · <Code>LRV {c.lrv}</Code></>}</small></span>
+                    <span className="mscore" style={{ "--p": matchScore(d) + "%" }}><b>{matchScore(d)}</b><small>{scoreLabel(matchScore(d)).replace(/^./, (x) => x.toUpperCase())}</small></span>
                   </Link>
                 ))}
               </div>

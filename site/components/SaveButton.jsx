@@ -15,7 +15,7 @@ export default function SaveButton({ c, className = "" }) {
     else if (added) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: e.currentTarget.getBoundingClientRect() } }));
   };
   return (
-    <button type="button" className={"save " + className} aria-pressed={on} aria-label={on ? `Remove ${sw.n} from My Swatches` : `Save ${sw.n} to My Swatches`} onClick={tap} onKeyDown={(e) => e.stopPropagation()}>
+    <button type="button" className={"save " + className} aria-pressed={on} aria-label={on ? `Remove ${sw.n} from My Palette` : `Save ${sw.n} to My Palette`} onClick={tap} onKeyDown={(e) => e.stopPropagation()}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {on ? <path d="m5.5 12.5 4.2 4.2L18.5 8" /> : <path d="M12 5.5v13M5.5 12h13" />}
       </svg>

@@ -3,16 +3,18 @@ import "./globals.css";
 import Header from "../components/Header.jsx";
 import { Footer } from "../components/bits.jsx";
 import Tray from "../components/Tray.jsx";
-import { SITE, LIVE } from "../lib/site.js";
+import { SITE, LIVE, TAGLINE, DESCRIPTION } from "../lib/site.js";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font", display: "swap" });
 
 export const metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "Prizmio: every paint color, compared", template: "%s | Prizmio" },
-  description: "Look up any paint color from Sherwin-Williams, Benjamin Moore, Behr and Farrow & Ball. See its LRV and undertone, compare it with another color and find its closest match in other brands.",
+  title: { default: `Prizmio | ${TAGLINE}`, template: "%s | Prizmio" },
+  description: DESCRIPTION,
+  applicationName: "Prizmio",
   robots: LIVE ? undefined : { index: false, follow: false },
-  icons: { icon: "/icon.jpg" },
+  // icons: app/favicon.ico (16, 32, 48), app/icon.png (192) and app/apple-icon.png (180)
+  openGraph: { siteName: "Prizmio", type: "website", locale: "en_US" },
 };
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 

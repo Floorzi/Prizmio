@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Split from "../../../components/Split.jsx";
 import Builder from "../../../components/Builder.jsx";
-import SaveButton from "../../../components/SaveButton.jsx";
+import FitText from "../../../components/FitText.jsx";
+import { Code } from "../../../components/Code.jsx";
 import { HeroInk, paint, fl } from "../../../components/bits.jsx";
 import { parsePair, compareData, pairSlug, colorBySlug } from "../../../lib/db.js";
-import { PAIRS } from "../pairs.js";
+import { PAIRS, canonicalOrder } from "../pairs.js";
 
 export const revalidate = 86400;
 export const generateStaticParams = () => PAIRS.map((p) => ({ pair: pairSlug(p.map(([b, s]) => colorBySlug(b, s))) }));
@@ -15,40 +16,41 @@ export async function generateMetadata({ params }) {
   const { pair } = await params, cs = parsePair(pair);
   if (!cs) return {};
   const d = compareData(cs);
-  return { title: `${names(cs)}: the difference, side by side`, description: `${d.others[0].verdict} ${d.rows.map((r) => `${r.n} LRV ${fl(r.lrv)}`).join(", ")}.`, alternates: { canonical: `/compare/${pair}` } };
+  return { title: `${names(cs)}: the difference, side by side`, description: `${d.others[0].verdict} ${d.rows.map((r) => `${r.n} LRV ${fl(r.lrv)}`).join(", ")}.`, alternates: { canonical: `/compare/${pairSlug(canonicalOrder(cs))}` } };
 }
 
+// Two colors: the slider is the page's opening (its overlays carry each color's brand, name and
+// featured specs, and See plus +), then what the comparison is, the verdict, and only the facts
+// the slider does not show. Three or four: a panel each, with a fuller table.
 export default async function Page({ params }) {
   const { pair } = await params, cs = parsePair(pair);
   if (!cs) notFound();
-  const d = compareData(cs), [a, b] = d.rows;
-  const rows = [["Brand", (r) => r.brand], ["Color number", (r) => r.code], ["LRV", (r) => fl(r.lrv)], ["Color family", (r) => r.familyShown], ["Undertone", (r) => r.undertone], ["Saturation", (r) => r.sat + "%"], ["Hex", (r) => r.hex.toUpperCase()], ["RGB", (r) => r.rgb.join(", ")], ["CIELAB", (r) => `${r.lab.L}, ${r.lab.a}, ${r.lab.b}`]];
+  const d = compareData(cs), [a, b] = d.rows, two = cs.length === 2;
+  const rows = two
+    ? [["Color family", (r) => r.familyShown], ["Undertone", (r) => r.undertone]]
+    : [["Brand", (r) => r.brand], ["LRV", (r) => fl(r.lrv)], ["Color family", (r) => r.familyShown], ["Undertone", (r) => r.undertone], ["Saturation", (r) => r.sat + "%"], ["Hex", (r) => r.hex.toUpperCase()], ["RGB", (r) => r.rgb.join(", ")]];
   return (
     <>
-      <HeroInk hex={a.hex} />
-      <h1 className="title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{names(cs)}</h1>
+      {two ? (
+        <div className="mhero"><Split a={a} b={b} see /></div>
+      ) : (<><HeroInk hex={a.hex} />
       <div className="panels" data-hero>
         {d.rows.map((r) => (
           <Link key={r.id} href={r.href} className="panel wall" style={paint(r.hex)} aria-label={`See ${r.n}`}>
             <h2 className="disp">{r.n}</h2>
-            <dl><dt>{r.brand}</dt><dd>{r.code}</dd><dt>LRV</dt><dd>{fl(r.lrv)}</dd><dt>Undertone</dt><dd>{r.undertone}</dd></dl>
+            <dl><dt>{r.brand}</dt><dd><Code>{r.code}</Code></dd><dt>LRV</dt><dd>{fl(r.lrv)}</dd><dt>Undertone</dt><dd>{r.undertone}</dd></dl>
           </Link>
         ))}
-      </div>
+      </div></>)}
 
-      <section className="sec">
+      <section className="sec cmpsec">
         <div className="wrap">
+          <div className="mlist-title"><FitText as="h1" lines={[names(cs)]} maxVh={9} /></div>
           {d.others.map((o) => <p key={o.id} className="verdict" style={{ maxWidth: "28em", marginBottom: 14 }}>{o.verdict}</p>)}
-          {cs.length === 2 && <div style={{ marginTop: 40 }}><Split a={a} b={b} /></div>}
-          <div style={{ overflowX: "auto", marginTop: 48 }}>
-            <table className="cmp" style={{ minWidth: cs.length > 2 ? 640 : 0 }}>
+          <div style={{ overflowX: two ? "visible" : "auto", marginTop: 36 }}>
+            <table className="cmp" style={{ minWidth: two ? 0 : 640 }}>
               <thead><tr><th></th>{d.rows.map((r) => <th key={r.id} style={{ color: "var(--ink)", fontWeight: 700 }}><span className="sw" style={{ display: "inline-block", width: 14, height: 14, background: r.hex, marginRight: 8, verticalAlign: -2 }} />{r.n}</th>)}</tr></thead>
-              <tbody>
-                {rows.map(([k, f]) => <tr key={k}><th scope="row">{k}</th>{d.rows.map((r) => <td key={r.id}>{f(r)}</td>)}</tr>)}
-                <tr><th scope="row">Sample</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.sample} target="_blank" rel="sponsored noopener">Sample</a></td>)}</tr>
-                <tr><th scope="row">Save</th>{d.rows.map((r) => <td key={r.id}><SaveButton c={r} className="inline" /></td>)}</tr>
-                <tr><th scope="row">Shop</th>{d.rows.map((r) => <td key={r.id}><a className="tlink" href={r.shop} target="_blank" rel="sponsored noopener">{r.store}</a></td>)}</tr>
-              </tbody>
+              <tbody>{rows.map(([k, f]) => <tr key={k}><th scope="row">{k}</th>{d.rows.map((r) => <td key={r.id}>{f(r)}</td>)}</tr>)}</tbody>
             </table>
           </div>
         </div>
@@ -57,7 +59,7 @@ export default async function Page({ params }) {
       <section className="sec">
         <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <h2 className="title">Change the colors</h2>
-          <Builder mode="compare" start={d.rows.map((r) => ({ id: r.id, n: r.n, hex: r.hex, brand: r.brand, code: r.code }))} />
+          <Builder mode="compare" start={d.rows.map((r) => ({ id: r.id, n: r.n, hex: r.hex, brand: r.brand, brandKey: r.brandKey, slug: r.slug, code: r.code }))} />
         </div>
       </section>
     </>

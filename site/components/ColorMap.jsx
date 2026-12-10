@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadIndex } from "../lib/index-client.js";
 import { hexToLab } from "../../engine/color.mjs";
 import { fl } from "../lib/ids.js";
+import { Code } from "./Code.jsx";
 import SaveButton from "./SaveButton.jsx";
 
 // Every color in the brand as a dot: grays in the center, stronger colors further out.
@@ -73,7 +74,7 @@ export default function ColorMap({ c }) {
         <div><div className="seg">{[["all", "All colors"], ["close", "Close up"]].map(([k, t]) => <button key={k} type="button" aria-pressed={zoom === k} onClick={() => setZoom(k)}>{t}</button>)}</div></div>
         <div className="mtip" aria-live="polite">
           <i className="sw" style={{ background: tip.hex }} />
-          <span><b>{tip.n}</b><small>{tip.code} · LRV {fl(tip.lrv)}</small></span>
+          <span><b>{tip.n}</b><small><Code>{tip.code}</Code> · <Code>LRV {fl(tip.lrv)}</Code></small></span>
           {tip.code !== c.code && <Link className="btn sm o" href={`/compare/${c.id}-vs-${tip.id}`}>Compare</Link>}
           <SaveButton key={tip.code} c={{ ...tip, brandKey: tip.brandKey || c.brandKey, brand: tip.brand || c.brand }} className="inline" />
         </div>

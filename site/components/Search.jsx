@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Code } from "./Code.jsx";
 import { loadIndex, searchIndex } from "../lib/index-client.js";
 
 // One search box used everywhere. With onPick it hands the color back; without, it opens the Color Profile.
@@ -34,7 +35,7 @@ export default function Search({ placeholder = "Search colors", onPick, autoFocu
           {hits.map((c, i) => (
             <li key={c.id} role="option" aria-selected={i === cur} onPointerEnter={() => setCur(i)} onClick={() => choose(c)}>
               <i style={{ background: c.hex }} />
-              <div><b>{c.n}</b><span>{c.brand} · {c.code}</span></div>
+              <div><b>{c.n}</b><span>{c.brand} · <Code>{c.code}</Code></span></div>
               <span>{c.lrv == null ? "" : "LRV " + c.lrv}</span>
             </li>
           ))}

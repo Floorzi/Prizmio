@@ -7,7 +7,8 @@ const PAINT = process.env.PRIZMIO_PAINT_API || (process.env.VERCEL ? "" : "http:
 export default {
   turbopack: { root },
   outputFileTracingRoot: root,
-  outputFileTracingIncludes: { "/**": ["../data/paint/*.json"] },
+  // the room scenes are read from disk by app/room/[file]/route.js, so they ship with it
+  outputFileTracingIncludes: { "/**": ["../data/paint/*.json"], "/room/[file]": ["./assets/rooms/*.webp"] },
   poweredByHeader: false,
   // Paint My Photo needs the wall-finding model, which runs on its own computer. Its address is
   // PRIZMIO_PAINT_API; off Vercel it defaults to the local test server (node web/serve.mjs).
