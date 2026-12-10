@@ -1,12 +1,13 @@
 // Plain-English sentences about two colors. Pure, so the server and the browser say the same thing.
-import { hexToLab, deltaE2000, saturation } from "../../engine/color.mjs";
+import { hexToLab, deltaE2000, saturation, matchLabel, matchScore, paintLab } from "../../engine/color.mjs";
 
-export const closeness = (d) => (d < 1 ? "nearly indistinguishable" : d < 2 ? "very close" : d < 3.5 ? "close" : d < 6 ? "similar" : "clearly different");
+// the Match Score label for a difference (engine: scripts/paint/color-math.mjs)
+export const closeness = matchLabel;
 const PLAIN = ["Neutral", "White", "Black"];
 
 // How b differs from a: ["slightly lighter", "warmer"]
 export function differences(a, b) {
-  const A = hexToLab(a.hex), B = hexToLab(b.hex);
+  const A = paintLab(a), B = paintLab(b);
   const dl = B.L - A.L, db = B.b - A.b, da = B.a - A.a, bits = [];
   const amt = (v, s, m) => (Math.abs(v) < s ? "slightly " : Math.abs(v) > m ? "much " : "");
   if (Math.abs(dl) >= 0.3) bits.push([amt(dl, 4, 12), dl > 0 ? "lighter" : "darker"]);
@@ -24,7 +25,7 @@ export const joinWords = (p) => (p.length > 2 ? p.slice(0, -1).join(", ") + " an
 
 export function verdict(a, b) {
   const { parts, dE } = differences(a, b);
-  return `${b.n} ${parts.length ? "is " + joinWords(parts) + " than " + a.n : "matches " + a.n + " in lightness and color"}. The two are ${closeness(dE)}.`;
+  return `${b.n} ${parts.length ? "is " + joinWords(parts) + " than " + a.n : "matches " + a.n + " in lightness and color"}. The two are ${closeness(dE)}, a Match Score of ${matchScore(dE)}.`;
 }
 export const satPct = (hex) => saturation(hex).pct;
 export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

@@ -11,8 +11,9 @@ const ICON = {
   upload: <svg viewBox="0 0 24 24" {...S}><path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9M5 19.5h14" /></svg>,
   camera: <Cam />,
 };
-// Paint My Photo needs the wall-finding model; where there is none it is left out (next.config.mjs).
-const TOOLS = [["paint", "Paint My Photo", "/paint"], ["match", "Match My Photo", "/pick"]].filter(([k]) => k !== "paint" || process.env.NEXT_PUBLIC_PAINT === "1");
+// Paint My Photo is for the phone apps only (owner, 2026-12-10), so the website offers Match My Photo.
+// With one tool the menu skips the tool step and goes straight to where the photo comes from.
+const TOOLS = [["match", "Match My Photo", "/pick"]];
 
 // The camera in the header. Pick what to do with a photo, then where the photo comes from.
 export default function PhotoMenu() {
@@ -21,6 +22,7 @@ export default function PhotoMenu() {
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) { setTool(null); return; }
+    if (TOOLS.length === 1) setTool(TOOLS[0][0]);
     const out = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
     const key = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", key);
@@ -43,7 +45,9 @@ export default function PhotoMenu() {
         <div className="cammenu" role="menu" key={tool || "tools"}>
           {!tool ? TOOLS.map(([k, t]) => row(k, t, () => setTool(k))) : (
             <>
-              <button type="button" className="camback" onClick={() => setTool(null)}><svg viewBox="0 0 24 24" {...S} strokeWidth="2.2"><path d="M14.5 5 7.5 12l7 7" /></svg>{TOOLS.find(([k]) => k === tool)[1]}</button>
+              {TOOLS.length > 1
+                ? <button type="button" className="camback" onClick={() => setTool(null)}><svg viewBox="0 0 24 24" {...S} strokeWidth="2.2"><path d="M14.5 5 7.5 12l7 7" /></svg>{TOOLS.find(([k]) => k === tool)[1]}</button>
+                : <p className="camback camtitle">{TOOLS[0][1]}</p>}
               {row("upload", "Upload from Device", () => up.current.click())}
               {row("camera", "Use Camera", () => cam.current.click())}
             </>

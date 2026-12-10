@@ -1,10 +1,9 @@
 // Shared body of the Palette pages: what goes with one wall color.
 import Link from "next/link";
-import FitText from "./FitText.jsx";
 import Builder from "./Builder.jsx";
-import { Wall, Wheel } from "./Pairings.jsx";
-import { Chip, HeroInk, paint, fl } from "./bits.jsx";
-import { nameLines } from "../lib/names.js";
+import SchemeNav from "./SchemeNav.jsx";
+import { Wheel } from "./Pairings.jsx";
+import { Chip, HeroInk, paint, fl, ink } from "./bits.jsx";
 import { paletteData, profile, hrefOf } from "../lib/db.js";
 import { SCHEMES } from "../lib/schemes.js";
 
@@ -20,35 +19,38 @@ export function paletteMeta(c, scheme) {
 export default function PaletteView({ c, scheme, explicit }) {
   const p = paletteData(c, scheme), d = profile(c.brandKey, c.slug);
   const trim = [...d.whites].sort((a, b) => (b.pick ? 1 : 0) - (a.pick ? 1 : 0));
-  const T = trim[0]?.hex || "#fafafa";
+  // The opening is the palette itself: one full-screen composition where each color takes the share
+  // of a room it would cover. Walls most, then trim, then the large pieces, the accents as slim
+  // stripes. Paint colors (walls, trim, nearest paints for accents) lead to their own pages.
+  const blocks = [
+    { hex: c.hex, role: "Walls", n: c.name, grow: 50, wall: true },
+    trim[0] && { hex: trim[0].hex, role: "Trim", n: trim[0].n, grow: 14, href: `/${trim[0].brandKey || c.brandKey}/${trim[0].slug}` },
+    ...p.large.map((x, i) => ({ hex: x.hex, role: x.use.split(",")[0], n: x.n, grow: [12, 9, 6][i] })),
+    ...p.acc.map((x) => ({ hex: x.hex, role: "Accent", n: x.n, grow: 3, href: x.paint?.href })),
+  ].filter(Boolean);
   return (
     <div style={paint(c.hex)}>
       <HeroInk hex={c.hex} />
-      <header className="phero short wall onpaint" data-hero>
-        <div className="corner tl"><b>{c.brand}</b>{c.code}</div>
-        <div className="corner tr"><b>LRV {fl(c.lrv)}</b>{c.hex.toUpperCase()}</div>
-        <FitText lines={nameLines(c.name)} maxVh={34} as="div" />
-        <div className="pfoot">
-          <div>
-            <h1 className="lead" style={{ fontWeight: 600 }}>{explicit ? `${c.name}: ${p.name.toLowerCase()} palette` : `What goes with ${c.name}`}</h1>
-            <p className="lead" style={{ marginTop: 10 }}>{trim.length ? `For trim, ${trim.slice(0, 2).map((w) => w.n).join(" or ")}. ` : ""}For furniture and decor, {p.acc.map((a) => a.n.toLowerCase()).join(", ")}.</p>
-          </div>
-          <div className="cta" style={{ justifyContent: "flex-end" }}><Link className="btn o" href={hrefOf(c)}>See {c.name}</Link></div>
-        </div>
+      <header className="pboard" data-hero aria-label={`${p.name} palette for ${c.name}`}>
+        {blocks.map((b) => {
+          const inner = (
+            <>
+              {b.wall && <h1 className="disp">{explicit ? `${c.name}: ${p.name} palette` : `What goes with ${c.name}`}</h1>}
+              {b.grow >= 8 && <span className="pb-lbl"><em>{b.role}</em><b>{b.n}</b></span>}
+            </>
+          );
+          const style = { "--c": b.hex, "--fg": ink(b.hex), "--g": b.grow, flexGrow: b.grow };
+          return b.href ? <Link key={b.role + b.n} href={b.href} className="pb" style={style} aria-label={`${b.role}: ${b.n}`}>{inner}</Link> : <div key={b.role + b.n} className={"pb" + (b.wall ? " wall" : "")} style={style}>{inner}</div>;
+        })}
       </header>
-      <nav className="subnav" aria-label="Palettes"><div className="wrap"><i />
-        {p.schemes.map((s) => <Link key={s.key} href={`/palette/${c.id}/${s.key}`} style={s.key === scheme ? { color: "var(--ink)" } : undefined}>{s.name}</Link>)}
-      </div></nav>
+      <SchemeNav id={c.id} schemes={p.schemes} current={p.key} />
 
       <section className="sec">
         <div className="wrap">
           <div className="sechead"><h2 className="title">{p.name}</h2></div>
           <div className="two">
+            <div><Wheel hex={c.hex} scheme={scheme} size={220} /></div>
             <div>
-              <Wall P={c.hex} T={T} L={p.large.map((x) => x.hex)} A={p.acc.map((x) => x.hex)} name={c.name} />
-            </div>
-            <div>
-              <div style={{ marginBottom: 28 }}><Wheel hex={c.hex} scheme={scheme} size={140} /></div>
               <span className="lab">Furniture and decor accents</span>
               <div className="accrow">
                 {p.acc.map((a) => (
@@ -59,8 +61,6 @@ export default function PaletteView({ c, scheme, explicit }) {
                   </div>
                 ))}
               </div>
-              <span className="lab" style={{ marginTop: 32 }}>Large pieces</span>
-              <div className="accrow">{p.large.map((a) => <div className="acc" key={a.n}><div className="blk sw" style={{ background: a.hex, aspectRatio: "4 / 2" }} /><h3>{a.n}</h3><p className="mut small">{a.use}</p></div>)}</div>
             </div>
           </div>
         </div>

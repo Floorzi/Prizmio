@@ -270,7 +270,7 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
 @media (max-width: 700px) { .brandrow { grid-template-columns: minmax(0, 1fr) auto; } .brandrow .bar { grid-column: 1 / -1; grid-row: 2; } }
 
 /* ---------- Split: drag the divider between two colors ---------- */
-.split { position: relative; height: clamp(260px, 36vw, 520px); --s: 50%; user-select: none; touch-action: pan-y; overflow: hidden; border-radius: 3px; }
+.split { position: relative; aspect-ratio: 3 / 2; width: min(100%, calc((100svh - 150px) * 1.5)); --s: 50%; user-select: none; touch-action: pan-y; overflow: hidden; border-radius: 3px; }
 .split .a, .split .b { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: clamp(14px, 2vw, 26px); }
 .split .a { background: var(--ca); color: var(--ia); }
 .split .b { background: var(--cb); color: var(--ib); clip-path: inset(0 0 0 var(--s)); justify-content: flex-end; text-align: right; }
@@ -319,7 +319,7 @@ table.cmp td, table.cmp th { padding-right: 16px; }
 .subnav .wrap { display: flex; gap: 26px; height: 50px; align-items: center; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .subnav a { font-size: 14px; font-weight: 600; text-decoration: none; color: var(--mut); }
 .subnav a:hover { color: var(--ink); }
-.subnav i { width: 16px; height: 16px; border-radius: 50%; flex: none; background: var(--paint); box-shadow: inset 0 0 0 1px rgba(128,128,128,.3); }
+.subnav .wrap > i { width: 16px; height: 16px; border-radius: 50%; flex: none; background: var(--paint); box-shadow: inset 0 0 0 1px rgba(128,128,128,.3); }
 
 .inst { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px 56px; align-items: center; padding-block: clamp(28px, 4vw, 48px); border-top: 1px solid var(--line); }
 .inst h3 { font-size: var(--t-body); font-weight: 600; }
@@ -537,7 +537,7 @@ td .save.inline { display: inline-grid; }
 .saverow > button:first-child { width: 100%; padding-right: 58px; }
 .saverow > .save.inline { position: absolute; right: 14px; top: 50%; margin-top: -15px; }
 
-/* ---------- My Swatches: the drawer ---------- */
+/* ---------- My Palette: the drawer ---------- */
 /* Docked along the bottom edge once a color is saved. Closed, only its handle shows; pages keep
    that much room free, and the one-screen home page gives it up from its own height. Open, it is
    still small: one row of chips that scrolls sideways, and the buttons under it. */
@@ -1005,3 +1005,314 @@ html[data-tray] .cs { border-bottom: var(--peek) solid transparent; }
   .csbtns .btn { min-height: 42px; }
   .csbtns > .save.seg { width: 42px; height: 42px; }
 }
+
+/* ---------- In a Room (Color Profile) ---------- */
+/* The room scenes swipe sideways one at a time; the scene names above them double as tabs. */
+.rooms { display: flex; flex-direction: column; gap: 16px; max-width: min(1040px, (100svh - 200px) * 1.5); }
+.rooms .seg { align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.rooms .seg::-webkit-scrollbar { display: none; }
+.rooms-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 3px; }
+.rooms-track::-webkit-scrollbar { display: none; }
+.rooms-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+.rooms-slide img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+@media (max-width: 700px) { .rooms .seg button { padding: 8px 11px; } }
+
+/* Swatch / Room under every two-color slider. Room paints both sides into the living room scene;
+   the names move up onto the wall, where the paint is. */
+.splitw { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.splitw > .seg { align-self: flex-start; }
+.split.room .a { background: var(--ca) var(--ra) center 70% / cover no-repeat; align-items: flex-start; }
+.split.room .b { background: var(--cb) var(--rb) center 70% / cover no-repeat; align-items: flex-start; }
+
+/* ---------- Closest matches (color page and Match pages) ---------- */
+/* Quiet and compact: the site's segmented bar for brands, then thin rows of one tap each, the
+   color, its name and brand, and its Match Score at the right. The row in the slider gets a ring
+   round its color. On a Match page the slider sits beside the list from 900px. */
+.mlist.own { display: grid; gap: 22px; }
+@media (min-width: 900px) {
+  .mlist.own { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+  .mlist.own .mlist-split { position: sticky; top: 88px; }
+}
+.mlist-on { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px; margin-top: 14px; font-weight: 600; }
+.mlist-on .buybar { max-width: 340px; }
+.mlist-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 720px; }
+.mrows { list-style: none; margin: 0; padding: 0; }
+.mrow { position: relative; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); }
+.mrow:last-child { border-bottom: 1px solid var(--line); }
+.mpick { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 64px; padding: 10px 4px 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.msw { display: block; width: 40px; height: 40px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.28); transition: box-shadow .2s; }
+.mrow[aria-current] .msw { box-shadow: inset 0 0 0 1px rgba(128,128,128,.28), 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); }
+.mname { min-width: 0; }
+.mname b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
+.mname small { display: block; margin-top: 2px; color: var(--mut); font-size: 12.5px; }
+.mscore { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.mscore b { font-size: 26px; font-stretch: 62%; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mscore small { margin-top: 2px; color: var(--mut); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.mrow > .save.inline { flex: none; width: 32px; height: 32px; }
+@media (hover: hover) { .mpick:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+.mmore { align-self: flex-start; font-weight: 600; padding: 6px 0; }
+@media (max-width: 420px) {
+  .mpick { gap: 12px; }
+  .mscore small { white-space: normal; max-width: 7.5em; }
+}
+
+/* ---------- My Palette suggestions: ghost chips inside the palette (drawer and page) ---------- */
+/* A suggested color is a paint chip that is not there yet: the color itself, a dashed edge that
+   slowly breathes, its name in the surrounding text color instead of on a white label, the reason
+   as a pill on the color and the round + to add it. They take the color of where they sit (white
+   in the dark drawer, ink on the page). Added, the edge goes solid and the chip stays put. */
+.chip.ghost { position: relative; overflow: visible; background: none; color: inherit; box-shadow: none; border-radius: 3px; outline: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent); outline-offset: 3px; animation: ghostin .45s var(--ease) backwards, ghostbreathe 2.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 28ms), calc(var(--i, 0) * -260ms); transition: transform .26s var(--ease), outline-color .2s; }
+@keyframes ghostin { from { opacity: 0; transform: translateY(10px) scale(.88); } }
+@keyframes ghostbreathe { 0%, 100% { outline-color: color-mix(in srgb, currentColor 32%, transparent); } 50% { outline-color: color-mix(in srgb, currentColor 80%, transparent); } }
+.chip.ghost .face { position: relative; display: block; aspect-ratio: 1; border-radius: 3px 3px 0 0; background: var(--c); -webkit-tap-highlight-color: transparent; }
+.chip.ghost .lbl { padding: 6px 2px 2px; background: none; color: inherit; }
+.chip.ghost .lbl b { font-size: 12px; line-height: 1.2; }
+.chip.ghost .lbl span { font-size: 10.5px; line-height: 1.25; color: inherit; opacity: .68; }
+.gtag { position: absolute; left: 5px; top: 5px; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: rgba(255,255,255,.95); color: #0b0b0b; font-size: 9.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.22); transition: opacity .2s; }
+.gadd { position: absolute; z-index: 2; right: 6px; top: 0; margin-top: calc(100% - 38px); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #0b0b0b; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 3px 8px rgba(0,0,0,.32); transition: transform .2s var(--ease); -webkit-tap-highlight-color: transparent; }
+.gadd::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.gadd svg { width: 56%; height: 56%; }
+.gadd:active { transform: scale(.88); }
+@media (hover: hover) { .gadd:hover { transform: scale(1.1); } }
+.chip.ghost[data-land] { animation: none; outline-style: solid; outline-color: currentColor; transform: scale(1.05); }
+.chip.ghost[data-land] .gtag { opacity: 0; }
+/* the drawer: they grow into the row, pushing the saved chips apart, rather than popping in */
+.trayrow > .chip.ghost { animation: ghostgrow .5s var(--ease) backwards, ghostbreathe 2.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 28ms), calc(var(--i, 0) * -260ms); }
+@keyframes ghostgrow { from { width: 0; margin-right: -10px; opacity: 0; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .chip.ghost, .trayrow > .chip.ghost { animation: none; } }
+
+/* ---------- My Palette page ---------- */
+/* The drawer opened out: the same paint chips in the same order, as a grid, ending in the same
+   dashed + chip, then the suggestions. */
+.mypal { padding: clamp(84px, 12vw, 140px) 0 clamp(48px, 8vw, 96px); }
+.mypal-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: clamp(18px, 3vw, 32px); }
+.mypal-head .title { font-size: clamp(48px, 9vw, 150px); margin: 0; }
+.mypal-count { color: var(--mut); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.mypal-empty { display: flex; flex-direction: column; gap: 22px; }
+.chipgrid { list-style: none; margin: 0; padding: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 16px 12px; }
+.chipgrid .chip { overflow: visible; }
+.chipgrid .chip .face { display: block; aspect-ratio: 1; border-radius: 3px 3px 0 0; -webkit-tap-highlight-color: transparent; }
+.chipgrid .chip .lbl { padding: 6px 8px 7px; }
+.chipgrid .chip .lbl b { font-size: 12px; line-height: 1.2; }
+.chipgrid .chip .lbl span { font-size: 10.5px; line-height: 1.25; }
+.chipgrid > li.addli { display: flex; }
+.chipgrid > li:not(.chip):not(.addli) { display: flex; }
+.chipgrid > li > .chip.ghost { flex: 1; }
+.chipgrid .addchip { flex: 1; min-height: 100%; border-color: color-mix(in srgb, var(--ink) 40%, transparent); color: var(--ink); }
+.chipgrid .addchip::after { top: 72%; border-top-color: color-mix(in srgb, var(--ink) 26%, transparent); }
+.chipgrid .addchip i { top: 36%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 70%, transparent); }
+.chipgrid .addchip:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.chipgrid .trayx { right: -7px; top: -7px; }
+.mypal-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 22px; }
+.mypal-sub { padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+@media (min-width: 700px) { .chipgrid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 20px 16px; } .chipgrid .chip .lbl b, .chipgrid .chip.ghost .lbl b { font-size: 13.5px; } .chipgrid .gtag { height: 21px; padding: 0 8px; font-size: 11px; } }
+/* A-vs-B page: the slider is the page's opening, large, right under the header. */
+.cmptop { padding-top: clamp(68px, 9vw, 104px); }
+.cmptop + .cmpsec { padding-top: clamp(22px, 3vw, 36px); }
+
+/* Compare on a color page: the strip and the matches keep a reading width; search sits under them. */
+.cmpstrip { max-width: 720px; }
+.cmpsearch { max-width: 720px; margin-top: 22px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Match page opening ---------- */
+/* The comparison opens the page, right under the header: edge to edge on a phone, in the room
+   scene's own 3:2 shape so Room shows the whole scene, never taller than the screen allows.
+   Names at the top of each side, "See [color]" at the foot of each, Swatch / Room under it. */
+.mhero { padding-top: 64px; }
+.mhero .splitw { gap: 12px; }
+.mhero .split { margin-inline: auto; border-radius: 0; }
+.mhero .split .a, .mhero .split .b { align-items: flex-start; }
+.mhero .split .nm { font-size: clamp(22px, 4.4vw, 72px); max-width: 44%; }
+@media (min-width: 900px) { .mhero .split { border-radius: 4px; } .mhero { padding-top: 76px; } }
+.mhero-under { padding-top: 22px; padding-bottom: 8px; display: flex; flex-direction: column; gap: 22px; }
+.mhero-under .mlist-on { margin-top: 0; }
+@media (min-width: 900px) {
+  .mhero-under { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; gap: clamp(28px, 4vw, 64px); }
+  .mhero-under .mlist-on { flex-direction: column; align-items: flex-start; position: sticky; top: 88px; }
+}
+.mview .mbrands { margin: 0 0 clamp(24px, 4vw, 48px); }
+
+/* ---------- Palette page opening ---------- */
+/* The palette as one composition, full screen: each color takes the share of a room it would
+   cover (walls most, then trim, the large pieces, accents as slim stripes). Columns on a wide
+   screen, bands down a phone. The wall color carries the page title. */
+.pboard { display: flex; height: clamp(520px, 80svh, 920px); }
+.pb { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: clamp(14px, 1.6vw, 24px); background: var(--c); color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: flex-grow .5s var(--ease); }
+.pb.wall { padding-top: 92px; justify-content: space-between; }
+.pb h1 { font-size: clamp(40px, 6vw, 104px); line-height: .9; margin: 0; max-width: 9em; }
+.pb-lbl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pb-lbl em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.pb-lbl b { font-size: clamp(13px, 1.2vw, 16px); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
+@media (hover: hover) { a.pb:hover { filter: brightness(1.04); } }
+@media (max-width: 760px) {
+  .pboard { flex-direction: column; height: auto; }
+  .pb { flex: 0 0 auto; flex-grow: 0 !important; height: calc(var(--g) * .84svh); }
+  .pb { min-height: 0; padding: 10px var(--pad); flex-direction: row; justify-content: space-between; align-items: center; }
+  .pb.wall { flex-direction: column; justify-content: space-between; align-items: flex-start; padding-top: 84px; padding-bottom: 16px; }
+  .pb-lbl { flex-direction: row; align-items: baseline; gap: 10px; }
+}
+/* The home page's Brand control outside the home page: on the plain page it takes ink colors, and
+   its phone panel opens downward under the button. */
+.bar.brand.brandpick { --pink: var(--ink); --paint: var(--bg); width: 100%; max-width: 720px; }
+.brandpick .accpanel { top: calc(100% + 8px); bottom: auto; transform-origin: 50% 0; transform: translateY(-10px) scale(.97); }
+.brandpick .accpanel.on { transform: none; }
+/* without its "Brand" word the control takes the whole row, and its phone panel lines up with it */
+.bar.brand.bare { grid-template-columns: minmax(0, 1fr); }
+.bar.brand.bare .accpanel { left: 0; }
+/* Compare on a color page: spacing for the closest-match line, the search and the link */
+.cmplead { margin: 18px 0 20px; }
+.cmpall { display: inline-block; margin-top: 16px; font-weight: 600; }
+
+/* "See [color]" at the foot of each side of a slider, clipped at the divider like the colors */
+.ssee { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; padding: clamp(12px, 2vw, 22px); pointer-events: none; }
+.ssee-a { color: var(--ia); clip-path: inset(0 calc(100% - var(--s)) 0 0); }
+.ssee-b { color: var(--ib); justify-content: flex-end; clip-path: inset(0 0 0 var(--s)); }
+.ssee a { pointer-events: auto; color: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 6px 0; }
+.ssee { align-items: center; gap: 12px; }
+.ssee .save.inline { pointer-events: auto; width: 34px; height: 34px; }
+.mhero-under { display: block !important; }
+/* the Match page names itself right above its list, on one line scaled to the width */
+.mlist-title { margin: 6px 0 10px; }
+
+/* Swatch / Room and, on the Match page, the brand control share one row under the slider */
+.splitbar { display: flex; align-items: center; gap: 10px; }
+.splitbar .bar.brand { flex: 1 1 auto; min-width: 0; max-width: 520px; margin: 0; }
+.mhero .splitbar { width: min(100%, calc((100svh - 150px) * 1.5)); margin-inline: auto; padding-inline: var(--pad); }
+/* slider labels in the featured-specs format: the name takes the slider's name size, the right side
+   lines up to the right */
+.split .nm.pinfo { font-size: inherit; }
+.split .nm.pinfo h3 { font-size: clamp(22px, 3.4vw, 52px); }
+.mhero .split .nm.pinfo h3 { font-size: clamp(20px, 4.4vw, 72px); }
+.split .b .pinfo dl div { justify-content: flex-end; }
+.split .nm.pinfo dl { margin-top: 8px; padding-top: 8px; gap: 4px; }
+.split .nm.pinfo dd { font-size: 13px; }
+.split .nm.pinfo dt { font-size: 11px; }
+/* column headings over the match list, so the number reads as a Match Score */
+.mrows .mhead { display: flex; justify-content: space-between; padding: 0 42px 8px 54px; color: var(--mut); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.mrows .mhead + .mrow { border-top: 1px solid var(--line); }
+/* Room shows the rooms clean: the specs sit on the swatch comparison only */
+.split.room .nm { display: none; }
+/* open, the title row's right side (where the closed drawer shows its color thumbnails) leads to the page */
+.trayopen { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 0; color: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.tray.open .minis { display: none; }
+.trayopen svg { width: 16px; height: 16px; }
+.tray .trayhandle .trayopen svg, .tray.open .trayhandle .trayopen svg { width: 16px; height: 16px; transform: none; opacity: 1; }
+/* a color number never breaks (components/Code.jsx); tripled to outrank the label rules that let names wrap */
+.nw.nw.nw { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
+/* the Match page's line of brand match pages: quiet, the color named once, brands as links */
+.mbrands { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 26px; color: var(--mut); font-size: 13px; line-height: 1.6; }
+.mbrands a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); text-underline-offset: 3px; white-space: nowrap; }
+/* Compare's "Change the colors": the search, then the colors as paint chips ending in the + chip */
+.build { display: flex; flex-direction: column; gap: 22px; max-width: 760px; }
+/* palette pages' scheme bar: the row on a wide screen, the brand filter's phone control on a phone */
+.schemenav .wrap { --pink: var(--ink); }
+.schemerow { display: flex; gap: clamp(14px, 3vw, 34px); }
+.schemerow a[aria-current="page"] { color: var(--ink); }
+.schemenav .brandmenu { flex: 1; }
+.schemenav .accpanel { top: calc(100% + 8px); bottom: auto; left: 0; transform-origin: 50% 0; transform: translateY(-10px) scale(.97); }
+.schemenav .accpanel.on { transform: none; }
+.accpanel a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 14px; border-radius: 6px; color: inherit; font-size: 17px; font-weight: 700; text-decoration: none; }
+.accpanel a i { width: 8px; height: 14px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: 0; }
+.accpanel a[aria-current="page"] { background: rgba(255,255,255,.14); }
+.accpanel a[aria-current="page"] i { opacity: 1; }
+.schemenav .accpanel a { color: #fff; }
+@media (max-width: 700px) { .schemerow { display: none; } }
+
+/* ---------- The sticky buying bar: a floating pill ---------- */
+/* Its own object, not part of the drawer: fully round (the drawer is square-topped), the same dark
+   glass as the drawer so the two read as one family, and it floats a clear gap above the drawer's
+   handle, never touching it. Round swatch, name, the Sample | Buy pill, the round +. */
+.dock { gap: 10px; padding: 6px; border-radius: 999px; background: rgba(16,16,16,.86); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px rgba(255,255,255,.06), 0 16px 34px -14px rgba(0,0,0,.65); }
+.dock i { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); }
+.dock b { padding-right: 2px; }
+.dock .buybar > .btn:first-child { border-radius: 999px 0 0 999px; padding-left: 18px; }
+.dock .buybar > .btn.o { border-radius: 0 999px 999px 0; padding-right: 18px; }
+html[data-tray] .dock { bottom: calc(var(--peek) + 16px + env(safe-area-inset-bottom, 0px)); }
+/* Sliders with See + (Match and Compare): the specs sit at the top, the See row along the bottom.
+   Each See row is boxed to its own side of the divider, so a long name wraps onto a second line
+   and its + stays whole beside it, never cut by the divider or under the handle. */
+.split.seeing .a, .split.seeing .b { align-items: flex-start; }
+.ssee-a { right: calc(100% - var(--s)); clip-path: none; overflow: hidden; }
+.ssee-b { left: var(--s); clip-path: none; overflow: hidden; }
+.ssee a { min-width: 0; line-height: 1.25; }
+.ssee .save.inline { flex: none; }
+.mhero + .cmpsec { padding-top: clamp(20px, 3vw, 34px); }
+/* the + chip keeps a chip's shape even alone on its row */
+.chipgrid > li.addli { align-self: start; }
+.chipgrid .addchip { flex: 1; width: 100%; min-height: 0; aspect-ratio: 5 / 7; }
+
+/* ---------- My Palette page: the palette, and the ADD rail down the right edge ---------- */
+/* Phone: the palette three to a row; the rail a slim dark strip run up against the right edge of
+   the screen, apart from the palette by a clear gap. It stays in view while the palette scrolls
+   and is sized to the screen height left below the title (--rh), so all six colors are in sight
+   on a small phone (375 x 667) the moment the page opens, with nothing to scroll. */
+.mypal-body { display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 16px; align-items: start; padding-right: 0; }
+.mypal-main { min-width: 0; padding-right: 2px; }
+.palgrid { list-style: none; margin: 0; padding: 8px 6px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }
+.palchip { overflow: visible; animation: palin .5s var(--ease) backwards; animation-delay: calc(var(--i) * 40ms); }
+@keyframes palin { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.palchip .face { display: block; aspect-ratio: 1; border-radius: 3px 3px 0 0; -webkit-tap-highlight-color: transparent; }
+.palchip .lbl { padding: 5px 6px 7px; }
+.palchip .lbl b { font-size: 11.5px; line-height: 1.2; }
+.palchip .lbl span { font-size: 9.5px; line-height: 1.25; }
+.palchip .trayx { right: -6px; top: -6px; width: 20px; height: 20px; }
+.mypal-acts { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 22px; }
+.mypal-acts .btn { width: 100%; }
+.mypal-subs { display: flex; gap: 20px; }
+.addbar { --rh: calc(100svh - 160px); position: sticky; top: 76px; display: flex; flex-direction: column; overflow: hidden; max-height: var(--rh); padding: 10px 8px 10px; border-radius: 14px 0 0 14px; background: rgba(16,16,16,.92); color: #fff; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: inset 1px 0 0 rgba(255,255,255,.12), -18px 0 40px -26px rgba(0,0,0,.55); animation: addin .55s var(--ease) backwards .1s; }
+@keyframes addin { from { opacity: 0; transform: translateX(24px); } }
+.addbar h2 { margin: 0; font-size: 20px; line-height: 1; letter-spacing: .02em; }
+.addsec { padding-top: 7px; }
+.addsec + .addsec { margin-top: 7px; border-top: 1px solid rgba(255,255,255,.16); }
+.addsec h3 { margin: 0 0 5px; font-size: 9.5px; font-weight: 700; letter-spacing: .01em; opacity: .78; white-space: nowrap; }
+.addsws { display: grid; gap: 6px; }
+/* each swatch: the color, its + on the corner, the name under it; the color's height shares out
+   whatever height the screen leaves, between 30 and 58px */
+.railsw { position: relative; animation: addsw .4s var(--ease) backwards; }
+@keyframes addsw { from { opacity: 0; transform: scale(.92); } }
+.railsw .face { display: block; height: clamp(28px, calc((var(--rh) - 285px) / 6), 58px); border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.railsw > .save { position: absolute; right: 4px; top: 0; margin-top: calc(clamp(28px, calc((var(--rh) - 285px) / 6), 58px) - 28px); width: 24px; height: 24px; }
+.railsw b { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 700; line-height: 1.15; overflow-wrap: break-word; }
+@media (min-width: 700px) {
+  .mypal-body { grid-template-columns: minmax(0, 1fr) 220px; gap: clamp(28px, 4vw, 56px); padding-right: var(--pad); }
+  .palgrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; padding-right: 0; }
+  .palchip .lbl { padding: 8px 10px 10px; }
+  .palchip .lbl b { font-size: 15px; }
+  .palchip .lbl span { font-size: 12px; }
+  .palchip .trayx { width: 22px; height: 22px; right: -7px; top: -7px; }
+  .mypal-acts { flex-direction: row; align-items: center; gap: 24px; }
+  .mypal-acts .btn { width: auto; }
+  .addbar { --rh: calc(100svh - 110px); top: 88px; padding: 18px 16px 18px; border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 50px -24px rgba(0,0,0,.6); }
+  .addbar h2 { font-size: 30px; }
+  .addsec h3 { font-size: 11px; }
+  .addsws { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .railsw .face { height: 64px; }
+  .railsw > .save { margin-top: 32px; right: 5px; width: 28px; height: 28px; }
+  .railsw b { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .palchip, .addbar, .railsw { animation: none; } }
+.cammenu .camtitle { display: flex; align-items: center; margin: 0 0 4px; padding: 0 10px; }
+/* My Palette: dragging a swatch to reorder it */
+.palchip { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.palchip[data-lift] { z-index: 6; cursor: grabbing; animation: none; box-shadow: 0 22px 40px -12px rgba(0,0,0,.45); transition: box-shadow .2s; }
+.palgrid { position: relative; }
+.palgrid[data-dragging] .palchip:not([data-lift]) { opacity: .92; }
+/* the sticky buying pill, solid and light: it is read over dark paint, dark strips and the dark
+   drawer as easily as over the page (see-through dark glass vanished over dark colors) */
+.dock { background: #fbfbfa; color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgba(0,0,0,.09), 0 16px 36px -12px rgba(0,0,0,.5); }
+.dock i { box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.14); }
+.dock span { color: var(--mut); opacity: 1; }
+.dock .buybar > .btn { border-color: color-mix(in srgb, var(--ink) 28%, transparent); background: transparent; color: var(--ink); }
+.dock .buybar > .btn:first-child { border-color: var(--ink); background: var(--ink); color: #fff; }
+.dock .buybar > .save.seg { box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.18); }
+/* the pill keeps its own fixed colors in dark mode too (it used the page's, which flip in dark
+   mode: dark text on dark glass before, light text on the light pill after) */
+.dock { color: #0b0b0b; }
+.dock span { color: #5c5c5c; }
+.dock .buybar > .btn { border-color: rgba(11,11,11,.28); color: #0b0b0b; }
+.dock .buybar > .btn:first-child { border-color: #0b0b0b; background: #0b0b0b; color: #fff; }
+/* dark mode: the ADD rail stands off the near-black page with a lighter panel and a fine edge */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .addbar { background: #262626; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), -18px 0 40px -26px rgba(0,0,0,.8); } }
+:root[data-theme="dark"] .addbar { background: #262626; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), -18px 0 40px -26px rgba(0,0,0,.8); }

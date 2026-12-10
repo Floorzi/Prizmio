@@ -5,10 +5,12 @@ let promise = null;
 export function loadIndex() {
   if (promise) return promise;
   promise = fetch("/colors.json").then((r) => r.json()).then((j) => {
-    const list = j.c.map(([n, code, hex, lrv, slug, bi, fi]) => {
+    const list = j.c.map(([n, code, hex, lrv, slug, bi, fi, co]) => {
       const brandKey = BRANDS[bi].key;
-      return { n, code, hex: "#" + hex, lrv, slug, brandKey, brand: BRANDS[bi].name, family: j.families[fi], id: `${slug}-${codeSlug(code)}`, href: `/${brandKey}/${slug}`, key: n.toLowerCase(), ckey: code.toLowerCase().replace(/[^a-z0-9]/g, "") };
+      return { n, code, hex: "#" + hex, lrv, slug, brandKey, brand: BRANDS[bi].name, family: j.families[fi], id: `${slug}-${codeSlug(code)}`, href: `/${brandKey}/${slug}`, key: n.toLowerCase(), ckey: code.toLowerCase().replace(/[^a-z0-9]/g, ""), co };
     });
+    // the brand's pairings arrive as row numbers: turn them into color ids
+    for (const c of list) if (c.co) c.co = c.co.map((i) => list[i].id);
     return { list, byId: new Map(list.map((c) => [c.id, c])), brands: j.brands };
   });
   promise.catch(() => { promise = null; });

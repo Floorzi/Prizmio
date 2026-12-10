@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <>
       <div className="wrap tool">
-        <h1 className="title" style={{ fontSize: "clamp(48px, 9vw, 150px)" }}>Match a color</h1>
+        <h1 className="title" style={{ fontSize: "clamp(48px, 9vw, 150px)" }}>Compare Colors</h1>
         <Builder mode="match" focus />
       </div>
       <section className="sec">

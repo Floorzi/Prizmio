@@ -1,17 +1,19 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import FitText from "../../../components/FitText.jsx";
 import { nameLines } from "../../../lib/names.js";
 import Tilt from "../../../components/Tilt.jsx";
 import ProfileCompare from "../../../components/ProfileCompare.jsx";
-import ProfileMatches from "../../../components/ProfileMatches.jsx";
 import ColorMap from "../../../components/ColorMap.jsx";
 import Pairings from "../../../components/Pairings.jsx";
 import AfterHero from "../../../components/AfterHero.jsx";
 import Calculator from "../../../components/Calculator.jsx";
+import { Code } from "../../../components/Code.jsx";
 import CopyButton from "../../../components/CopyButton.jsx";
+import RoomScenes from "../../../components/RoomScenes.jsx";
 import { Chip, Cta, Dock, HeroInk, paint, fl } from "../../../components/bits.jsx";
-import { profile, popular } from "../../../lib/db.js";
+import { profile, popular, colorBySlug, matchLists, bestOf, lite } from "../../../lib/db.js";
+import { BRANDS } from "../../../lib/ids.js";
 import { brandName } from "../../../lib/ids.js";
 import { labToHex } from "../../../lib/lab.js";
 
@@ -36,45 +38,55 @@ const hsl = (rgb) => { const [r, g, b] = rgb.map((v) => v / 255), mx = Math.max(
 export async function generateMetadata({ params }) {
   const { top, slug } = await params, d = profile(top, slug);
   if (!d) return {};
-  const c = d.c, lrv = c.lrv == null ? "" : ` LRV ${c.lrv}.`;
+  // Owner-approved format (2026-12-09). The title leads with what people type ("sherwin williams
+  // agreeable gray") and stays under Google's ~60 characters; the description under ~155.
+  const c = d.c;
+  const title = `${c.brand} ${c.n} ${c.code}: Undertones & LRV`;
+  const description = `${c.n} (${c.code}) by ${c.brand} is ${intro(c).toLowerCase().replace(/\.$/, "")}${c.lrv == null ? "" : `, LRV ${c.lrv}`}. Explore its undertones, pairings and closest matches in other brands.`;
   return {
-    title: `${c.n} ${c.code} by ${c.brand}: LRV, undertone and closest matches`,
-    description: `${c.n} (${c.code}) is ${intro(c).toLowerCase().replace(/\.$/, "")} from ${c.brand}.${lrv} Hex ${c.hex.toUpperCase()}. Compare it with similar colors and see its closest match in other brands.`,
+    title: { absolute: title }, description,
     alternates: { canonical: `/${top}/${slug}` },
+    openGraph: { siteName: "Prizmio", type: "website", locale: "en_US", title, description, url: `/${top}/${slug}` },
   };
 }
 
 export default async function Page({ params }) {
   const { top, slug } = await params;
   if (!brandName(top)) notFound();
+  // another number for the same paint (Benjamin Moore White Dove PM-19 is OC-17): go to its one page
+  const own = colorBySlug(top, slug);
+  if (own && own.slug !== slug) permanentRedirect(`/${top}/${own.slug}`);
   const d = profile(top, slug);
   if (!d) notFound();
   const c = d.c, plain = PLAIN.includes(c.family), lpos = c.lrv == null ? 50 : c.lrv;
   const approx = c.hexSource === "samplize.com" ? APPROX_SZ : APPROX;
   const lrvNote = c.hexSource === "samplize.com" ? APPROX_SZ : [c.lrvSource && c.lrvSource !== "published" ? `Not published as an LRV. This value is ${c.lrvSource}.` : "", c.approximate ? APPROX : ""].filter(Boolean).join(" ");
   const L0 = c.d.lab, neutral = labToHex(L0.L, 0, 0), strong = labToHex(L0.L, L0.a * 5, L0.b * 5);
-  const best = d.matches[0], far = best && ["loosely related", "similar"].includes(best.label);
+  const lists = matchLists(colorBySlug(top, slug), 10), best = bestOf(lists, BRANDS.map((b) => b.key))[0], far = best && best.score < 83;
   const use = c.interior && c.exterior ? "Interior and exterior" : c.interior ? "Interior" : c.exterior ? "Exterior" : "";
   const stripAt = d.strip.findIndex((s) => s.code === c.code);
   const specs = [
     ["Brand", <Link className="tlink" href={`/${top}`}>{c.brand}</Link>], ["Color number", c.code], ["Color family", c.familyShown], ["Undertone", c.undertone],
     ["LRV", c.lrv == null ? "Not published" : String(c.lrv)], ["Saturation", c.saturation + "%"], use && ["Use", use],
     ["Hex", c.hex.toUpperCase(), true], ["RGB", c.rgb.join(", "), true], ["HSL", hsl(c.rgb), true], ["CIELAB", `${L0.L}, ${L0.a}, ${L0.b}`, true], ["Hue angle", c.d.hue + "°"], ["Chroma", String(c.d.chroma)],
+    own?.alsoNumbered?.length > 0 && ["Also numbered", own.alsoNumbered.map((x) => x.code).join(", ")],
     c.collections.length > 0 && ["Collections", c.collections.join(", ")], c.stripId && ["Color strip", String(c.stripId) + (stripAt >= 0 && d.strip.length > 1 ? `, ${stripAt + 1} of ${d.strip.length}` : "")],
   ].filter(Boolean);
   const half = Math.ceil(specs.length / 2);
   const table = (rows) => (<table><tbody>{rows.map(([k, v, copy]) => <tr key={k}><th scope="row">{k}</th><td>{v}{copy && <CopyButton value={v} />}</td></tr>)}</tbody></table>);
-  const byBrand = Object.values(Object.groupBy(d.matches, (m) => m.brandKey)).map((l) => l[0]);
+  const byBrand = BRANDS.filter((b) => b.key !== top && lists[b.key]?.length).map((b) => lists[b.key][0]);
   const qa = [
     [`What is the LRV of ${c.n}?`, c.lrv == null ? `${c.brand} does not publish an LRV for ${c.n}.` : `${c.n} has an LRV of ${c.lrv}.${lrvNote ? " " + lrvNote : ""}`],
     plain
       ? [`What undertone does ${c.n} have?`, c.undertone === "None" ? `${c.n} sits close to a pure gray, with no clear undertone.` : `${c.n} has a ${c.undertone.toLowerCase()} undertone. ${undertoneLine(c)}`]
       : [`How strong a color is ${c.n}?`, `${c.n} is ${c.saturation}% saturated. ${c.lean || ""}`.trim()],
     [`What is the hex code for ${c.n}?`, `${c.hex.toUpperCase()}, or RGB ${c.rgb.join(", ")}.${c.approximate ? " " + approx : ""}`],
-    byBrand.length > 0 && [`What is the closest color to ${c.n} in other brands?`, byBrand.map((m) => `${m.brand}: ${m.n} (${m.label})`).join(". ") + "."],
+    byBrand.length > 0 && [`What is the closest color to ${c.n} in other brands?`, byBrand.map((m) => `${m.brand}: ${m.n}, Match Score ${m.score} (${m.label})`).join(". ") + "."],
     d.whites.length > 0 && [`What white trim goes with ${c.n}?`, `${d.whites.filter((w) => w.pick).length ? c.brand + " pairs it with " + d.whites.filter((w) => w.pick).map((w) => w.n).join(" and ") + ". Other whites" : "Whites"} from ${c.brand} that work: ${d.whites.filter((w) => !w.pick).slice(0, 3).map((w) => w.n).join(", ")}.`],
   ].filter(Boolean);
-  const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ] };
 
   return (
     <div style={paint(c.hex)}>
@@ -83,7 +95,7 @@ export default async function Page({ params }) {
         <Tilt />
         <div className="corner tl"><b>{c.brand}</b>{c.code}</div>
         <div className="corner tr"><b>{c.hex.toUpperCase()}</b>RGB {c.rgb.join(", ")}</div>
-        <div className="tilt"><Chip c={c} href={false} sub={`${c.brand} · ${c.code}`} /></div>
+        <div className="tilt"><Chip c={c} href={false} sub={<>{c.brand} · <Code>{c.code}</Code></>} /></div>
         <FitText lines={nameLines(c.n)} maxVh={46} />
         <div className="pfoot">
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -95,7 +107,7 @@ export default async function Page({ params }) {
           </div>
         </div>
       </header>
-      <nav className="subnav" aria-label="On this page"><div className="wrap"><a href="#color">Color</a><a href="#compare">Compare</a><a href="#pairings">Pairings</a><a href="#specs">Specs</a><a href="#buy">Buy</a></div></nav>
+      <nav className="subnav" aria-label="On this page"><div className="wrap"><a href="#color">Color</a><a href="#rooms">In a Room</a><a href="#compare">Compare</a><a href="#pairings">Pairings</a><a href="#specs">Specs</a></div></nav>
 
       <section className="sec" id="color">
         <div className="wrap">
@@ -111,7 +123,7 @@ export default async function Page({ params }) {
             <div className="inst">
               <div><h3>Undertone</h3><div className="bignum disp">{c.undertone}</div><p className="mut">{undertoneLine(c)}</p></div>
               <div className="und">
-                {[[neutral, "Pure gray"], [c.hex, c.n], [strong, "Undertone, 5×"]].map(([h, t]) => <div key={t}><div className="sw" style={{ background: h }} /><p>{t}</p></div>)}
+                {[[neutral, "Pure gray"], [c.hex, c.n], [strong, "Undertone (Isolated)"]].map(([h, t]) => <div key={t}><div className="sw" style={{ background: h }} /><p>{t}</p></div>)}
               </div>
             </div>
           ) : (
@@ -126,17 +138,19 @@ export default async function Page({ params }) {
         </div>
       </section>
 
+      <section className="sec" id="rooms">
+        <div className="wrap">
+          {/* LATER: a "See in My Room" button goes beside this header, once Paint My Photo (/paint)
+              is working for visitors. Owner request, 2026-12-09. */}
+          <div className="sechead"><h2 className="title">In a Room</h2></div>
+          <RoomScenes c={c} />
+        </div>
+      </section>
+
       <section className="sec" id="compare">
         <div className="wrap">
           <div className="sechead"><h2 className="title">Compare</h2></div>
-          <ProfileCompare c={c} strip={d.strip} compare={d.compare} />
-          {d.matches.length > 0 && (
-            <div id="matches">
-              <h3 className="sub title">Closest in other brands</h3>
-              <p className="lead" style={{ marginBottom: 28 }}>{far ? `No close match in other brands. The nearest is ${best.n} from ${best.brand}.` : `The closest match is ${best.n} from ${best.brand}: ${best.label}.`}</p>
-              <ProfileMatches c={c} matches={d.matches.slice(0, 5)} />
-            </div>
-          )}
+          <ProfileCompare c={c} strip={d.strip} lists={lists} first={best || d.strip.find((x) => x.code !== c.code)} lead={best ? (far ? `No close match. The nearest is ${best.n} from ${best.brand}, Match Score ${best.score}.` : `The closest match is ${best.n} from ${best.brand}, Match Score ${best.score}.`) : ""} />
           <h3 className="sub title">All {c.brand} colors</h3>
           <ColorMap c={c} />
         </div>
@@ -149,7 +163,7 @@ export default async function Page({ params }) {
           {d.coord.length > 0 && (
             <>
               <h3 className="sub title">Coordinating colors from {c.brand}</h3>
-              <div className="chips coordrow" style={{ "--n": d.coord.length }}>{d.coord.map((x) => <Chip key={x.code} c={x} sub={`${x.code} · LRV ${fl(x.lrv)}`} />)}</div>
+              <div className="chips coordrow" style={{ "--n": d.coord.length }}>{d.coord.map((x) => <Chip key={x.code} c={x} sub={<><Code>{x.code}</Code> · <Code>LRV {fl(x.lrv)}</Code></>} />)}</div>
             </>
           )}
         </div>
@@ -170,18 +184,10 @@ export default async function Page({ params }) {
         </div>
       </section>
 
-      <section className="sec" id="buy">
+      {/* Buying is the sticky bar's job (Dock): no second Sample and Buy panel down here. */}
+      <section className="sec" id="paint">
         <div className="wrap">
-          <div className="sechead"><h2 className="title">Buy</h2></div>
-          <div className="buy">
-            <div className="sw" style={{ background: c.hex }} />
-            <div>
-              <h3 className="title">{c.n}</h3>
-              <p className="mut">{[c.brand, c.code, c.lrv == null ? "" : "LRV " + c.lrv].filter(Boolean).join(" · ")}</p>
-              <Cta c={c} />
-            </div>
-          </div>
-          <h3 className="sub title">How much paint</h3>
+          <div className="sechead"><h2 className="title">How Much Paint</h2></div>
           <Calculator />
         </div>
       </section>

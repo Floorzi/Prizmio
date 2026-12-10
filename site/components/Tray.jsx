@@ -3,41 +3,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MAX, addSaved, clearSaved, removeSaved, reorderSaved, restoreSaved, swatchOf, toggleSaved, useSaved } from "../lib/saved.js";
+import { GhostChip, usePaletteIdeas } from "./PaletteRun.jsx";
+import { weave } from "../lib/suggest.js";
 import { loadIndex } from "../lib/index-client.js";
-import { hexToLab, deltaE2000 } from "../../engine/color.mjs";
 import { featuredSpecs } from "../lib/specs.js";
 import { ink } from "../lib/ids.js";
 
 const MAXSPLIT = 4, HINT_KEY = "prizmio:split-seen";
 
-// Four colors one step away from a color, from the same brand: a shade lighter, a shade darker,
-// a little warmer and a little cooler. Each is the real paint nearest to that step.
-const STEPS = [
-  { key: "Lighter", d: { L: 7, a: 0, b: 0 }, ok: (dl) => dl >= 2.5 },
-  { key: "Darker", d: { L: -7, a: 0, b: 0 }, ok: (dl) => dl <= -2.5 },
-  { key: "Warmer", d: { L: 0, a: 1.5, b: 5 }, ok: (dl, db) => db >= 1.5 && Math.abs(dl) <= 6 },
-  { key: "Cooler", d: { L: 0, a: -1.5, b: -5 }, ok: (dl, db) => db <= -1.5 && Math.abs(dl) <= 6 },
-];
-function nearby(list, base, skip) {
-  const B = hexToLab(base.hex), pool = list.filter((c) => c.brandKey === base.brandKey && c.id !== base.id && !skip.has(c.id)).map((c) => ({ c, lab: hexToLab(c.hex) }));
-  const used = new Set();
-  return STEPS.map((s) => {
-    const T = { L: B.L + s.d.L, a: B.a + s.d.a, b: B.b + s.d.b };
-    let best = null, bd = Infinity;
-    for (const p of pool) {
-      if (used.has(p.c.id) || !s.ok(p.lab.L - B.L, p.lab.b - B.b)) continue;
-      const d = deltaE2000(T, p.lab);
-      if (d < bd) { bd = d; best = p.c; }
-    }
-    if (best) used.add(best.id);
-    return best && { step: s.key, c: best };
-  }).filter(Boolean);
-}
 // Where a dragged chip would land among the panes: `count` is how many panes there will be.
 // The panes always stand side by side as columns, so nothing ends up behind the drawer.
 const slotAt = (x, count, W) => Math.max(0, Math.min(count - 1, Math.floor((x / W) * count)));
 
-// My Swatches: the drawer of saved colors, docked along the bottom edge of every page once a
+// My Palette: the drawer of saved colors, docked along the bottom edge of every page once a
 // color has been saved. Tap its handle or drag it to open and shut it. It stays small when
 // open: one row of chips that scrolls sideways, with the buttons under it.
 //   - Tap a chip: go to that color's page.
@@ -47,15 +25,24 @@ const slotAt = (x, count, W) => Math.max(0, Math.min(count - 1, Math.floor((x / 
 //     the screen, the next takes the other half, and a third and fourth squeeze in wherever
 //     they are dropped, always as columns. A fifth replaces the pane it is dropped on.
 // Wherever a color's numbers are shown they are the featured specs (lib/specs.js).
-// The outlined blank chip offers four colors near the last one saved. Share makes a link that
+// The dashed + chip at the end of the row brings in the suggestions (the recommendation engine,
+// lib/suggest.js): they slide into the row as ghost chips, each in the spot it would fill, and an
+// added one stays in that spot. The + chip, now an x, takes them away again. Share makes a link that
 // opens the same swatches on another device. Clear All can be undone for a few seconds.
 export default function Tray() {
   const saved = useSaved(), path = usePathname(), router = useRouter();
-  const [open, setOpen] = useState(false), [bump, setBump] = useState(0), [adding, setAdding] = useState(false), [ideas, setIdeas] = useState(null), [shop, setShop] = useState(null);
+  const [open, setOpen] = useState(false), [bump, setBump] = useState(0), [shop, setShop] = useState(null), [adding, setAdding] = useState(false);
   const [hold, setHold] = useState(null), [dragId, setDragId] = useState(null), [ghost, setGhost] = useState(null), [split, setSplit] = useState({ ids: [], side: "left" });
   const [toast, setToast] = useState(null), [hint, setHint] = useState(false);
   const panel = useRef(null), drag = useRef(null), row = useRef(null), dg = useRef(null), flipFrom = useRef(null), quiet = useRef(0), toastTimer = useRef(0), ghostRef = useRef(null);
-  const n = saved.length, last = saved[n - 1], full = n >= MAX, grew = useRef(0);
+  const n = saved.length, full = n >= MAX, grew = useRef(0);
+  const acts = useRef({});
+  const ideas = usePaletteIdeas(saved, open && adding), run = adding ? weave(saved, ideas) : saved.map((c) => ({ c }));
+  const onPage = path === "/palette";
+  useEffect(() => {
+    const h = (e) => { const a = e.detail; if (a === "prep") { if (!shop) fetch("/samples.json").then((r) => r.json()).then(setShop).catch(() => {}); } else acts.current[a]?.(); };
+    window.addEventListener("prizmio:palette", h); return () => window.removeEventListener("prizmio:palette", h);
+  }, [shop]);
   const say = (t, ms = 5000) => { clearTimeout(toastTimer.current); setToast(t); toastTimer.current = setTimeout(() => setToast(null), ms); };
 
   // A chip was saved somewhere on the page: fly a small chip from there into the drawer handle.
@@ -84,7 +71,7 @@ export default function Tray() {
     return () => { window.removeEventListener("prizmio:saved", fly); window.removeEventListener("prizmio:full", isFull); };
   }, []);
 
-  // A shared link (?swatches=id,id,...): put those colors in My Swatches and open the drawer.
+  // A shared link (?swatches=id,id,...): put those colors in My Palette and open the drawer.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("swatches");
     if (!q) return;
@@ -94,7 +81,7 @@ export default function Tray() {
       const added = addSaved(want);
       const url = new URL(window.location.href); url.searchParams.delete("swatches");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-      if (want.length) { setOpen(true); say(added === want.length ? `${added} ${added === 1 ? "swatch" : "swatches"} added` : added ? `${added} of ${want.length} added. My Swatches is full` : "Those swatches are already here", 4000); }
+      if (want.length) { setOpen(true); say(added === want.length ? `${added} ${added === 1 ? "swatch" : "swatches"} added` : added ? `${added} of ${want.length} added. My Palette is full` : "Those swatches are already here", 4000); }
     }).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { setHint(!localStorage.getItem(HINT_KEY)); } catch {} }, []);
@@ -102,7 +89,7 @@ export default function Tray() {
   // Pages leave room for the closed drawer along their bottom edge.
   useEffect(() => { if (n) document.documentElement.dataset.tray = "1"; else delete document.documentElement.dataset.tray; }, [n]);
   useEffect(() => { setOpen(false); setSplit({ ids: [], side: "left" }); }, [path]);
-  useEffect(() => { if (!open) setAdding(false); }, [open]);
+  useEffect(() => { if (!open || full) setAdding(false); }, [open, full]);
   useEffect(() => { setSplit((s) => ({ ...s, ids: s.ids.filter((id) => saved.some((c) => c.id === id)) })); if (!saved.length) setOpen(false); }, [saved]);
   useEffect(() => {
     if (!open && !split.ids.length) return;
@@ -113,14 +100,6 @@ export default function Tray() {
   // The store's item numbers and the tracking link, fetched the first time the drawer opens so
   // the order button can act the instant it is tapped.
   useEffect(() => { if (open && !shop) fetch("/samples.json").then((r) => r.json()).then(setShop).catch(() => {}); }, [open, shop]);
-  useEffect(() => { if (full) setAdding(false); }, [full]);
-  // The four colors near the last one saved, worked out when the blank chip is opened.
-  useEffect(() => {
-    if (!adding || !last) return;
-    let live = true;
-    loadIndex().then((ix) => { if (live) setIdeas({ for: last.id, list: nearby(ix.list, last, new Set(saved.map((c) => c.id))) }); });
-    return () => { live = false; };
-  }, [adding, last?.id, saved.length]); // eslint-disable-line react-hooks/exhaustive-deps
   // While a chip is lifted the row must not scroll under the finger.
   useEffect(() => {
     const el = row.current; if (!el) return;
@@ -129,7 +108,11 @@ export default function Tray() {
     return () => el.removeEventListener("touchmove", stop);
   }, [n > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   // A color was added: bring the end of the row, with the new chip and the +, into view.
-  useEffect(() => { if (n > grew.current && row.current) row.current.scrollTo({ left: row.current.scrollWidth, behavior: grew.current ? "smooth" : "auto" }); grew.current = n; }, [n, open]);
+  // (Not while the suggestions are in: a color added from them stays where it was, in view.)
+  useEffect(() => { if (n > grew.current && row.current && !adding) row.current.scrollTo({ left: row.current.scrollWidth, behavior: grew.current ? "smooth" : "auto" }); grew.current = n; }, [n, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The suggestions came in: glide the row back to the first of them.
+  const firstIdea = ideas[0]?.c.id;
+  useEffect(() => { if (!adding || !firstIdea || !row.current) return; const g = row.current.querySelector(".chip.ghost"); if (g) row.current.scrollTo({ left: Math.max(0, g.offsetLeft - 16), behavior: "smooth" }); }, [adding, firstIdea]); // eslint-disable-line react-hooks/exhaustive-deps
   // After a reorder, slide the other chips to their new places.
   useLayoutEffect(() => {
     const from = flipFrom.current; flipFrom.current = null;
@@ -270,13 +253,15 @@ export default function Tray() {
   const share = async () => {
     const url = `${window.location.origin}/?swatches=${saved.map((c) => c.id).join(",")}`;
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "My Swatches on Prizmio", url }); return; }
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "My Palette on Prizmio", url }); return; }
     } catch (err) { if (err?.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(url); say("Link copied", 3000); } catch { say("Could not copy the link", 3000); }
   };
   const clearAll = () => { const kept = saved; clearSaved(); say({ undo: kept, text: `${kept.length} ${kept.length === 1 ? "swatch" : "swatches"} cleared` }, 7000); };
   const add = (c) => { const sw = swatchOf(c); if (sw && toggleSaved(sw) === true) window.dispatchEvent(new CustomEvent("prizmio:saved", { detail: { hex: sw.hex, from: null } })); };
   const closeSplit = () => setSplit({ ids: [], side: "left" });
+  // The My Palette page uses the drawer's own order, share and clear (prizmio:palette events).
+  acts.current = { order, share, clear: clearAll };
 
   const toastEl = toast && (
     <div className="traytoast" role="status">
@@ -284,7 +269,7 @@ export default function Tray() {
       {toast.undo && <button type="button" onClick={() => { restoreSaved(toast.undo); clearTimeout(toastTimer.current); setToast(null); setOpen(true); }}>Undo</button>}
     </div>
   );
-  if (!n) return toastEl || null;
+  if (!n || onPage) return toastEl || null; // the My Palette page shows all of this itself
 
   // the comparison on the page, with the chip being dragged shown where it would land
   const by = (id) => saved.find((c) => c.id === id);
@@ -320,34 +305,20 @@ export default function Tray() {
         </div>
       )}
       <div className={"tray" + (open ? " open" : "")}>
-        <section className="traypanel" ref={panel} aria-label="My Swatches">
-          <div className="trayhandle" role="button" tabIndex={0} aria-expanded={open} aria-label={open ? "Close My Swatches" : `Open My Swatches: ${n}`}
+        <section className="traypanel" ref={panel} aria-label="My Palette">
+          <div className="trayhandle" role="button" tabIndex={0} aria-expanded={open} aria-label={open ? "Close My Palette" : `Open My Palette: ${n}`}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}>
             <i className="grab" />
             <div className="row">
-              <b className="disp">My Swatches</b><span key={bump} className="count">{n}</span>
+              <b className="disp">My Palette</b><span key={bump} className="count">{n}</span>
+              {open && <Link className="trayopen" href="/palette" onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setOpen(false); }}>Open My Palette<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>}
               <div className="minis" aria-hidden="true">{saved.slice(-9).map((c) => <i key={c.id} style={{ "--c": c.hex }} />)}</div>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
             </div>
           </div>
           <div className="traybody" inert={!open}>
-            {adding && (
-              <div className="ideas">
-                <p>Near {last.n}</p>
-                <div>
-                  {(ideas?.for === last.id ? ideas.list : []).map(({ step, c }) => (
-                    <button key={c.id} type="button" className="chip idea" onClick={() => add(c)} aria-label={`Add ${c.n}, ${step.toLowerCase()}`}>
-                      <em>{step}</em>
-                      <span className="face" style={{ "--c": c.hex }}><i>+</i></span>
-                      <span className="lbl"><b>{c.n}</b></span>
-                    </button>
-                  ))}
-                  {ideas?.for === last.id && !ideas.list.length && <span className="noidea">Nothing closer in {last.brand}</span>}
-                </div>
-              </div>
-            )}
             <div className="trayrow" ref={row}>
-              {saved.map((c) => (
+              {run.map(({ c, ghost, at }, gi) => ghost ? <GhostChip key={"g" + ghost.c.id} s={ghost} at={at} saved={saved} i={gi} /> : (
                 <div key={c.id} data-id={c.id} className="chip traychip" data-away={dragId === c.id || undefined} data-held={hold?.id === c.id || undefined} data-in={split.ids.includes(c.id) || undefined} role="link" tabIndex={0}
                   aria-label={`${c.n}, ${c.brand}. Tap to open, hold to preview, hold and drag to move or compare.`}
                   onPointerDown={chipDown(c)} onPointerMove={chipMove} onPointerUp={chipUp(true)} onPointerCancel={chipUp(false)} onContextMenu={(e) => e.preventDefault()}
@@ -364,7 +335,7 @@ export default function Tray() {
                   <span>Visit Samplize to Add More</span>
                 </button>
               ) : (
-                <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggestions" : `Add colors near ${last.n}`} onClick={() => setAdding((v) => !v)}><i /></button>
+                <button type="button" className="addchip" aria-expanded={adding} aria-label={adding ? "Hide suggested colors" : "Suggested colors to add"} onClick={() => setAdding((v) => !v)}><i /></button>
               )}
             </div>
             {hint && n > 1 && <p className="trayhint">Hold a swatch and drag it up to compare</p>}

@@ -7,6 +7,7 @@ import BuyBar from "./BuyBar.jsx";
 import { ink } from "../lib/ids.js";
 import { loadIndex } from "../lib/index-client.js";
 import { featuredSpecs } from "../lib/specs.js";
+import { Code } from "./Code.jsx";
 import { spherePoints, sphereLimits, nearestPaint, SPHERE_START } from "../lib/sphere.js";
 
 // ColorSphere: a clean, lit sphere on the left two thirds of the screen, the nearest paint on the
@@ -26,8 +27,9 @@ const RIM = 0.7;                           // a press beyond this share of the r
 const BALL = 0.85;                         // the sphere's share of its element; the rest is grab room for twisting
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }`;
-// Satin paint over a ball, lit by one soft key light from the upper left, a studio window in the
-// gloss, and a little light bounced back from the wall, which is the paint. `press` (0 to 1) is a
+// Satin paint over a ball, lit by one soft key light from the upper left, a faint studio window in
+// the gloss, and a little light bounced back from the wall, which is the paint. The lit side shows
+// the paint exactly; nothing washes it lighter. `press` (0 to 1) is a
 // finger pressing in: the middle shades slightly and the gloss softens, as on a soft-touch ball.
 // The paint is hand-applied: a faint, soft unevenness in its depth and a fine orange-peel in its
 // gloss. Both belong to the ball (`rot` takes a point on the screen back to the ball's own
@@ -41,7 +43,30 @@ float vn(vec3 x){
   return mix(mix(mix(hash(i), hash(i + vec3(1., 0., 0.)), f.x), mix(hash(i + vec3(0., 1., 0.)), hash(i + vec3(1., 1., 0.)), f.x), f.y),
              mix(mix(hash(i + vec3(0., 0., 1.)), hash(i + vec3(1., 0., 1.)), f.x), mix(hash(i + vec3(0., 1., 1.)), hash(i + vec3(1., 1., 1.)), f.x), f.y), f.z);
 }
-float peel(vec3 o){ return vn(o * 26.) * .65 + vn(o * 53. + 11.) * .35; }
+// 3D simplex noise (Ian McEwan, Ashima Arts / Stefan Gustavson, MIT License): organic, no grid.
+vec3 m289(vec3 x){ return x - floor(x * (1. / 289.)) * 289.; }
+vec4 m289(vec4 x){ return x - floor(x * (1. / 289.)) * 289.; }
+vec4 perm(vec4 x){ return m289(((x * 34.) + 1.) * x); }
+float snoise(vec3 v){
+  const vec2 C = vec2(1. / 6., 1. / 3.); const vec4 D = vec4(0., .5, 1., 2.);
+  vec3 i = floor(v + dot(v, C.yyy)), x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz), l = 1. - g, i1 = min(g.xyz, l.zxy), i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx, x2 = x0 - i2 + C.yyy, x3 = x0 - D.yyy;
+  i = m289(i);
+  vec4 p = perm(perm(perm(i.z + vec4(0., i1.z, i2.z, 1.)) + i.y + vec4(0., i1.y, i2.y, 1.)) + i.x + vec4(0., i1.x, i2.x, 1.));
+  float n_ = .142857142857; vec3 ns = n_ * D.wyz - D.xzx;
+  vec4 j = p - 49. * floor(p * ns.z * ns.z), x_ = floor(j * ns.z), y_ = floor(j - 7. * x_);
+  vec4 x = x_ * ns.x + ns.yyyy, y = y_ * ns.x + ns.yyyy, h = 1. - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy), b1 = vec4(x.zw, y.zw), s0 = floor(b0) * 2. + 1., s1 = floor(b1) * 2. + 1., sh = -step(h, vec4(0.));
+  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy, a1 = b1.xzyw + s1.xzyw * sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x), p1 = vec3(a0.zw, h.y), p2 = vec3(a1.xy, h.z), p3 = vec3(a1.zw, h.w);
+  vec4 nm = 1.79284291400159 - .85373472095314 * vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3));
+  p0 *= nm.x; p1 *= nm.y; p2 *= nm.z; p3 *= nm.w;
+  vec4 m = max(.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.); m = m * m;
+  return 42. * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+}
+// painted drywall: a rolled stipple, soft bumps with finer grain in them
+float peel(vec3 o){ return snoise(o * 26.) * .5 + snoise(o * 52. + 7.) * .3 + snoise(o * 104. + 3.) * .2; }
 vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 toSrgb(vec3 c){ return pow(clamp(c, 0., 1.), vec3(1./2.2)); }
 void main(){
@@ -51,23 +76,28 @@ void main(){
   vec3 n0 = vec3(v, sqrt(max(0., 1. - r2)));
   vec3 o = rot * n0;                                   // the same point on the ball's own surface
   float mott = vn(o * 2.8) * .55 + vn(o * 6.1 + 7.) * .3 + vn(o * 12.5 + 3.) * .15;
-  float e = .012, p0 = peel(o);
+  float e = .004, p0 = peel(o);
   vec3 g = vec3(peel(o + vec3(e, 0., 0.)) - p0, peel(o + vec3(0., e, 0.)) - p0, peel(o + vec3(0., 0., e)) - p0) / e;
   g = g * rot;                                         // back to the screen's frame
-  vec3 n = normalize(n0 - .0016 * (g - dot(g, n0) * n0));
+  vec3 n = normalize(n0 - .0009 * (g - dot(g, n0) * n0)); // the stipple tilts the surface a little
   vec3 L = normalize(vec3(-.55, .6, .9)), V = vec3(0., 0., 1.), H = normalize(L + V);
-  vec3 col = toLin(base) * mix(1.1, .86, mott);
-  float diff = max(dot(n, L), 0.);
-  float wrap = max((dot(n, L) + .35) / 1.35, 0.);
-  vec3 lit = col * (.2 + .62 * wrap + .28 * diff);
-  lit += col * col * .25 * pow(1. - n.z, 2.) * smoothstep(-.2, .6, -n.y + .2); // bounce from the wall below
+  // True to the paint: where the light falls the ball shows the paint's own color exactly (factor
+  // 1.0, never brighter); shading only darkens from there. The texture moves it by a few percent at
+  // most, and the only white is one small, soft highlight, a faint window glint and a hairline rim.
+  vec3 col = toLin(base) * mix(1.03, .96, mott);
+  // the ball's shape sets the light (the face at the paint's own color); the stipple then adds tiny
+  // highlights and shadows around it, as much lighter as darker, so the color stays true on average
+  float wrap = max((dot(n0, L) + .35) / 1.35, 0.);
+  float stip = 1. + 2.4 * (dot(n, L) - dot(n0, L));
+  vec3 lit = col * (.42 + .58 * smoothstep(0., .78, wrap)) * stip;
+  lit += col * col * .1 * pow(1. - n0.z, 2.) * smoothstep(-.2, .6, -n0.y + .2); // a little light back from the wall below
   lit *= 1. - press * .1 * smoothstep(.2, 1., n.z);                          // pressed in at the middle
   float fres = pow(1. - max(n.z, 0.), 3.);
-  float spec = (pow(max(dot(n, H), 0.), 90.) * .55 + pow(max(dot(n, H), 0.), 14.) * .08) * (1. - press * .35);
+  float spec = pow(max(dot(normalize(mix(n0, n, .6)), H), 0.), 90.) * .22 * (1. - press * .35); // matte paint: a soft, grainy sheen
   vec3 R = reflect(-V, n);
   float win = smoothstep(.55, .62, R.y + R.x * .25) * smoothstep(.98, .7, R.y) * smoothstep(-.5, -.2, R.x) * smoothstep(.2, -.05, R.x);
-  lit += vec3(1.) * (spec + win * .16 + fres * .1);
-  lit *= mix(.55, 1., smoothstep(-1., .2, n.y * .7 + n.x * .3)); // the far side turns away from the light
+  lit *= mix(.62, 1., smoothstep(-1., .2, n.y * .7 + n.x * .3)); // the far side turns away from the light
+  lit += vec3(1.) * (spec + win * .05 + fres * .03);
   gl_FragColor = vec4(toSrgb(lit) * edge, edge);
 }`;
 
@@ -261,7 +291,7 @@ export default function ColorSphere({ initial }) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     let raf = 0, t0 = performance.now(), size = 0;
     const fit = () => {
-      const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d);
+      const d = Math.min(3, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d);
       if (w && w !== size) { size = w; cv.width = cv.height = w; gl.viewport(0, 0, w, w); st.current.dirty = true; }
     };
     const ro = new ResizeObserver(fit); ro.observe(cv); fit();
@@ -408,7 +438,7 @@ export default function ColorSphere({ initial }) {
             <div className="cschipface" style={{ "--c": paint.hex }} />
             <div className="cschiplbl">
               <b key={paint.id}>{paint.n}</b>
-              <span>{paint.brand} · {paint.code}</span>
+              <span>{paint.brand} · <Code>{paint.code}</Code></span>
             </div>
           </Link>
           <SaveButton c={paint} />

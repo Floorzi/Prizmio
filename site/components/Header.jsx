@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import PhotoMenu from "./PhotoMenu.jsx";
 
-const LINKS = [["/compare", "Compare"], ["/match", "Match"], ["/palette", "Palette"]];
+// Compare is not a menu item: every color page compares, and A-vs-B pages are reached from there and from Google.
+const LINKS = [["/match", "Compare Colors"], ["/palette", "My Palette"]];
 // The Prizmio mark: the rainbow house. A house outline with color fanning from its left wall,
 // crossing the room and bending as it leaves through the roof and the right wall. It has no
 // background, so it sits on whatever paint is behind it: the outline takes the header's text
@@ -33,15 +34,19 @@ const SphereIcon = () => (
   </svg>
 );
 
-// Logo and links only. The bar slides away on the way down and returns the moment you scroll up.
+// Logo and links only. The bar slides away on the way down and returns the moment you scroll up,
+// except on pages with their own sticky section bar (.subnav: color pages, palette pages): once that
+// bar is pinned to the top it is the page's navigation, and the header stays away until you are back
+// above it.
 export default function Header() {
   const path = usePathname();
   const [solid, setSolid] = useState(false), [away, setAway] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     const on = () => {
-      const y = window.scrollY, hero = document.querySelector("[data-hero]");
+      const y = window.scrollY, hero = document.querySelector("[data-hero]"), sub = document.querySelector(".subnav");
       setSolid(y > (hero ? hero.offsetHeight - 70 : 8));
+      if (sub && sub.getBoundingClientRect().top <= 1) { setAway(true); last = y; return; }
       if (Math.abs(y - last) > 6) { setAway(y > last && y > 140); last = y; }
     };
     on();
@@ -53,7 +58,7 @@ export default function Header() {
         <div className="wrap">
           {path !== "/" && (
             // every page but the home page: one tap back to the fan, which is as it was left
-            <Link href="/" className="iconbtn backbtn" aria-label="Back to Choose Your Color">
+            <Link href="/" className="iconbtn backbtn" aria-label="Back to SwatchSelect">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" /></svg>
             </Link>
           )}

@@ -1,8 +1,9 @@
 // Builds everything one Color Profile page needs, for any color in any loaded brand.
 // Used by the mockup server now; the site build will use the same function.
+import { mergeAliases } from "./aliases.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { deltaE2000, matchLabel, differenceNote, describe } from "./color-math.mjs";
+import { deltaE2000, matchLabel, differenceNote, describe, paintLab } from "./color-math.mjs";
 import { saturation, oklch, maxChroma, hexOf } from "./oklch.mjs";
 
 // The site runs from site/, so it points PRIZMIO_DATA_DIR at the data folder.
@@ -36,6 +37,22 @@ export const trackingOn = () => process.env.VERCEL_ENV === "production" || proce
 export const tracked = (store, url) => { const t = trackingOn() && affiliate()[store]; return t && t.includes("{url}") ? t.replace("{url}", encodeURIComponent(url)) : url; };
 
 let cache = null;
+// Benjamin Moore publishes its color strips through its numbering, which our source data does not
+// record as strips. Color Preview colors come in strips of seven sharing four digits (2066-10 to
+// 2066-70). Classic Colors come in strips of seven consecutive numbers: 1-7, 8-14 and on to 1680
+// (benjaminmoore.com lists October Mist 1495 with its strip, 1492 to 1498). Other collections
+// (Off-White, Historical, Affinity...) are sold as single chips, so they get none.
+function bmStrips(colors) {
+  const groups = new Map();
+  for (const c of colors) {
+    let k = null;
+    if (/^\d{4}-\d0$/.test(c.code)) k = "p" + c.code.slice(0, 4);
+    else if (/^\d{1,4}$/.test(c.code) && +c.code >= 1 && +c.code <= 1680) k = "c" + Math.floor((+c.code - 1) / 7);
+    if (k) (groups.get(k) || groups.set(k, []).get(k)).push(c);
+  }
+  for (const g of groups.values()) if (g.length > 1) for (const c of g) if (!c.strip?.length) c.strip = g.map((x) => x.code);
+}
+
 export function load() {
   if (cache) return cache;
   cache = {};
@@ -44,18 +61,22 @@ export function load() {
     const f = path.join(dataDir(), `${key}.json`);
     if (!fs.existsSync(f)) continue;
     const j = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (key === "benjamin-moore") bmStrips(j.colors);
     if (only) {
       const map = only[key]?.map || {};
       j.colors = j.colors.filter((c) => { const m = map[`${c.slug}|${c.code}`]; if (m) c.samplize = { handle: m[0], item: m[1], large: m[2] || null }; return !!m; });
       j.count = j.colors.length;
     }
-    j.byCode = new Map(j.colors.map((c) => [c.code, c]));
-    j.bySlug = new Map(j.colors.map((c) => [c.slug, c]));
+    j.colors = mergeAliases(j.colors);
+    j.count = j.colors.length;
+    // a color's other numbers and old addresses lead to it too
+    j.byCode = new Map(j.colors.flatMap((c) => [[c.code, c], ...(c.alsoNumbered || []).map((x) => [x.code, c])]));
+    j.bySlug = new Map(j.colors.flatMap((c) => [[c.slug, c], ...(c.alsoNumbered || []).map((x) => [x.slug, c])]));
     cache[key] = j;
   }
   return cache;
 }
-const dE = (a, b) => deltaE2000({ L: a.lab.L, a: a.lab.a, b: a.lab.b }, { L: b.lab.L, a: b.lab.a, b: b.lab.b });
+const dE = (a, b) => deltaE2000(paintLab(a), paintLab(b));
 const lite = (c, extra = {}) => ({ n: c.name, code: c.code, hex: c.hex, lrv: c.lrv, slug: c.slug, ...extra });
 const diff = (a, b) => {
   if (["Neutral", "White", "Black"].includes(a.family)) return differenceNote(a.lab, b.lab).map((s) => s.replace(/ \(.*?\)/, ""));
@@ -111,7 +132,7 @@ export function pageData(brandKey, slug) {
   const c = B.bySlug.get(slug);
   if (!c) return null;
   const same = B.colors;
-  const byCodes = (codes) => (codes || []).map((k) => B.byCode.get(k)).filter(Boolean);
+  const byCodes = (codes) => [...new Set((codes || []).map((k) => B.byCode.get(k)).filter(Boolean))];
 
   // lighter and darker: the brand's own strip where it publishes one
   const strip = byCodes(c.strip).sort((a, b) => (b.lrv ?? 0) - (a.lrv ?? 0)).map((x) => lite(x));

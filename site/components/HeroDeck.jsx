@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import FitText from "./FitText.jsx";
 import Search from "./Search.jsx";
 import SaveButton from "./SaveButton.jsx";
+import BrandPicker from "./BrandPicker.jsx";
 import { ink, fl, BRANDS } from "../lib/ids.js";
 import { loadIndex } from "../lib/index-client.js";
 import { deckPools, pickDeck, START } from "../lib/deck.js";
@@ -115,15 +116,6 @@ export default function HeroDeck({ colors }) {
   const n = deck.length, spread = 96 / (n - 1);
   // a grown chip at the edge of the fan would lean off a narrow screen, so it stands nearly upright there
   const tilt = typeof window !== "undefined" && window.innerWidth < 700 ? 7 : 30;
-  // Any number of brands can be on at once. None on, or all of them on, both mean every brand.
-  const toggle = (key) => pools && setBrands((cur) => {
-    if (!key) return [];
-    const next = cur.includes(key) ? cur.filter((k) => k !== key) : BRANDS.filter((b) => cur.includes(b.key) || b.key === key).map((b) => b.key);
-    return next.length === BRANDS.length ? [] : next;
-  });
-  const isOn = (key) => (key ? brands.includes(key) : !brands.length);
-  const OPTIONS = [{ key: null, name: "All brands" }, ...BRANDS];
-  const chosen = !brands.length ? "All brands" : brands.length > 2 ? `${brands.length} brands` : BRANDS.filter((b) => brands.includes(b.key)).map((b) => b.name).join(", ");
   const bar = (label, value, set, track) => (
     <div className="bar">
       <button type="button" className={"tip" + (tip === label ? " on" : "")} aria-describedby={"tip-" + label} onClick={() => setTip((v) => (v === label ? null : label))} onBlur={() => setTip(null)}>{label}<span role="tooltip" id={"tip-" + label}>{TIPS[label]}</span></button>
@@ -137,9 +129,6 @@ export default function HeroDeck({ colors }) {
       <div className="corner tl"><b>{c.brand}</b>{c.n} · {c.code}</div>
       <div className="corner tr"><b>LRV {fl(c.lrv)}</b>{c.hex.toUpperCase()}</div>
     </div>
-  );
-  const pick = (key, name) => (
-    <button key={key || "all"} type="button" aria-pressed={isOn(key)} onClick={() => toggle(key)}>{name}</button>
   );
   return (
     <section className="hero wall" data-hero style={{ "--paint": c.hex, "--pink": pink }}>
@@ -167,22 +156,9 @@ export default function HeroDeck({ colors }) {
           {bar("LRV", lrv, setLrv, "linear-gradient(90deg, #111, #fff)")}
           {bar("Saturation", sat, setSat, `linear-gradient(90deg, oklch(0.66 0 0), oklch(0.66 0.21 ${hue}))`)}
           {bar("Warmth", warm, setWarm, "linear-gradient(90deg, #6fa3d6, #d8d8d4 50%, #e7a04e)")}
-          <div className={"bar brand" + (changed ? " dirty" : "")}><span>Brand</span>
-            <div className="brandseg">{pick(null, "All")}{BRANDS.map((b) => pick(b.key, b.name))}</div>
-            <div className="brandmenu" ref={acc}>
-              <button type="button" className="acchead" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-                <span>{chosen}</span><i />
-              </button>
-              <div className={"accpanel" + (open ? " on" : "")} role="listbox" aria-multiselectable="true" aria-label="Brand">
-                {OPTIONS.map((o) => (
-                  <button key={o.key || "all"} type="button" role="option" aria-selected={isOn(o.key)} tabIndex={open ? 0 : -1} onClick={() => toggle(o.key)}>
-                    <span>{o.name}</span><i />
-                  </button>
-                ))}
-              </div>
-            </div>
+          <BrandPicker value={brands} onChange={(v) => pools && setBrands(v)} className={changed ? "dirty" : ""}>
             {changed && <button type="button" className="reset" onClick={reset}>Reset</button>}
-          </div>
+          </BrandPicker>
         </div>
         <Link className="btn o" href={`/${c.brandKey}/${c.slug}`} data-long={c.n.length > 22 ? "2" : c.n.length > 14 ? "1" : undefined}><span>View {c.n}</span></Link>
         <Link className="btn main" href={c.famHref}>View All {c.plural}</Link>

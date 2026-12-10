@@ -35,7 +35,8 @@ export function Wheel({ hex, scheme, size = 240 }) {
 }
 
 // Pairings: the wall scene, then one toggle under it.
-//   Trim: three recommended trim colors. Each can be saved for a sample. Picking one moves on.
+//   Trim: three recommended trim colors. Picking one shows it in the room and stays on Trim, so
+//   several can be tried before moving to Accents. Each can be saved for a sample.
 //   Accents: the five color schemes in one row, each shown as its three accent colors. These are
 //   furniture and decor, not paint, so they have no sample button.
 export default function Pairings({ c, whites }) {
@@ -52,7 +53,7 @@ export default function Pairings({ c, whites }) {
         <div className="prs-trims" role="group" aria-label="Trim color">
           {ws.map((w) => (
             <div key={w.code} className="prs-trim">
-              <button type="button" className="prs-tb" aria-pressed={w.code === trim.code} onClick={() => { setTrim(w); setTab("Accents"); }}>
+              <button type="button" className="prs-tb" aria-pressed={w.code === trim.code} onClick={() => setTrim(w)}>
                 <span style={{ background: w.hex }} /><b>{w.n}</b>
               </button>
               <SaveButton c={{ ...w, brandKey: w.brandKey || c.brandKey, brand: w.brand || c.brand }} />

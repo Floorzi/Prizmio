@@ -80,13 +80,35 @@ export function deltaE2000(l1, l2) {
 }
 
 // Plain-English label for a cross-brand match. Never "identical".
-export function matchLabel(dE) {
-  if (dE < 1) return "nearly indistinguishable";
-  if (dE < 2) return "very close";
-  if (dE < 3.5) return "close";
-  if (dE < 6) return "similar";
-  return "loosely related";
+// Match Score: how alike two colors look, 0 to 100, from CIEDE2000 (the international measure of
+// visible color difference) and nothing else. Three fixed points set the scale:
+//   100: identical.
+//   95: a difference of 1, about the smallest step an eye notices side by side. Below it the two
+//       read as the same color.
+//   0: the two paints furthest apart in the whole catalog, Benjamin Moore Lizard Green 2030-10
+//      against Hot Lips 2077-30, a difference of 77.77 (worked out across every paint with the
+//      LRV-based lightness below, 2026-12-10).
+//   100 means the numbers are identical (same LRV and same color values); anything measurably
+//   different tops out at 99, however close.
+// Between them a power curve, which spreads the near matches out so 99 and 95 mean different
+// things. Labels by score, set by the owner (2026-12-10): 95-100 almost exact, 90-94 very
+// close, 83-89 close, 75-82 similar, 74 and under clearly different. Scores are whole numbers;
+// the label is read from the shown number, so the two can never disagree.
+// A paint's color for measuring differences. Its lightness comes from its LRV, the brand's
+// measurement of the real paint (LRV is luminance, Y x 100, so CIELAB L* follows directly); its hue
+// and strength come from its published color values. Screen color values are an approximation and
+// can disagree with the paint: Behr Shadow Mountain and Benjamin Moore Gray are both #585858 on
+// screen, yet their LRVs are 9.8 and 11.5. Without an LRV the color values give all three.
+export const lstarFromLrv = (lrv) => { const Y = lrv / 100; return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y; };
+export function paintLab(c) {
+  const lab = c.lab && Number.isFinite(c.lab.L) ? c.lab : hexToLab(c.hex);
+  return c.lrv == null ? lab : { L: lstarFromLrv(c.lrv), a: lab.a, b: lab.b };
 }
+export const MAX_DE = 77.77;
+const SCORE_P = Math.log(0.05) / Math.log(1 / MAX_DE);
+export const matchScore = (dE) => (dE <= 0 ? 100 : Math.max(0, Math.min(99, Math.round(100 * (1 - Math.pow(Math.min(dE, MAX_DE) / MAX_DE, SCORE_P))))));
+export const scoreLabel = (s) => (s >= 95 ? "almost exact" : s >= 90 ? "very close" : s >= 83 ? "close" : s >= 75 ? "similar" : "clearly different");
+export const matchLabel = (dE) => scoreLabel(matchScore(dE));
 
 // How candidate differs from the target, in the words a homeowner would use.
 export function differenceNote(target, cand) {

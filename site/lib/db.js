@@ -1,7 +1,7 @@
 // Server-side data access for every page. Reads the shared paint data one folder up.
 import path from "node:path";
 import { pageData, load, links } from "../../scripts/paint/page-data.mjs";
-import { deltaE2000, matchLabel, oklch, hexToLab } from "../../engine/color.mjs";
+import { deltaE2000, matchLabel, matchScore, scoreLabel, oklch, hexToLab, paintLab } from "../../engine/color.mjs";
 import { idOf, BRANDS, brandName } from "./ids.js";
 import { FAMILIES } from "./families.js";
 import { POPULAR } from "./popular.js";
@@ -18,6 +18,7 @@ export function db() {
     for (const c of raw[key].colors) {
       c.brandKey = key; c.brand = raw[key].brand; c.id = idOf(c); c.ok = oklch(c.hex);
       byId.set(c.id, c); all.push(c);
+      for (const x of c.alsoNumbered || []) byId.set(idOf(x), c); // its other numbers' ids lead to it
     }
   }
   return (memo = { raw, byId, all });
@@ -26,7 +27,7 @@ export const lite = (c, extra = {}) => ({ n: c.name, code: c.code, hex: c.hex, l
 export const colorById = (id) => db().byId.get(id) || null;
 export const colorBySlug = (brandKey, slug) => db().raw[brandKey]?.bySlug.get(slug) || null;
 export const hrefOf = (c) => `/${c.brandKey}/${c.slug}`;
-const dE = (a, b) => deltaE2000(a.lab, b.lab);
+const dE = (a, b) => deltaE2000(paintLab(a), paintLab(b));
 
 export function profile(brandKey, slug) {
   const { raw } = db();
@@ -58,7 +59,7 @@ export const pairSlug = (cs) => cs.map((c) => c.id).join("-vs-");
 export function compareData(cs) {
   const a = lite(cs[0]);
   const rows = cs.map((c) => ({ ...lite(c), rgb: c.rgb, sat: satPct(c.hex), undertone: c.undertone, lab: c.lab, familyShown: c.familyShown || c.family, ...links(c.brandKey, c), href: hrefOf(c) }));
-  const others = cs.slice(1).map((c) => { const b = lite(c), { parts, dE: d } = differences(a, b); return { id: c.id, parts, dE: +d.toFixed(1), label: closeness(d), verdict: verdict(a, b) }; });
+  const others = cs.slice(1).map((c) => { const b = lite(c), { parts, dE: d } = differences(a, b); return { id: c.id, parts, dE: +d.toFixed(1), score: matchScore(d), label: closeness(d), verdict: verdict(a, b) }; });
   return { rows, others };
 }
 
@@ -98,3 +99,18 @@ export const familyList = (slug) => familyLists().find((f) => `${f.slug}-paint-c
 export const brandColors = (key) => db().raw[key]?.colors || null;
 export const totalCount = () => db().all.length;
 export { links };
+
+// The closest colors to c in every brand, its own included: the ten best per brand, each with its
+// Match Score. The match list (components/MatchList.jsx) merges whichever brands are picked and
+// shows the best of them, so the color page and the Match page rank the same way.
+export function matchLists(c, per = 10) {
+  const { raw } = db(), me = lite(c), out = {};
+  for (const { key } of BRANDS) {
+    const seen = new Set();
+    out[key] = raw[key].colors.filter((x) => x !== c).map((x) => ({ x, d: dE(c, x) })).sort((p, q) => p.d - q.d)
+      .filter(({ x }) => !seen.has(x.name) && seen.add(x.name)).slice(0, per)
+      .map(({ x, d }) => { const s = matchScore(d); return { ...lite(x), dE: +d.toFixed(2), score: s, label: scoreLabel(s), diff: differences(me, lite(x)).parts, ...links(key, x) }; });
+  }
+  return out;
+}
+export const bestOf = (lists, keys) => keys.flatMap((k) => lists[k] || []).sort((p, q) => p.dE - q.dE);

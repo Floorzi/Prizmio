@@ -14,3 +14,14 @@ export const PAIRS = [
   [[SW, "greek-villa"], [SW, "alabaster"]],
   [[SW, "evergreen-fog"], [BM, "october-mist"]],
 ];
+
+// One address per pair, so search engines see one page, not two ("a-vs-b" and "b-vs-a"): a pair
+// listed above keeps its order; any other two-color pair is ordered by color id. Three or four
+// colors keep the order they were picked in.
+const listed = new Map(PAIRS.map((p) => [p.map(([b, s]) => b + "/" + s).sort().join("|"), p.map(([b, s]) => b + "/" + s)]));
+export function canonicalOrder(cs) {
+  if (cs.length !== 2) return cs;
+  const key = cs.map((c) => c.brandKey + "/" + c.slug), hit = listed.get([...key].sort().join("|"));
+  if (hit) return hit[0] === key[0] ? cs : [cs[1], cs[0]];
+  return cs[0].id <= cs[1].id ? cs : [cs[1], cs[0]];
+}
