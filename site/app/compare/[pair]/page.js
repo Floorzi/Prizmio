@@ -7,6 +7,7 @@ import { Code } from "../../../components/Code.jsx";
 import { HeroInk, paint, fl } from "../../../components/bits.jsx";
 import { parsePair, compareData, pairSlug, colorBySlug } from "../../../lib/db.js";
 import { PAIRS, canonicalOrder } from "../pairs.js";
+import { ogFor, breadcrumbs, colorTrail, ldScript } from "../../../lib/seo.js";
 
 export const revalidate = 86400;
 export const generateStaticParams = () => PAIRS.map((p) => ({ pair: pairSlug(p.map(([b, s]) => colorBySlug(b, s))) }));
@@ -16,7 +17,8 @@ export async function generateMetadata({ params }) {
   const { pair } = await params, cs = parsePair(pair);
   if (!cs) return {};
   const d = compareData(cs);
-  return { title: `${names(cs)}: the difference, side by side`, description: `${d.others[0].verdict} ${d.rows.map((r) => `${r.n} LRV ${fl(r.lrv)}`).join(", ")}.`, alternates: { canonical: `/compare/${pairSlug(canonicalOrder(cs))}` } };
+  const title = `${names(cs)}: the difference, side by side`, description = `${d.others[0].verdict} ${d.rows.map((r) => `${r.n} LRV ${fl(r.lrv)}`).join(", ")}.`, url = `/compare/${pairSlug(canonicalOrder(cs))}`;
+  return { title, description, alternates: { canonical: url }, ...ogFor(cs[0], { title: title + " | Prizmio", description, url }) };
 }
 
 // Two colors: the slider is the page's opening (its overlays carry each color's brand, name and
@@ -29,8 +31,10 @@ export default async function Page({ params }) {
   const rows = two
     ? [["Color family", (r) => r.familyShown], ["Undertone", (r) => r.undertone]]
     : [["Brand", (r) => r.brand], ["LRV", (r) => fl(r.lrv)], ["Color family", (r) => r.familyShown], ["Undertone", (r) => r.undertone], ["Saturation", (r) => r.sat + "%"], ["Hex", (r) => r.hex.toUpperCase()], ["RGB", (r) => r.rgb.join(", ")]];
+  const trail = [...colorTrail(cs[0]), [names(cs), `/compare/${pairSlug(canonicalOrder(cs))}`]];
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldScript([breadcrumbs(trail)])} />
       {two ? (
         <div className="mhero"><Split a={a} b={b} see /></div>
       ) : (<><HeroInk hex={a.hex} />

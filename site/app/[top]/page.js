@@ -4,6 +4,10 @@ import ColorWall from "../../components/ColorWall.jsx";
 import ChipBrowser from "../../components/ChipBrowser.jsx";
 import { brandColors, familyList, familyLists, lite } from "../../lib/db.js";
 import { BRANDS, brandName } from "../../lib/ids.js";
+import { breadcrumbs, ldScript } from "../../lib/seo.js";
+import { SITE } from "../../lib/site.js";
+// Structured data for a list page: the trail Home > list, and its first colors as an ordered list.
+const listLd = (name, path, cs) => ldScript([breadcrumbs([["Home", "/"], [name, path]]), { "@type": "ItemList", name, url: SITE + path, numberOfItems: cs.length, itemListElement: cs.slice(0, 50).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: `${c.brand} ${c.name}`, url: SITE + `/${c.brandKey}/${c.slug}` })) }]);
 
 export const generateStaticParams = () => [...BRANDS.map((b) => ({ top: b.key })), ...familyLists().map((f) => ({ top: `${f.slug}-paint-colors` }))];
 export const dynamicParams = false;
@@ -24,6 +28,7 @@ export default async function Page({ params }) {
     const fams = Object.entries(Object.groupBy(cs, (c) => c.family)).sort((x, y) => y[1].length - x[1].length);
     return (
       <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={listLd(`${b} paint colors`, `/${top}`, sorted)} />
         <div className="wrap phead">
           <h1 className="title" style={{ fontSize: "clamp(48px, 9vw, 150px)" }}>{b}</h1>
         </div>
@@ -43,6 +48,7 @@ export default async function Page({ params }) {
   const others = familyLists().filter((x) => x.slug !== f.slug && x.colors.length >= 30);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={listLd(`${f.name} paint colors`, `/${top}`, sorted)} />
       <div className="wrap phead">
         <h1 className="title" style={{ fontSize: "clamp(44px, 8vw, 132px)" }}>{f.name} paint colors</h1>
       </div>

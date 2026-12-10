@@ -6,14 +6,14 @@ import { Wheel } from "./Pairings.jsx";
 import { Chip, HeroInk, paint, fl, ink } from "./bits.jsx";
 import { paletteData, profile, hrefOf } from "../lib/db.js";
 import { SCHEMES } from "../lib/schemes.js";
+import { ogFor, breadcrumbs, colorTrail, ldScript } from "../lib/seo.js";
 
 export function paletteMeta(c, scheme) {
   const s = scheme && SCHEMES[scheme];
-  return {
-    title: s ? `${c.name} ${s.name.toLowerCase()} color palette` : `What colors go with ${c.name}`,
-    description: `Colors that go with ${c.brand} ${c.name}: trim whites, coordinating colors and ${s ? s.name.toLowerCase() : "color-theory"} accents for furniture and decor.`,
-    alternates: { canonical: `/palette/${c.id}${scheme ? "/" + scheme : ""}` },
-  };
+  const title = s ? `${c.name} ${s.name.toLowerCase()} color palette` : `What colors go with ${c.name}`;
+  const description = `Colors that go with ${c.brand} ${c.name}: trim whites, coordinating colors and ${s ? s.name.toLowerCase() : "color-theory"} accents for furniture and decor.`;
+  const url = `/palette/${c.id}${scheme ? "/" + scheme : ""}`;
+  return { title, description, alternates: { canonical: url }, ...ogFor(c, { title: title + " | Prizmio", description, url }) };
 }
 
 export default function PaletteView({ c, scheme, explicit }) {
@@ -28,8 +28,11 @@ export default function PaletteView({ c, scheme, explicit }) {
     ...p.large.map((x, i) => ({ hex: x.hex, role: x.use.split(",")[0], n: x.n, grow: [12, 9, 6][i] })),
     ...p.acc.map((x) => ({ hex: x.hex, role: "Accent", n: x.n, grow: 3, href: x.paint?.href })),
   ].filter(Boolean);
+  const s = scheme && SCHEMES[scheme];
+  const trail = [...colorTrail(c), ["What goes with it", `/palette/${c.id}`], ...(s ? [[s.name, `/palette/${c.id}/${scheme}`]] : [])];
   return (
     <div style={paint(c.hex)}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldScript([breadcrumbs(trail)])} />
       <HeroInk hex={c.hex} />
       <header className="pboard" data-hero aria-label={`${p.name} palette for ${c.name}`}>
         {blocks.map((b) => {
