@@ -8,6 +8,8 @@ import ColorMap from "../../../components/ColorMap.jsx";
 import Pairings from "../../../components/Pairings.jsx";
 import AfterHero from "../../../components/AfterHero.jsx";
 import Calculator from "../../../components/Calculator.jsx";
+import { ogFor, roomImages, breadcrumbs, colorTrail } from "../../../lib/seo.js";
+import { SITE } from "../../../lib/site.js";
 import { Code } from "../../../components/Code.jsx";
 import CopyButton from "../../../components/CopyButton.jsx";
 import RoomScenes from "../../../components/RoomScenes.jsx";
@@ -46,7 +48,8 @@ export async function generateMetadata({ params }) {
   return {
     title: { absolute: title }, description,
     alternates: { canonical: `/${top}/${slug}` },
-    openGraph: { siteName: "Prizmio", type: "website", locale: "en_US", title, description, url: `/${top}/${slug}` },
+    // the living room scene is the share image and the thumbnail search results show (lib/seo.js)
+    ...ogFor(c, { title, description, url: `/${top}/${slug}` }),
   };
 }
 
@@ -84,7 +87,12 @@ export default async function Page({ params }) {
     byBrand.length > 0 && [`What is the closest color to ${c.n} in other brands?`, byBrand.map((m) => `${m.brand}: ${m.n}, Match Score ${m.score} (${m.label})`).join(". ") + "."],
     d.whites.length > 0 && [`What white trim goes with ${c.n}?`, `${d.whites.filter((w) => w.pick).length ? c.brand + " pairs it with " + d.whites.filter((w) => w.pick).map((w) => w.n).join(" and ") + ". Other whites" : "Whites"} from ${c.brand} that work: ${d.whites.filter((w) => !w.pick).slice(0, 3).map((w) => w.n).join(", ")}.`],
   ].filter(Boolean);
+  // Structured data: the page with its room scenes as its images (for image search), the trail
+  // Home > brand > color, and the quick answers.
+  const url = SITE + `/${c.brandKey}/${c.slug}`, imgs = roomImages(c).map((i) => ({ "@type": "ImageObject", contentUrl: i.url, url: i.url, caption: i.alt, name: i.alt, width: i.width, height: i.height }));
   const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "WebPage", "@id": url, url, name: `${c.brand} ${c.n} ${c.code}`, primaryImageOfPage: imgs[0], image: imgs, breadcrumb: { "@id": url + "#trail" }, isPartOf: { "@id": SITE + "/#website" } },
+    { ...breadcrumbs(colorTrail(c)), "@id": url + "#trail" },
     { "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ] };
 

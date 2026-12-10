@@ -10,6 +10,11 @@ export default {
   // the room scenes are read from disk by app/room/[file]/route.js, so they ship with it
   outputFileTracingIncludes: { "/**": ["../data/paint/*.json"], "/room/[file]": ["./assets/rooms/*.webp"] },
   poweredByHeader: false,
+  // Titles, descriptions and share images always arrive in the page's <head>, for every visitor.
+  // Next otherwise streams them in later for crawlers it does not list as needing them, which
+  // leaves out Pinterest and the AI search crawlers (ChatGPT search, Perplexity). The pages' metadata
+  // is quick to work out, so waiting for it costs nothing noticeable.
+  htmlLimitedBots: /.*/,
   // Paint My Photo needs the wall-finding model, which runs on its own computer. Its address is
   // PRIZMIO_PAINT_API; off Vercel it defaults to the local test server (node web/serve.mjs).
   // Without one the camera menu leaves Paint My Photo out.

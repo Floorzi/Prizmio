@@ -15,6 +15,7 @@ import { db, familyLists, popular, colorBySlug, pairSlug, matchLists } from "./d
 import { BRANDS } from "./ids.js";
 import { PAIRS, canonicalOrder } from "../app/compare/pairs.js";
 import { paintLab, deltaE2000 } from "../../engine/color.mjs";
+import { roomImages } from "./seo.js";
 
 export const KINDS = ["core", "match", "brands", "palette", "compare"];
 let memo = null;
@@ -41,6 +42,12 @@ function comparePairs() {
     for (const { key } of BRANDS) { if (key === c.brandKey) continue; const m = lists[key]?.[0]; if (m) push([c, db().byId.get(m.id)]); }
   }
   return out;
+}
+
+// Each color page's images (its room scenes), by address, for the image sitemap.
+let imgMemo = null;
+export function seoImages() {
+  return (imgMemo ||= new Map(db().all.map((c) => [`/${c.brandKey}/${c.slug}`, roomImages({ ...c, n: c.name }).map((i) => i.url)])));
 }
 
 export function seoUrls() {

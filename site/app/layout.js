@@ -12,7 +12,9 @@ export const metadata = {
   title: { default: `Prizmio | ${TAGLINE}`, template: "%s | Prizmio" },
   description: DESCRIPTION,
   applicationName: "Prizmio",
-  robots: LIVE ? undefined : { index: false, follow: false },
+  // Open to every search engine. Large image previews and full snippets: Google Images, Discover and
+  // Bing show the room scenes big, and search results may quote as much of a page as they like.
+  robots: LIVE ? { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } } : { index: false, follow: false },
   // icons: app/favicon.ico (16, 32, 48), app/icon.png (192) and app/apple-icon.png (180)
   openGraph: { siteName: "Prizmio", type: "website", locale: "en_US" },
 };
