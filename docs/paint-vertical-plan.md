@@ -323,5 +323,4 @@ to order a sample. No face and no hands: everything is recorded headless from th
 4. **Edit.** Lay the voice over the recording with ffmpeg: captions burned in, cuts timed to the
    voice, the Prizmio mark at the end. The owner reviews the finished files.
 5. **Open questions for the owner:** which accounts these post to (TikTok, Instagram Reels, YouTube
-   Shorts) and whether through Buffer; the sample links still point at the store without the CJ
-   tracking link (`data/paint/affiliate.json` is empty), so the sample shots earn nothing until it is set.
+   Shorts) and whether through Buffer.
