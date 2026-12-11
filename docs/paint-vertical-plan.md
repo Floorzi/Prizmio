@@ -303,3 +303,25 @@ button, and one setting turns it on everywhere.
 Published as private pages from the session where this plan was written: a
 wireframe of the page types, and a working Color Profile prototype for
 Agreeable Gray built on real Sherwin-Williams and Behr data.
+
+## Next session: social videos (owner, 2026-12-11)
+
+Short vertical videos (9:16, about 15 to 30 seconds) that show off the site's UI and how easy it is
+to order a sample. No face and no hands: everything is recorded headless from the live site.
+
+1. **Shot list.** Record the real site at phone size with headless Chrome (screencast through the
+   DevTools protocol, scripted taps and drags, 60 fps where possible):
+   - Select A Swatch: dragging across the fan, a chip growing, the wall repainting.
+   - The Color Sphere: spin, tip and twist, the paint changing under the finger.
+   - Compare Colors: first color fills the left half, picking from Most Compared, the slider.
+   - Match My Color: a famous color (Agreeable Gray, Alabaster) to its closest match in every brand.
+   - Sample ordering: color page, Sample, landing on the sample in the store.
+2. **Scripts.** Write several short scripts per feature: a hook in the first two seconds, plain
+   spoken English, the call to action at the end. The owner picks before anything is voiced.
+3. **Voice.** Generate the chosen scripts in ElevenLabs (connected in these sessions). Pick a voice
+   from the account's list and say which; generations spend credits, so voice only approved scripts.
+4. **Edit.** Lay the voice over the recording with ffmpeg: captions burned in, cuts timed to the
+   voice, the Prizmio mark at the end. The owner reviews the finished files.
+5. **Open questions for the owner:** which accounts these post to (TikTok, Instagram Reels, YouTube
+   Shorts) and whether through Buffer; the sample links still point at the store without the CJ
+   tracking link (`data/paint/affiliate.json` is empty), so the sample shots earn nothing until it is set.
