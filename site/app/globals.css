@@ -87,7 +87,8 @@ button { cursor: pointer; }
 .iconbtn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; }
 .iconbtn svg { width: 22px; height: 22px; }
 .iconbtn .sphicon { width: 26px; height: 26px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.3)); transition: transform .5s var(--ease); }
-.iconbtn:hover .sphicon { transform: rotate(-24deg) scale(1.08); }
+.iconbtn:hover .sphicon { transform: scale(1.08); }
+.minisph[data-nogl] { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ecebe6 45%, #b9b7b0); }
 @media (max-width: 820px) {
   .hdr { height: 56px; }
   .hdr nav { display: none; }
@@ -223,7 +224,7 @@ a.chip:hover, .chip:has(> .chipa):hover { transform: translateY(-5px) rotate(-.6
      details, the headline and the deck, so nothing is packed against the top. */
   .hero { padding-top: calc(64px + clamp(2px, 1.8svh, 20px)); padding-bottom: 18px; }
   .hero .corners.wd { display: none; }
-  .hero .corners.ph { display: block; position: relative; height: 40px; margin-bottom: clamp(6px, 2.2svh, 24px); }
+  .hero .corners.ph { display: block; position: relative; height: 40px; margin-top: clamp(6px, 2.2svh, 24px); }
   .stage { margin: clamp(6px, 2.2svh, 24px) 0 clamp(2px, 1svh, 10px); }
   .deck { --w: clamp(34px, min(190px, calc((100cqh - 56px) / var(--ar)), 24.2vw), 190px); bottom: max(32px, calc((100cqh - var(--h)) / 2 - 2px)); }
   .herofoot { gap: 10px; }
@@ -478,7 +479,7 @@ body:has(.dock) .foot { padding-bottom: 110px; }
    and search are slightly shorter. The paint's details keep both of their lines. */
 @media (max-width: 900px) and (max-height: 780px) {
   .hero { padding-top: 60px; padding-bottom: 10px; min-height: 500px; }
-  .hero .corners.ph { height: 37px; margin-bottom: 3px; }
+  .hero .corners.ph { height: 37px; margin-top: 3px; }
   .stage { margin: 2px 0 0; }
   .deck { --ar: 2.3; --w: clamp(34px, min(190px, calc((100cqh - 76px) / var(--ar)), 26vw), 190px); bottom: max(40px, calc((100cqh - var(--h)) / 2 - 2px)); }
   .bars { gap: 0; }
@@ -933,10 +934,11 @@ html[data-tray] .cs { border-bottom: var(--peek) solid transparent; }
 .cscue .ctrack.ring { stroke-opacity: .1; }
 .cscue .ctrack { fill: none; stroke: var(--pink); stroke-opacity: .16; stroke-width: 6; stroke-linecap: round; }
 .cscue .cline { fill: none; stroke-width: 2.2; stroke-linecap: round; }
-/* the saturation ring: gray at the top, clockwise round to the most vivid, drawn as a conic
-   gradient cut to a thin ring (r 93 of 200), with a faint track under it */
+/* the saturation ring: gray just right of the top, clockwise round to the most vivid just left of
+   it, open at the top (GAP in ColorSphere.jsx, 18deg a side) so it has two clear ends. A conic
+   gradient cut to a thin ring (r 93 of 200), over a faint track with round ends */
 .csring { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .45s ease;
-  background: conic-gradient(from 0deg, oklch(.66 0 var(--h)), oklch(.66 .2 var(--h)));
+  background: conic-gradient(from 0deg, transparent 18deg, oklch(.66 0 var(--h)) 18deg, oklch(.66 .2 var(--h)) 342deg, transparent 342deg);
   -webkit-mask: radial-gradient(closest-side, transparent calc(93% - 1.2%), #000 calc(93% - 1.1%), #000 calc(93% + 1.1%), transparent calc(93% + 1.2%));
   mask: radial-gradient(closest-side, transparent calc(93% - 1.2%), #000 calc(93% - 1.1%), #000 calc(93% + 1.1%), transparent calc(93% + 1.2%)); }
 .csring.on { opacity: 1; transition-duration: .12s; }
@@ -1316,3 +1318,66 @@ html[data-tray] .dock { bottom: calc(var(--peek) + 16px + env(safe-area-inset-bo
 /* dark mode: the ADD rail stands off the near-black page with a lighter panel and a fine edge */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .addbar { background: #262626; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), -18px 0 40px -26px rgba(0,0,0,.8); } }
 :root[data-theme="dark"] .addbar { background: #262626; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), -18px 0 40px -26px rgba(0,0,0,.8); }
+
+/* ---------- Header search ---------- */
+.hsrch { flex: none; margin-left: calc(-1 * var(--hgap)); }
+.srchmenu { position: absolute; top: calc(100% + 8px); right: var(--pad); width: min(460px, calc(100vw - 2 * var(--pad))); transform-origin: 100% 0; animation: cammenu .22s var(--ease); }
+.srchmenu .search input { border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
+.srchmenu .results { border-radius: 10px; }
+
+/* ---------- Match My Color: Match from Photo ---------- */
+.photobtn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.photobtn svg { width: 24px; height: 24px; flex: none; }
+.photobtn:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Compare Colors: first color left, second color's search right ---------- */
+.cpick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100svh; min-height: 560px; padding-top: 64px; }
+.cpick-a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: clamp(16px, 3vw, 44px); }
+.cpick-a h2 { font-size: clamp(34px, 6vw, 96px); overflow-wrap: anywhere; }
+.cpick-a p { margin: 0; font-size: 14px; font-weight: 600; opacity: .8; }
+.cpick-x { position: absolute; top: 8px; right: 8px; color: inherit; cursor: pointer; }
+.cpick-x:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.cpick-b { display: flex; flex-direction: column; gap: 14px; padding: clamp(16px, 3vw, 44px); min-width: 0; }
+.cpick-b .search { max-width: 520px; }
+.cpick-b h3 { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+.cpick-b ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
+.cpick-b li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 8px 6px 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cpick-b li button:hover { background: var(--soft); }
+.cpick-b li i { width: 44px; height: 44px; flex: none; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.3); }
+.cpick-b li b { display: block; font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
+.cpick-b li small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--mut); }
+.cpick-b li.ghost { height: 56px; border-radius: 6px; background: var(--soft); }
+@media (max-width: 820px) {
+  .cpick { padding-top: 56px; }
+  .cpick-b { padding: 14px 12px; gap: 10px; }
+  .cpick-b .search input { height: 48px; padding-left: 40px; font-size: 16px; }
+  .cpick-b .search > svg { left: 12px; top: 14px; }
+  /* the second search's results open across both halves, so the names have room */
+  .cpick-b .results { left: auto; right: 0; width: calc(100vw - 2 * 12px); }
+  .cpick-b li button { gap: 10px; }
+  .cpick-b li i { width: 36px; height: 36px; }
+  .cpick-b li b { font-size: 14px; }
+  .cpick-b li small { font-size: 11.5px; }
+}
+
+/* ---------- Phone header: logo, then sphere, Match, Compare, search, camera ----------
+   Every item after the logo gets an equal share of the free space on its left, so the gaps
+   (logo to sphere included) are all the same. The icon buttons are only as wide as their
+   drawings here, so the visible gaps match the gaps around the words. */
+.hdr .mnav { display: none; }
+@media (max-width: 820px) {
+  .hdr .wrap { gap: 0; }
+  .hdr .wrap > * { flex-shrink: 0; }
+  .hdr .mnav { display: contents; }
+  .hdr .sbtn { order: 1; }
+  .hdr .mnav a { order: 2; }
+  .hdr .hsrch, .hdr .cam { order: 3; }
+  .hdr .sbtn, .hdr .mnav a, .hdr .hsrch, .hdr .cam { margin: 0 0 0 auto; }
+  .hdr .logo { margin-right: 0; font-size: 24px; gap: 8px; }
+  .hdr .logo svg { height: 30px; }
+  .hdr .sbtn { width: 26px; }
+  .hdr .hsrch .iconbtn, .hdr .cam .iconbtn { width: 24px; }
+  .hdr .backbtn { margin-right: -10px; }
+  .hdr .mnav a { font-weight: 700; font-size: 15px; font-stretch: 78%; text-decoration: none; padding: 8px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; }
+  .hdr .mnav a[aria-current="page"] { background-size: 100% 1px; }
+}

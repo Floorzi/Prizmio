@@ -37,7 +37,7 @@ export default function MatchList({ c, lists, limit = 10, brands: start, more, s
         <li key={m.id} className="mrow" aria-current={m.id === current || undefined}>
           <button type="button" className="mpick" onClick={() => { pick(m); if (hero) window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label={`Compare ${m.n} with ${c.n}. Match Score ${m.score}, ${m.label}.`}>
             <i className="msw" style={{ background: m.hex }} />
-            <span className="mname"><b>{m.n}</b><small>{m.brand} · <Code>{m.code}</Code></small></span>
+            <span className="mname"><b>{m.n}</b><small>{m.brand} · {m.vs}</small></span>
             <span className="mscore"><b>{m.score}</b><small>{cap(m.label)}</small></span>
           </button>
           <SaveButton c={m} className="inline" />

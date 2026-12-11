@@ -43,7 +43,7 @@ export function Footer() {
         <div className="cols">
           {/* the site as it is now: the header's tools, the brands, the most searched color words */}
           {col("Brands", [["/sherwin-williams", "Sherwin-Williams"], ["/benjamin-moore", "Benjamin Moore"], ["/behr", "Behr"], ["/farrow-ball", "Farrow & Ball"]])}
-          {col("Tools", [["/", "SwatchSelect"], ["/sphere", "ColorSphere"], ["/match", "Compare Colors"], ["/pick", "Match My Photo"], ["/palette", "My Palette"]])}
+          {col("Tools", [["/", "Select A Swatch"], ["/sphere", "The Color Sphere"], ["/match", "Match My Color"], ["/compare", "Compare Colors"], ["/pick", "Match My Photo"], ["/palette", "My Palette"]])}
           {col("Colors", [["/white-paint-colors", "White"], ["/greige-paint-colors", "Greige"], ["/beige-paint-colors", "Beige"], ["/gray-paint-colors", "Gray"], ["/sage-green-paint-colors", "Sage Green"], ["/navy-blue-paint-colors", "Navy Blue"], ["/colors", "All Colors"]])}
         </div>
         <p>Screens vary, so order a sample before you buy. A match is the closest color by our calculation, not the same formula. Some links earn a commission. Color names belong to their brands.</p>

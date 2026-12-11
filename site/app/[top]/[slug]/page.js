@@ -13,6 +13,7 @@ import { SITE } from "../../../lib/site.js";
 import { Code } from "../../../components/Code.jsx";
 import CopyButton from "../../../components/CopyButton.jsx";
 import RoomScenes from "../../../components/RoomScenes.jsx";
+import BallColor from "../../../components/BallColor.jsx";
 import { Chip, Cta, Dock, HeroInk, paint, fl } from "../../../components/bits.jsx";
 import { profile, popular, colorBySlug, matchLists, bestOf, lite } from "../../../lib/db.js";
 import { BRANDS } from "../../../lib/ids.js";
@@ -99,6 +100,7 @@ export default async function Page({ params }) {
   return (
     <div style={paint(c.hex)}>
       <HeroInk hex={c.hex} />
+      <BallColor hex={c.hex} />
       <header className="phero wall onpaint" data-hero>
         <Tilt />
         <div className="corner tl"><b>{c.brand}</b>{c.code}</div>
