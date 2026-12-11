@@ -29,3 +29,31 @@ export function verdict(a, b) {
 }
 export const satPct = (hex) => saturation(hex).pct;
 export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+// The one difference a person would notice first, in a word or two, for the match lists:
+// Lighter / Darker, Warmer / Cooler, More Green (the color it is) / More Neutral. Each is weighted the way
+// CIE94 weighs lightness, chroma and hue (a chroma or hue step counts for less in a strong color).
+export function mainDifference(a, b) {
+  const A = paintLab(a), B = paintLab(b), C = Math.hypot(A.a, A.b), da = B.a - A.a, db = B.b - A.b;
+  const dl = B.L - A.L;
+  let dc, warm;
+  if (C < 6) { dc = Math.hypot(B.a, B.b) - C; warm = db; } // near-neutral: warmth is yellow against blue
+  else {
+    const ua = A.a / C, ub = A.b / C, dh = -da * ub + db * ua, h = (Math.atan2(A.b, A.a) * 180 / Math.PI + 360) % 360;
+    dc = da * ua + db * ub; warm = (h >= 70 && h < 250 ? -1 : 1) * dh; // turning toward orange is warmer
+  }
+  const s = [["L", Math.abs(dl)], ["C", Math.abs(dc) / (1 + 0.045 * C)], ["W", Math.abs(warm) / (1 + 0.015 * C)]].sort((p, q) => q[1] - p[1])[0];
+  if (s[1] < 0.5) return "Nearly Identical";
+  return s[0] === "L" ? (dl > 0 ? "Lighter" : "Darker") : s[0] === "C" ? (dc > 0 ? "More " + hueWord(B) : "More Neutral") : warm > 0 ? "Warmer" : "Cooler";
+}
+
+// The plain color word for a Lab color's hue, used for "More Green" / "Less Green".
+function hueWord({ L, a, b }) {
+  const h = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
+  if (h >= 345 || h < 40) return L > 65 ? "Pink" : "Red";
+  if (h < 70) return "Orange";
+  if (h < 100) return "Yellow";
+  if (h < 190) return "Green";
+  if (h < 295) return "Blue";
+  return L > 70 ? "Pink" : "Purple";
+}

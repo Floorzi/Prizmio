@@ -113,7 +113,7 @@ export default function MyPalette() {
       <div className="wrap mypal-head"><h1 className="title">My Palette</h1></div>
       <div className="wrap mypal-empty">
         <p className="lead">Tap + on any color and it lands here.</p>
-        <div className="cta"><Link className="btn" href="/">SwatchSelect</Link><Link className="btn o" href="/sphere">ColorSphere</Link></div>
+        <div className="cta"><Link className="btn" href="/">Select A Swatch</Link><Link className="btn o" href="/sphere">The Color Sphere</Link></div>
       </div>
     </div>
   );

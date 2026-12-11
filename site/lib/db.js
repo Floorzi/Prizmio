@@ -5,8 +5,9 @@ import { deltaE2000, matchLabel, matchScore, scoreLabel, oklch, hexToLab, paintL
 import { idOf, BRANDS, brandName } from "./ids.js";
 import { FAMILIES } from "./families.js";
 import { POPULAR } from "./popular.js";
-import { differences, closeness, verdict, satPct } from "./words.js";
+import { differences, closeness, verdict, satPct, mainDifference } from "./words.js";
 import { buildScheme, SCHEMES } from "./schemes.js";
+import { PAIRS } from "../app/compare/pairs.js";
 
 process.env.PRIZMIO_DATA_DIR ||= path.join(/*turbopackIgnore: true*/ process.cwd(), "..", "data", "paint");
 
@@ -109,8 +110,26 @@ export function matchLists(c, per = 10) {
     const seen = new Set();
     out[key] = raw[key].colors.filter((x) => x !== c).map((x) => ({ x, d: dE(c, x) })).sort((p, q) => p.d - q.d)
       .filter(({ x }) => !seen.has(x.name) && seen.add(x.name)).slice(0, per)
-      .map(({ x, d }) => { const s = matchScore(d); return { ...lite(x), dE: +d.toFixed(2), score: s, label: scoreLabel(s), diff: differences(me, lite(x)).parts, ...links(key, x) }; });
+      .map(({ x, d }) => { const s = matchScore(d); return { ...lite(x), dE: +d.toFixed(2), score: s, label: scoreLabel(s), diff: differences(me, lite(x)).parts, vs: mainDifference(me, lite(x)), ...links(key, x) }; });
   }
   return out;
 }
 export const bestOf = (lists, keys) => keys.flatMap((k) => lists[k] || []).sort((p, q) => p.dE - q.dE);
+
+// "Most Compared" for one color on the Compare page. No per-pair search data exists, so this
+// predicts it: the pairs people are known to search come first, then the most searched colors
+// that look close to it, then its nearest look-alikes (Sherwin-Williams and Benjamin Moore, the
+// most searched brands, a little ahead), one per name.
+export function compareSuggest(c, k = 6) {
+  const out = [], seen = new Set([c.id]), names = new Set([c.name]);
+  const put = (x) => { if (!x || seen.has(x.id) || names.has(x.name) || out.length >= k) return; seen.add(x.id); names.add(x.name); out.push(x); };
+  for (const p of PAIRS) {
+    const cs = p.map(([b, s]) => colorBySlug(b, s));
+    const i = cs.indexOf(c);
+    if (i >= 0) put(cs[1 - i]);
+  }
+  POPULAR.map(([b, s]) => colorBySlug(b, s)).filter((x) => x && x !== c).map((x) => ({ x, d: dE(c, x) })).filter(({ d }) => d <= 12).sort((p, q) => p.d - q.d).forEach(({ x }) => put(x));
+  const w = { "sherwin-williams": 1, "benjamin-moore": 1, behr: 1.2, "farrow-ball": 1.2 };
+  db().all.filter((x) => x !== c).map((x) => ({ x, d: dE(c, x) * w[x.brandKey] })).sort((p, q) => p.d - q.d).slice(0, 40).forEach(({ x }) => put(x));
+  return out.map((x) => ({ ...lite(x), href: hrefOf(x) }));
+}

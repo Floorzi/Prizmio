@@ -48,9 +48,10 @@ ${pop.join("\n")}
 
 ## Tools
 
-- [SwatchSelect](${u("/")}): choose a color by lightness, strength and warmth
-- [ColorSphere](${u("/sphere")}): turn a sphere to move through every color
-- [Compare Colors](${u("/match")}): the closest match to any color in every brand
+- [Select A Swatch](${u("/")}): choose a color by lightness, strength and warmth
+- [The Color Sphere](${u("/sphere")}): turn a sphere to move through every color
+- [Match My Color](${u("/match")}): the closest match to any color in every brand
+- [Compare Colors](${u("/compare")}): two colors side by side
 - [Match My Photo](${u("/pick")}): tap a spot in a photo for the closest paint colors
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

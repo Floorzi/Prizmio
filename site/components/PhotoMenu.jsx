@@ -57,3 +57,16 @@ export default function PhotoMenu() {
     </div>
   );
 }
+
+// "Match from Photo" under the Match My Color search: the phone offers its camera or its photos,
+// then Match My Photo opens with the picture, as from the header's camera.
+export function PhotoButton() {
+  const up = useRef(null), router = useRouter();
+  const chosen = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; putPhoto("match", f); router.push("/pick"); };
+  return (
+    <>
+      <button type="button" className="photobtn" onClick={() => up.current.click()}><Cam />Match from Photo</button>
+      <input ref={up} type="file" accept="image/*" hidden onChange={chosen} />
+    </>
+  );
+}

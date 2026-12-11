@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Builder from "../../components/Builder.jsx";
+import ComparePicker from "../../components/ComparePicker.jsx";
 import { colorBySlug, pairSlug } from "../../lib/db.js";
 import { PAIRS } from "./pairs.js";
 
@@ -9,10 +9,7 @@ export default function Page() {
   const pairs = PAIRS.map((p) => p.map(([b, s]) => colorBySlug(b, s)));
   return (
     <>
-      <div className="wrap tool">
-        <h1 className="title" style={{ fontSize: "clamp(48px, 9vw, 150px)" }}>Compare colors</h1>
-        <Builder mode="compare" />
-      </div>
+      <ComparePicker />
       <section className="sec">
         <div className="wrap">
           <div className="sechead"><h2 className="title">Most compared</h2></div>

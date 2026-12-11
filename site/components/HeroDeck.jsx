@@ -11,6 +11,7 @@ import { loadIndex } from "../lib/index-client.js";
 import { deckPools, pickDeck, START } from "../lib/deck.js";
 import { oklch } from "../../engine/color.mjs";
 import { featuredSpecs } from "../lib/specs.js";
+import { readCurrent, writeCurrent } from "../lib/current.js";
 
 // The home page hero: a painted wall, an edge-to-edge headline and a fan deck in front of it.
 // One chip per color family. The three sliders set the LRV, saturation and warmth every chip aims for, the
@@ -43,6 +44,23 @@ export default function HeroDeck({ colors }) {
   const router = useRouter();
   const [peek, setPeek] = useState(null), press = useRef(null);
   const stage = useRef(null), c = deck[i], pink = ink(c.hex), hue = oklch(c.hex).h.toFixed(0);
+  // Start on the color The Color Sphere was showing, if it was the last one looked at: its family
+  // in front, and the sliders set to that paint so the fan lands on it (or its nearest).
+  const adopted = useRef(false);
+  useEffect(() => {
+    if (!pools || adopted.current) return;
+    adopted.current = true;
+    const cur = readCurrent();
+    if (!cur || cur === c.id) return;
+    for (const [f, pool] of pools) {
+      const p = pool.find((x) => x.c.id === cur);
+      if (!p) continue;
+      setFam(f); setLrv(Math.round(p.l)); setSat(Math.round(p.s)); setWarm(Math.round(p.w));
+      if (brands.length && !brands.includes(p.c.brandKey)) setBrands([]);
+      return;
+    }
+  }, [pools]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (adopted.current) writeCurrent(c.id, c.hex); }, [c.id, pools]);
   useEffect(() => { document.documentElement.style.setProperty("--hero-ink", pink); return () => document.documentElement.style.removeProperty("--hero-ink"); }, [pink]);
   useEffect(() => {
     const el = stage.current?.closest(".hero");
@@ -132,10 +150,10 @@ export default function HeroDeck({ colors }) {
   );
   return (
     <section className="hero wall" data-hero style={{ "--paint": c.hex, "--pink": pink }}>
-      {corners("ph")}
       <div className="herohead">
         <FitText lines={["Choose Your Color"]} maxVh={12} />
       </div>
+      {corners("ph")}
       <div className="stage" ref={stage}>
         {corners("wd")}
         <div className="deck">
