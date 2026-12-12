@@ -1,9 +1,13 @@
 // Prizmio photo painter, phone test build. See web/serve.mjs.
-import { createRecolorRenderer } from "/engine/recolor-gl.mjs";
-import { hexToLinear } from "/engine/color.mjs";
-import { estimateBase } from "/engine/recolor.mjs";
+import { createRecolorRenderer } from "./engine/recolor-gl.mjs";
+import { hexToLinear } from "./engine/color.mjs";
+import { estimateBase } from "./engine/recolor.mjs";
 
 const $ = (id) => document.getElementById(id);
+// the server (web/serve.mjs), or the wall finder on this phone (web/local-api.mjs) when it is loaded
+const api = (url, opts) => (globalThis.prizmioApi || fetch)(url, opts);
+// storage can be missing where the page runs in another site's frame
+const store = { get: (k) => { try { return store.get(k); } catch { return null; } }, set: (k, v) => { try { store.set(k, v); } catch {} } };
 const MAX = 1600;
 const SIZES = [{ r: 9, name: "Small", dot: 8 }, { r: 20, name: "Medium", dot: 12 }, { r: 38, name: "Large", dot: 17 }];
 
@@ -55,7 +59,7 @@ async function openFile(file) {
     status("Getting your photo ready");
     const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.92));
     const t = performance.now();
-    ready = fetch("/api/photo", { method: "POST", body: blob }).then((r) => r.json()).then((j) => {
+    ready = api("/api/photo", { method: "POST", body: blob }).then((r) => r.json()).then((j) => {
       if (j.error) throw new Error(j.error);
       if (j.width !== W || j.height !== H) console.warn("size differs", j, W, H);
       photoId = j.id; status(`Ready in ${((performance.now() - t) / 1000).toFixed(1)} s`, false);
@@ -126,7 +130,7 @@ async function select(w, taps, record = true) {
   status("Finding the wall");
   try {
     if (!photoId) await ready;
-    const res = await fetch("/api/tap", { method: "POST", body: JSON.stringify({ id: photoId, taps }), signal: ctl.signal });
+    const res = await api("/api/tap", { method: "POST", body: JSON.stringify({ id: photoId, taps }), signal: ctl.signal });
     if (res.status === 410) throw new Error("This photo timed out. Choose it again.");
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Something went wrong");
     await readFrames(res, (head, mask) => {
@@ -269,14 +273,14 @@ const POPULAR = [
   [2, "Swiss Coffee"], [2, "Cracked Pepper"], [2, "Back to Nature"], [2, "Blank Canvas"],
   [3, "Hague Blue"], [3, "Setting Plaster"], [3, "Railings"], [3, "Elephant's Breath"], [3, "Skimming Stone"],
 ];
-const recent = () => { try { return JSON.parse(localStorage.getItem("pz-recent") || "[]"); } catch { return []; } };
+const recent = () => { try { return JSON.parse(store.get("pz-recent") || "[]"); } catch { return []; } };
 const keyOf = (c) => c[0] + "|" + c[2] + "|" + c[1];
 function setColor(c) {
   current = c;
   if (active >= 0 && walls[active] && walls[active].color !== c) { pushUndo(); walls[active] = { ...walls[active], color: c }; }
   showColor();
-  localStorage.setItem("pz-last", keyOf(c));
-  localStorage.setItem("pz-recent", JSON.stringify([keyOf(c), ...recent().filter((k) => k !== keyOf(c))].slice(0, 8)));
+  store.set("pz-last", keyOf(c));
+  store.set("pz-recent", JSON.stringify([keyOf(c), ...recent().filter((k) => k !== keyOf(c))].slice(0, 8)));
   if (renderer && W) { applyLayers(); draw(); }
 }
 function showColor() {
@@ -284,17 +288,17 @@ function showColor() {
   $("chip").style.background = c[3]; $("cName").textContent = c[1];
   $("cMeta").textContent = `${walls.length > 1 && active >= 0 ? "Wall " + (active + 1) + " · " : ""}${BRANDS[c[0]].name}${c[2] ? " · " + c[2] : ""}`;
 }
-fetch("/api/colors").then((r) => r.json()).then((d) => {
+api("/api/colors").then((r) => r.json()).then((d) => {
   BRANDS = d.brands; COLORS = d.colors;
   $("search").placeholder = `Search ${COLORS.length.toLocaleString()} paint colors`;
   const by = new Map(COLORS.map((c) => [keyOf(c), c]));
-  setColor(by.get(localStorage.getItem("pz-last")) || COLORS.find((c) => c[0] === 0 && c[1] === "Naval") || COLORS[0]);
+  setColor(by.get(store.get("pz-last")) || COLORS.find((c) => c[0] === 0 && c[1] === "Naval") || COLORS[0]);
   $("brands").innerHTML = [`<button data-b="-1" class="on">All</button>`, ...BRANDS.map((b, i) => `<button data-b="${i}">${b.name}</button>`)].join("");
   $("brands").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; brandFilter = +b.dataset.b; $("brands").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); list(); };
-}).catch(() => showError("Paint colors did not load. Check that this phone is on the same Wi-Fi."));
+}).catch(() => showError("Paint colors did not load. Check your connection and reload."));
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-const row = (c) => `<button class="row${keyOf(c) === localStorage.getItem("pz-last") ? " on" : ""}" data-k="${esc(keyOf(c))}"><span class="chip" style="background:${c[3]}"></span><span class="txt"><b>${esc(c[1])}</b><small>${esc(BRANDS[c[0]].name)}${c[2] ? " · " + esc(c[2]) : ""}${c[4] != null ? " · LRV " + Math.round(c[4]) : ""}</small></span></button>`;
+const row = (c) => `<button class="row${keyOf(c) === store.get("pz-last") ? " on" : ""}" data-k="${esc(keyOf(c))}"><span class="chip" style="background:${c[3]}"></span><span class="txt"><b>${esc(c[1])}</b><small>${esc(BRANDS[c[0]].name)}${c[2] ? " · " + esc(c[2]) : ""}${c[4] != null ? " · LRV " + Math.round(c[4]) : ""}</small></span></button>`;
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 function list() {
   const q = norm($("search").value), ok = (c) => brandFilter < 0 || c[0] === brandFilter;
