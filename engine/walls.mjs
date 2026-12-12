@@ -43,18 +43,131 @@ export async function analyseRoom(s3, { exclude = EXCLUDE, onProgress, rgb } = {
   return { walls, exclude: ex, surfaces, rgb: rgb || null, width: walls[0]?.width || w, height: walls[0]?.height || h };
 }
 
+// A broad detection can cover several distinct planes. A smaller detection
+// is evidence of a separate side only if an upright seam runs through the
+// interior of the broad mask. Ignore edges along windows and picture frames.
+function sidePlane(piece, whole, W, H, exclude) {
+  let area = 0, overlap = 0, rest = 0, sx = 0, rx = 0;
+  for (let i = 0; i < whole.length; i++) {
+    if (piece[i] > 0) {
+      area++;
+      if (whole[i] > 0) { overlap++; sx += i % W; }
+    } else if (whole[i] > 0) { rest++; rx += i % W; }
+  }
+  if (overlap < area * .7 || Math.min(overlap, rest) < W * H * .012) return false;
+  const delta = sx / overlap - rx / rest;
+  if (Math.abs(delta) < W * .17) return false;
+  const step = delta < 0 ? 1 : -1;
+  const columns = new Uint16Array(W);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 3; x < W - 3; x++) {
+      const i = row + x;
+      if (piece[i] <= 0 || piece[i + step] > 0 || whole[i] <= 0) continue;
+      if (piece[i - 3 * step] <= 0 || whole[i + 3 * step] <= 0) continue;
+      if (exclude && (exclude[i] > 0 || exclude[i + 2 * step] > 0)) continue;
+      columns[x]++;
+      break;
+    }
+  }
+  let count = 0;
+  const span = Math.ceil(W * .035);
+  for (let x = 0; x < W; x++) {
+    count += columns[x];
+    if (x >= span) count -= columns[x - span];
+    if (count >= .08 * H) return true;
+  }
+  return false;
+}
+
+// Two matching wall sections separated by a narrow dark picture rail.
+// Demand aligned spans and a visible separator, so a white ceiling directly
+// touching a white wall is never sufficient evidence for a join.
+function acrossRail(a, b, rgb, ca, cb, W, H) {
+  if (!ca || !cb || ca.some((v, c) => Math.abs(v - cb[c]) > 10)) return false;
+  let shared = 0, span = 0, rail = 0;
+  const dark = .65 * Math.min(ca[0] + ca[1] + ca[2], cb[0] + cb[1] + cb[2]);
+  for (let x = 0; x < W; x++) {
+    let a0 = H, a1 = -1, b0 = H, b1 = -1;
+    for (let y = 0, i = x; y < H; y++, i += W) {
+      if (a[i] > 0) { a0 = Math.min(a0, y); a1 = y; }
+      if (b[i] > 0) { b0 = Math.min(b0, y); b1 = y; }
+    }
+    if (a1 < 0 && b1 < 0) continue;
+    span++;
+    if (a1 - a0 < .05 * H || b1 - b0 < .05 * H) continue;
+    const top = Math.min(a1, b1), bottom = Math.max(a0, b0);
+    if (bottom < top - 2 || bottom - top > .06 * H) continue;
+    shared++;
+    for (let y = Math.max(0, top - 2); y <= Math.min(H - 1, bottom + 2); y++) {
+      const i = (y * W + x) * 3;
+      if (rgb[i] + rgb[i + 1] + rgb[i + 2] < dark) { rail++; break; }
+    }
+  }
+  return shared >= W * .25 && shared > span * .5 && rail > shared * .8;
+}
+
 // The wall under a tap (x, y in 0..1). SAM 3 gives each flat wall its own piece, so a piece that
 // touches this one along a corner is the next wall and stays separate. Pieces of this wall that a
 // window, door or curtain cut apart are joined back: they touch the same window (or door, curtain)
 // and have the same paint. Returns logits on the 288 grid, or null when there is no wall there.
 export function wallAt(room, tap) {
   const { walls, width: W, height: H } = room, n = W * H;
-  const j = Math.min(H - 1, Math.floor(tap.y * H)) * W + Math.min(W - 1, Math.floor(tap.x * W));
+  const tx = Math.min(W - 1, Math.floor(tap.x * W)), ty = Math.min(H - 1, Math.floor(tap.y * H));
+  let j = ty * W + tx;
+  const border = Math.min(tx, ty, W - 1 - tx, H - 1 - ty) < 2;
   const pick = (min, at) => { let best = -1, bv = 0; walls.forEach((f, k) => { if (f.score >= min && f.logits[at] > bv) { bv = f.logits[at]; best = k; } }); return best; };
-  let best = pick(MIN_SCORE, j); if (best < 0) best = pick(0, j);
-  // a fingertip is not a pixel: if nothing is right under it, take the surest wall just beside it
-  if (best < 0) { let bv = 0; const tx = j % W, ty = (j / W) | 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const X = tx + dx, Y = ty + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; walls.forEach((f, k) => { const v = f.logits[Y * W + X]; if (f.score >= MIN_SCORE && v > bv) { bv = v; best = k; } }); } }
+  let best = pick(MIN_SCORE, j);
+  // A weak object-sized detection can win at the edge of a confident
+  // wall. Resolve close calls against nearby wall evidence and keep the
+  // resolved location for the corner tests as well.
+  if (best < 0) {
+    const weak = pick(0, j);
+    let strength = weak < 0 ? 0 : .5;
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = tx + dx, y = ty + dy;
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const at = y * W + x;
+      const k = pick(MIN_SCORE, at);
+      if (k < 0 || (weak >= 0 && walls[k].logits[ty * W + tx] < -1)) continue;
+      if (walls[k].logits[at] > strength) {
+        best = k;
+        strength = walls[k].logits[at];
+        if (!border) j = at;
+      }
+    }
+    if (best < 0) best = weak;
+    // A faint nearby response alone cannot establish which side was tapped.
+    if (strength < .5) j = ty * W + tx;
+  }
   if (best < 0) return null;
+  // At photo borders the outermost decoder cells can be negative even
+  // inside a wall. Compare the stronger interior evidence just inside.
+  if (W >= 5 && H >= 5 && border) {
+    for (let d = 2; d <= Math.min(8, W >> 1, H >> 1) && walls[best].logits[j] < 0.5; d++) {
+      const inset = Math.min(H - 1 - d, Math.max(d, ty)) * W + Math.min(W - 1 - d, Math.max(d, tx));
+      const inner = pick(MIN_SCORE, inset);
+      if (inner >= 0) { best = inner; j = inset; }
+    }
+  }
+  // Pair geometry is fixed for the lifetime of a room, across all taps.
+  const sides = room._sides ??= new Map();
+  const separate = (a, b) => {
+    if (walls[best].logits[j] <= 0) return false;
+    const key = a * walls.length + b;
+    if (!sides.has(key)) sides.set(key, sidePlane(walls[a].logits, walls[b].logits, W, H, room.exclude));
+    return sides.get(key);
+  };
+  const broad = new Set();
+  for (let k = 0; k < walls.length; k++) {
+    if (k === best || walls[k].score < MIN_SCORE) continue;
+    // The narrower plane can end a cell or two short at a fuzzy edge.
+    if (walls[k].logits[j] <= 0 && (walls[k].logits[j] <= -.5 || walls[best].logits[j] >= .6)) continue;
+    if (separate(k, best)) { broad.add(best); best = k; }
+  }
+  for (let k = 0; k < walls.length; k++) {
+    if (k !== best && walls[k].score >= MIN_SCORE && separate(best, k)) broad.add(k);
+  }
   const out = Float32Array.from(walls[best].logits), inS = (k, i) => walls[k].logits[i] > 0;
   const joined = new Set([best]), add = (k) => { joined.add(k); for (let i = 0; i < n; i++) if (walls[k].logits[i] > out[i]) out[i] = walls[k].logits[i]; };
   // A piece lying mostly on this one is either the same wall found twice (join it), or a wall SAM 3
@@ -63,7 +176,7 @@ export function wallAt(room, tap) {
   const lum = room.rgb ? Float32Array.from({ length: n }, (_, i) => 0.299 * room.rgb[i * 3] + 0.587 * room.rgb[i * 3 + 1] + 0.114 * room.rgb[i * 3 + 2]) : null;
   const carve = [];
   for (let k = 0; k < walls.length; k++) {
-    if (joined.has(k) || walls[k].score < MIN_SCORE) continue; let mine = 0, both = 0;
+    if (joined.has(k) || broad.has(k) || walls[k].score < MIN_SCORE) continue; let mine = 0, both = 0;
     for (let i = 0; i < n; i++) if (inS(k, i)) { mine++; if (inS(best, i)) both++; }
     if (!(mine && both / mine > 0.6)) continue;
     // a bigger piece that also spills well beyond this wall is the room as a whole, not this wall again
@@ -84,17 +197,25 @@ export function wallAt(room, tap) {
       }
       continue;
     }
-    if (lum && walls[k].logits[j] < 0 && cornerBetween(lum, walls[k].logits, walls[best].logits, W, H, room.exclude)) carve.push(k); else add(k);
+    if (walls[k].logits[j] < 0 && (separate(k, best) || (lum && cornerBetween(lum, walls[k].logits, walls[best].logits, W, H, room.exclude)))) carve.push(k); else add(k);
   }
   // pieces cut apart by the same window, door or curtain, in the same paint
-  const comp = objectParts(room), cols = room.rgb ? walls.map((_, k) => paintOf(room.rgb, walls[k].logits, n)) : null;
-  const touches = walls.map((f) => touchedParts(f.logits, comp, W, H));
+  const comp = objectParts(room);
+  const eligible = (f, k) => f.score >= MIN_SCORE || k === best;
+  const cols = room.rgb ? walls.map((f, k) => eligible(f, k) ? paintOf(room.rgb, f.logits, n) : null) : null;
+  if (cols && walls[best].score >= .5) {
+    for (let k = 0; k < walls.length; k++) {
+      if (joined.has(k) || broad.has(k) || carve.includes(k) || walls[k].score < .5) continue;
+      if (acrossRail(walls[best].logits, walls[k].logits, room.rgb, cols[best], cols[k], W, H)) add(k);
+    }
+  }
+  const touches = walls.map((f, k) => eligible(f, k) ? touchedParts(f.logits, comp, W, H) : null);
   for (let grew = !globalThis.process?.env?.PZ_NOBRIDGE; grew; ) {
     grew = false;
     for (let k = 0; k < walls.length; k++) {
-      if (joined.has(k) || walls[k].score < MIN_SCORE) continue;
+      if (joined.has(k) || broad.has(k) || walls[k].score < MIN_SCORE) continue;
       const shared = [...joined].some((m) => [...touches[k].keys()].some((c) => touches[m].has(c) && Math.min(touches[k].get(c), touches[m].get(c)) >= 4));
-      if (!shared) continue;
+      if (!shared || carve.includes(k)) continue;
       // pieces that meet each other directly along an upright line are two walls meeting at a corner
       if ([...joined].some((m) => seam(walls[k].logits, walls[m].logits, W, H) >= 15)) continue;
       if (cols && ![...joined].some((m) => samePaint(cols[k], cols[m]))) continue;
@@ -107,7 +228,7 @@ export function wallAt(room, tap) {
   if (lum && !globalThis.process?.env?.PZ_NOADJ) for (let grew = true; grew; ) {
     grew = false;
     for (let k = 0; k < walls.length; k++) {
-      if (joined.has(k) || carve.includes(k) || walls[k].score < MIN_SCORE || walls[k].logits[j] > 0) continue;
+      if (joined.has(k) || broad.has(k) || carve.includes(k) || walls[k].score < MIN_SCORE || walls[k].logits[j] > 0) continue;
       if (seam(walls[k].logits, out, W, H) < 15) { if (globalThis.process?.env?.PZ_DBG) console.log("adj", k, "no seam", seam(walls[k].logits, out, W, H)); continue; }
       // only a patch of light: smaller than the wall and clearly brighter than it
       const pk = cols && cols[k], po = cols && paintOf(room.rgb, out, n);
@@ -124,9 +245,10 @@ export function wallAt(room, tap) {
   // lies beyond it (the next wall, the ceiling or floor, an object): it reaches out to wherever it
   // is the better answer, and gives way wherever something else is.
   const ex = room.exclude, sf = globalThis.process?.env?.PZ_NOSURF ? null : room.surfaces;
+  const rivals = walls.filter((f, k) => !joined.has(k) && !broad.has(k) && f.score >= MIN_SCORE);
   for (let i = 0; i < n; i++) {
     let comp = -20;
-    for (let k = 0; k < walls.length; k++) if (!joined.has(k) && walls[k].score >= MIN_SCORE && walls[k].logits[i] > comp) comp = walls[k].logits[i];
+    for (const f of rivals) if (f.logits[i] > comp) comp = f.logits[i];
     if (sf && sf[i] > comp) comp = sf[i];
     if (ex && ex[i] > comp) comp = ex[i];
     const p = out[i];

@@ -300,6 +300,14 @@ function blur(a, W, H) {
 // and how consistent the brightness step across it is
 function fitLine(g, W, H, ax, ay, bx, by, reach) {
   const L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux, cx = (ax + bx) / 2, cy = (ay + by) / 2;
+  // A strong vertical edge one decoder cell away can be the frame of a
+  // mirror or a door beside the corner. Keep upright fits close to the
+  // already refined contour instead of jumping onto the foreground edge.
+  // At the photo margin the coarse contour can be clipped. Keep the
+  // full search there so a narrow return stays separate from the main wall.
+  if (Math.abs(uy) > .9 && Math.min(cx, W - cx) > 2 * reach) {
+    reach = Math.min(reach, Math.max(4, 2 * W / 288));
+  }
   const score = (off, ang) => {
     const c = Math.cos(ang), s = Math.sin(ang), dx = ux * c - uy * s, dy = ux * s + uy * c, px = -dy, py = dx;
     const ox = cx + nx * off, oy = cy + ny * off; let sum = 0, cnt = 0, hits = 0;

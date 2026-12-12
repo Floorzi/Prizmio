@@ -18,7 +18,7 @@ const LUT = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
 const HES = +(ENV.HES ?? 0.35), LEAN = +(ENV.LEAN ?? -1), TEDGE = +(ENV.TEDGE ?? 0.12), TSURE = +(ENV.TSURE ?? 1);
 const POCKET = +(ENV.POCKET ?? 0.006);
 const LAMBDA = +(ENV.LAMBDA ?? 0.12), EDGE = +(ENV.EDGE ?? 0.06), ITER = +(ENV.ITER ?? 80), ITER2 = +(ENV.ITER2 ?? 40), WEAK = +(ENV.WEAK ?? 0.2);
-const AMB0 = +(ENV.AMB0 ?? 0.35), BAND = +(ENV.BAND ?? 8), COARSE = +(ENV.COARSE ?? 200), LEVELS = +(ENV.LEVELS ?? 3), ITERC = +(ENV.ITERC ?? 80);
+const AMB0 = +(ENV.AMB0 ?? 0.35), BAND = +(ENV.PZ_BAND ?? 8), COARSE = +(ENV.COARSE ?? 200), LEVELS = +(ENV.LEVELS ?? 3), ITERC = +(ENV.ITERC ?? 80);
 const UNSURE = +(ENV.UNSURE ?? -2); // model score below which a pixel is "not this wall"
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -148,7 +148,7 @@ export function wallLikeness(prep, width, height, core, R = Math.max(8, Math.rou
 // cheapest boundary, where g prices the boundary per pixel (low on photo edges). Primal-dual
 // iteration of Chambolle and Pock (2011). u, px, py are updated in place and can be warm-started.
 function tvSolve(u, px, py, f, g, W, H, lambda, iters, act) {
-  const m = W * H, U = Float64Array.from(u), ub = Float64Array.from(u), tau = 0.35, sig = 0.35; // doubles: tiny float32 values are very slow
+  const m = W * H, U = new Float64Array(u), ub = new Float64Array(u), tau = 0.35, sig = 0.35; // doubles: tiny float32 values are very slow
   // act: the cells still in play (near the outline or with unsure evidence). The rest keep their
   // starting value, which is what makes this fast: most of a photo is plainly wall or plainly not.
   if (!act) { act = new Int32Array(m); for (let j = 0; j < m; j++) act[j] = j; }
@@ -196,9 +196,12 @@ function activeCells(u, f, W, H, rad) {
   const m = W * H, flag = new Float32Array(m);
   for (let j = 0; j < m; j++) flag[j] = (u[j] > 0.02 && u[j] < 0.98) || (f && (u[j] > 0.5) !== (f[j] > 0)) ? 1 : 0;
   for (let y = 0; y < H; y++) for (let x = 0, j = y * W; x < W; x++, j++) { const on = u[j] > 0.5; if ((x < W - 1 && (u[j + 1] > 0.5) !== on) || (y < H - 1 && (u[j + W] > 0.5) !== on)) flag[j] = 1; }
-  const near = boxBlur(flag, W, H, rad), list = [];
-  for (let j = 0; j < m; j++) if (near[j] > 1e-6) list.push(j);
-  return Int32Array.from(list);
+  const near = boxBlur(flag, W, H, rad);
+  // Reuse the expired flag buffer instead of growing and copying a JS array.
+  const list = new Int32Array(flag.buffer);
+  let count = 0;
+  for (let j = 0; j < m; j++) if (near[j] > 1e-6) list[count++] = j;
+  return list.subarray(0, count);
 }
 
 // Pieces of a selection (u > 0.5 on a W x H grid, p photo pixels per cell) that are not joined to
@@ -263,12 +266,12 @@ export function previewWall({ rgba, width, height, sam }) {
 // rgba/width/height: the photo. sam: { logits, width, height } from the segmenter.
 // tap: {x, y} 0..1.
 // Returns Uint8 coverage 0..255 at full resolution.
-export function selectWall({ rgba, width, height, sam, tap, debug, added, first, addTaps, prep, objects }) {
+export function selectWall({ rgba, width, height, sam, tap, debug, added, first, addTaps, prep, objects, fullLogits, fullObjects }) {
   const n = width * height;
   const S = sampler(sam.logits, sam.width, sam.height, width, height);
   const prior = new Float32Array(n);
   // the wall's color is learned from the first tap only: an extra tap may land on something else
-  const Sv = upsample(sam.logits, sam.width, sam.height, width, height), S0 = first ? upsample(first, sam.width, sam.height, width, height) : Sv;
+  const Sv = fullLogits ?? upsample(sam.logits, sam.width, sam.height, width, height), S0 = first ? upsample(first, sam.width, sam.height, width, height) : Sv;
   for (let i = 0; i < n; i++) prior[i] = S0[i] > 0 ? 1 : 0;
   const T = debug ? (debug.times = {}) : null; let t0 = Date.now(); const lap = (k) => { if (T) { T[k] = Date.now() - t0; t0 = Date.now(); } };
   // certain interior, used to learn the wall's color
@@ -361,7 +364,7 @@ export function selectWall({ rgba, width, height, sam, tap, debug, added, first,
     for (let y = 0; y < height; y++) for (let x = 0, i = y * width; x < width; x++, i++) if (trim[(y >> 1) * TW + (x >> 1)] && ev[i] > 0 && !core[i] && Sv[i] <= TSURE) ev[i] = -HES / 2;
   }
   if (objects) { // things on the wall the model picked out as objects of their own
-    const O = upsample(objects, sam.width, sam.height, width, height);
+    const O = fullObjects ?? upsample(objects, sam.width, sam.height, width, height);
     for (let y = 0; y < height; y++) for (let x = 0, i = y * width; x < width; x++, i++) if (O[i] > 0) { ev[i] = -1; trim[(y >> 1) * TW + (x >> 1)] = 1; }
   }
   lap("evidence");
@@ -552,10 +555,16 @@ export function tapSelect3({ room, rgba, width, height, taps, debug = {}, previe
   const sam = { logits, width: w, height: h };
   if (preview) return { coverage: previewWall({ rgba, width, height, sam }), found: true };
   if (!ENV.PZ_NOSELECT && !PREP.has(rgba)) PREP.set(rgba, prepare(rgba, width, height));
-  let coverage = ENV.PZ_NOSELECT ? previewWall({ rgba, width, height, sam }) : selectWall({ rgba, width, height, sam, tap: taps[0], debug, added, objects, prep: PREP.get(rgba), first: taps.length > 1 ? first : null, addTaps: taps.slice(1).filter((t) => t.add !== false) });
+  // Both color refinement and edge protection need these same full-size maps.
+  const fullLogits = upsample(logits, w, h, width, height);
+  const fullObjects = objects && upsample(objects, w, h, width, height);
+  let coverage = ENV.PZ_NOSELECT ? previewWall({ rgba, width, height, sam }) : selectWall({ rgba, width, height, sam, tap: taps[0], debug, added, objects, fullLogits, fullObjects, prep: PREP.get(rgba), first: taps.length > 1 ? first : null, addTaps: taps.slice(1).filter((t) => t.add !== false) });
   let blocked = null;
-  if (objects) { const O = upsample(objects, w, h, width, height); blocked = new Uint8Array(width * height); for (let i = 0; i < blocked.length; i++) if (O[i] > -1) blocked[i] = 1; }
-  if (!ENV.PZ_NOSHADE) coverage = growShade({ rgba, width, height, coverage, Sv: upsample(logits, w, h, width, height), blocked });
+  if (fullObjects) {
+    blocked = new Uint8Array(width * height);
+    for (let i = 0; i < blocked.length; i++) if (fullObjects[i] > -1) blocked[i] = 1;
+  }
+  if (!ENV.PZ_NOSHADE) coverage = growShade({ rgba, width, height, coverage, Sv: fullLogits, blocked });
   if (!ENV.PZ_NOSTRAIGHT) coverage = straighten({ rgba, width, height, coverage, blocked, debug });
   if (!ENV.PZ_NOTRIM) coverage = dropTrim({ rgba, width, height, coverage, debug });
   return { coverage, found: true };

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/paint/color-math.test.mjs && node engine/color.test.mjs && node engine/recolor.test.mjs && node engine/recolor.gl-test.mjs",
+    "test": "node scripts/paint/color-math.test.mjs && node engine/color.test.mjs && node engine/walls.test.mjs && node engine/recolor.test.mjs && node engine/recolor.gl-test.mjs",
     "check:lrv": "node engine/check-lrv.mjs"
   },
   "dependencies": {
